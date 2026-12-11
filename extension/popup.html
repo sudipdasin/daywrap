@@ -1,3 +1,30 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DayWrap</title><link rel="stylesheet" href="popup.css"></head>
-<body><main><header><strong>daywrap<span>✳</span></strong><small>YOUR DAILY RECAP</small></header><p class="date" id="date"></p><h1>Your day,<br><em>wrapped.</em></h1><section class="time"><strong id="time">0m</strong><span>foreground browser time</span></section><section class="stats"><div><b id="tabs">0</b><span>open tabs</span></div><div><b id="zombies">0</b><span>zombie tabs*</span></div><div><b id="opened">0</b><span>tabs opened</span></div></section><h2>WHERE YOU WENT</h2><ol id="sites"><li>No browsing data yet — check back after a little browsing.</li></ol><p class="note">*A zombie tab is open and has not been active for 24 hours. Time counts only while the browser window is focused and you are active.</p><button id="download">Download daily card ↗</button><p id="status" role="status"></p></main><script src="popup.js"></script></body></html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DayWrap</title><link rel="stylesheet" href="popup.css"></head>
+<body>
+<main>
+  <header><strong>daywrap<span>✳</span></strong><small>YOUR DAILY RECAP</small></header>
+  <p class="date" id="date"></p>
+  <h1>Your day,<br><em>wrapped.</em></h1>
+  <section class="time"><strong id="time">0m</strong><span>foreground browser time</span></section>
+  <section class="stats">
+    <div><b id="tabs">0</b><span>open tabs</span></div>
+    <div><b id="zombies">0</b><span>zombie tabs*</span></div>
+    <div><b id="opened">0</b><span>tabs opened</span></div>
+  </section>
+  <h2 id="sitesHeading">WHERE YOU WENT</h2>
+  <ol id="sites"><li>No browsing data yet — check back after a little browsing.</li></ol>
+  <p class="note">*Zombie tabs are tabs open and inactive for at least 24 hours. Time counts only while the browser window is focused and you are active.</p>
+  <section class="settings" aria-labelledby="settingsTitle">
+    <h2 id="settingsTitle">PRIVACY & TRACKING</h2>
+    <label class="setting"><input id="hideSites" type="checkbox"><span>Hide site names in recap and share card</span></label>
+    <label class="setting idle-setting">Idle after
+      <select id="idleTimeout"><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60" selected>60 minutes</option><option value="90">90 minutes</option><option value="120">120 minutes</option></select>
+    </label>
+    <p class="note">Site names remain stored locally so DayWrap can calculate your recap. Hiding them affects what is displayed or exported.</p>
+  </section>
+  <button id="download">Download daily card ↗</button>
+  <p id="status" role="status" aria-live="polite"></p>
+</main>
+<script src="popup.js"></script>
+</body></html>
