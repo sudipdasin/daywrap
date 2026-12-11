@@ -4,6 +4,8 @@
 
 DayWrap is a privacy-first browser extension that creates a shareable daily browsing recap card. The first release is local-first: browsing events and daily summaries stay in the browser; there is no analytics backend or account requirement.
 
+**Website:** https://daywrap.pages.dev (the only public website address).
+
 ## Repository layout
 
 - `extension/` — Manifest V3 browser extension.
@@ -27,7 +29,7 @@ The extension uses only the permissions needed for active-tab timing, local sett
 
 ## Hosting
 
-The public landing page is deployed to Cloudflare Pages on its free plan. The browser extension itself runs locally and does not require a backend.
+The public landing page is hosted at `https://daywrap.pages.dev` on the Cloudflare Pages free plan. This is the sole public website hostname. The browser extension itself runs locally and does not require a backend.
 
 ## Development
 
