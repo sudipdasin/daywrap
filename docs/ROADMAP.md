@@ -5,14 +5,18 @@
 - [x] Public GitHub repository and initial product documentation.
 - [x] Static landing page source for Cloudflare Pages.
 - [x] Manifest V3 local-first extension foundation.
-- [ ] Connect Cloudflare Pages to GitHub and verify a production deployment.
-- [ ] Complete free `daywrap.is-a.dev` registration through the maintainer's human-submission process.
+- [x] Cloudflare Pages project connected to GitHub with the public hostname `daywrap.pages.dev`.
 
 ## Milestone 1 — trustworthy daily recap
 
+- [x] Serialize tracker flushes to prevent overlapping storage writes.
+- [x] Split tracked time at local midnight so daily totals are assigned to the correct date.
+- [x] Use one service-worker initialization path to avoid duplicate initialization races.
+- [x] Seed metadata for pre-existing tabs so they are not immediately classified as zombie tabs.
+- [x] Implement the hide-sites setting in the popup and exported card.
+- [x] Add a configurable idle threshold (15–120 minutes; default 60 minutes).
 - [ ] Add configurable recap time (default 9 PM local time).
 - [ ] Add local daily archive and retention controls.
-- [ ] Add hide-sites switch and card archetype.
 - [ ] Add browser-level tests for focus, idle, tab activation, URL changes, suspension, and timezone boundaries.
 - [ ] Validate timer accuracy before marketing time totals as precise.
 
