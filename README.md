@@ -15,17 +15,18 @@ DayWrap is a privacy-first browser extension that creates a shareable daily brow
 ## MVP principles
 
 - Track foreground browser time from tab activation, window focus, URL changes, and idle-state events.
-- Do not count unfocused, idle, or sleeping periods as active browsing.
+- Do not count unfocused or idle periods as active browsing; sleeping periods cannot be measured reliably yet.
 - Report foreground tab time, not inferred video watch time.
 - Do not request browsing history permission in the MVP.
 - Keep raw activity and daily summaries in local extension storage.
-- Let users hide site names on share cards.
-- Make the zombie-tab definition visible and configurable.
+- Let users hide site names in the popup and exported share card.
+- Explain the zombie-tab definition (open and inactive for at least 24 hours).
+- Let users configure the idle threshold from 15 to 120 minutes (default 60).
 - Generate a 1080 × 1350 daily card locally; no server-side rendering is required.
 
 ## Initial permissions
 
-The extension uses only the permissions needed for active-tab timing, local settings, daily scheduling, and optional notifications: `tabs`, `idle`, `storage`, `alarms`, and `notifications`. Clipboard access is requested only for the explicit copy action if the browser requires it.
+The extension currently requests only `tabs`, `idle`, `storage`, and `alarms`. It does not request browsing history, notifications, or clipboard access.
 
 ## Hosting
 
@@ -39,7 +40,7 @@ The static landing page is in `site/` and can be deployed with Cloudflare Pages 
 
 ## Product scope
 
-The MVP includes daily foreground time, top sites, tab counts, a transparent zombie-tab count, a playful browser archetype, daily card generation, and user-selected card privacy. Search-query extraction, social comparison, accounts, subscriptions, and cloud sync are intentionally out of scope until retention and sharing behavior are validated.
+The current prototype includes daily foreground time, top sites, tab counts, a transparent zombie-tab count, local privacy settings, and daily card generation. Configurable recap scheduling, daily archive controls, browser-archetype labels, and reliable service-worker suspension accounting remain pending. Search-query extraction, social comparison, accounts, subscriptions, and cloud sync are intentionally out of scope until retention and sharing behavior are validated.
 
 ## Privacy
 
