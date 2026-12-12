@@ -29,7 +29,7 @@ The extension uses only the permissions needed for active-tab timing, local sett
 
 ## Hosting
 
-The public landing page is hosted at `https://daywrap.pages.dev` on the Cloudflare Pages free plan. This is the sole public website hostname. The browser extension itself runs locally and does not require a backend.
+The public landing page is hosted at `https://daywrap.pages.dev`on Cloudflare. This is the sole public website hostname. The browser extension itself runs locally and does not require a backend.
 
 ## Development
 
