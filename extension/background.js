@@ -1,122 +1,28 @@
-const MINUTE = 60_000;
-const MAX_TICK = 60_000;
-const DAY = 86_400_000;
-const state = { active: null, focused: true, idle: false, meta: {} };
-
-const dayKey = (date = new Date()) => {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-};
-const domainOf = url => {
-  try {
-    const u = new URL(url);
-    return ["http:", "https:"].includes(u.protocol) ? u.hostname.replace(/^www\./, "") : null;
-  } catch { return null; }
-};
-async function readDays() {
-  const data = await chrome.storage.local.get("days");
-  return data.days || {};
-}
-async function writeDays(days) { await chrome.storage.local.set({ days }); }
-async function flush(now = Date.now()) {
-  const a = state.active;
-  if (!a || !state.focused || state.idle) return;
-  const elapsed = Math.max(0, Math.min(now - a.lastAt, MAX_TICK));
-  if (!elapsed) return;
-  const days = await readDays();
-  const key = dayKey(new Date(a.lastAt));
-  const day = days[key] || { activeMs: 0, sites: {}, tabsOpened: 0, tabsClosed: 0 };
-  day.activeMs += elapsed;
-  if (a.domain) day.sites[a.domain] = (day.sites[a.domain] || 0) + elapsed;
-  days[key] = day;
-  await writeDays(days);
-  a.lastAt = now;
-}
-async function setActive(tabId, windowId) {
-  await flush();
-  let domain = null;
-  try { domain = domainOf((await chrome.tabs.get(tabId)).url); } catch {}
-  state.active = { tabId, windowId, domain, lastAt: Date.now() };
-  const meta = state.meta[String(tabId)] || { openedAt: Date.now() };
-  meta.lastActiveAt = Date.now();
-  state.meta[String(tabId)] = meta;
-  await chrome.storage.local.set({ tabMeta: state.meta });
-}
-async function refreshActive() {
-  if (!state.focused || state.idle) { await flush(); state.active = null; return; }
-  try {
-    const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
-    if (tab?.id != null) await setActive(tab.id, tab.windowId);
-    else state.active = null;
-  } catch { state.active = null; }
-}
-async function init() {
-  const saved = await chrome.storage.local.get(["tabMeta", "idleTimeoutMinutes"]);
-  state.meta = saved.tabMeta || {};
-  chrome.idle.setDetectionInterval(Math.max(60, saved.idleTimeoutMinutes || 60));
-  const idleState = await chrome.idle.queryState(Math.max(60, saved.idleTimeoutMinutes || 60));
-  state.idle = idleState !== "active";
-  const win = await chrome.windows.getLastFocused();
-  state.focused = win?.focused === true;
-  await refreshActive();
-  await chrome.alarms.create("daywrap-minute", { periodInMinutes: 1 });
-}
-chrome.runtime.onInstalled.addListener(() => { init().catch(console.error); });
-chrome.runtime.onStartup.addListener(() => { init().catch(console.error); });
-chrome.alarms.onAlarm.addListener(alarm => { if (alarm.name === "daywrap-minute") flush().catch(console.error); });
-chrome.tabs.onActivated.addListener(({ tabId, windowId }) => { if (state.focused && !state.idle) setActive(tabId, windowId).catch(console.error); });
-chrome.tabs.onUpdated.addListener((tabId, change, tab) => {
-  if (change.url && state.active?.tabId === tabId) {
-    flush().then(() => { state.active.domain = domainOf(change.url); state.active.lastAt = Date.now(); }).catch(console.error);
-  }
-});
-chrome.tabs.onCreated.addListener(async tab => {
-  state.meta[String(tab.id)] = { openedAt: Date.now(), lastActiveAt: 0 };
-  await chrome.storage.local.set({ tabMeta: state.meta });
-  const days = await readDays(), key = dayKey(), day = days[key] || { activeMs: 0, sites: {}, tabsOpened: 0, tabsClosed: 0 };
-  day.tabsOpened++; days[key] = day; await writeDays(days);
-});
-chrome.tabs.onRemoved.addListener(async tabId => {
-  if (state.active?.tabId === tabId) { await flush(); state.active = null; }
-  delete state.meta[String(tabId)];
-  await chrome.storage.local.set({ tabMeta: state.meta });
-  const days = await readDays(), key = dayKey(), day = days[key] || { activeMs: 0, sites: {}, tabsOpened: 0, tabsClosed: 0 };
-  day.tabsClosed++; days[key] = day; await writeDays(days);
-});
-chrome.windows.onFocusChanged.addListener(async windowId => {
-  await flush();
-  state.focused = windowId !== chrome.windows.WINDOW_ID_NONE;
-  state.active = null;
-  if (state.focused) await refreshActive();
-});
-chrome.idle.onStateChanged.addListener(async newState => {
-  await flush();
-  state.idle = newState !== "active";
-  state.active = null;
-  if (!state.idle) await refreshActive();
-});
-chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (message?.type === "DAYWRAP_GET") {
-    (async () => {
-      await flush();
-      const days = await readDays();
-      const today = days[dayKey()] || { activeMs: 0, sites: {}, tabsOpened: 0, tabsClosed: 0 };
-      const sites = Object.entries(today.sites).sort((a,b) => b[1]-a[1]);
-      const tabs = await chrome.tabs.query({});
-      const zombieCount = tabs.filter(t => {
-        const m = state.meta[String(t.id)];
-        return m?.openedAt && Date.now() - m.openedAt >= DAY && Date.now() - (m.lastActiveAt || 0) >= DAY;
-      }).length;
-      sendResponse({ ok: true, today, sites: sites.slice(0, 5), tabCount: tabs.length, zombieCount, days });
-    })().catch(error => sendResponse({ ok: false, error: String(error) }));
-    return true;
-  }
-  if (message?.type === "DAYWRAP_SETTINGS") {
-    chrome.storage.local.set({ idleTimeoutMinutes: message.idleTimeoutMinutes, hideSites: !!message.hideSites })
-      .then(() => sendResponse({ ok: true })).catch(error => sendResponse({ ok: false, error: String(error) }));
-    return true;
-  }
-});
-init().catch(console.error);
+const DAY=86400000, MIN=60000;
+const key=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const domain=url=>{try{const u=new URL(url);return ["http:","https:"].includes(u.protocol)?u.hostname.replace(/^www\./,""):"browser";}catch{return "browser";}};
+const blank=date=>({date,activeSeconds:0,sites:{},hourly:Array(24).fill(0),tabsOpened:0,tabsClosed:0});
+const state={active:null,focused:false,idle:true,meta:{}};
+async function load(){const v=await chrome.storage.local.get(["days","settings","tabMeta"]);return {days:v.days||{},settings:{hideSites:false,theme:"meadow",idleSeconds:60,zombieHours:24,retentionDays:30,...v.settings},meta:v.tabMeta||{}};}
+async function save(s){await chrome.storage.local.set({days:s.days,settings:s.settings,tabMeta:s.meta});}
+async function flush(){if(!state.active||!state.focused||state.idle)return;const now=Date.now(),elapsed=Math.max(0,Math.min(60,(now-state.active.at)/1000));if(!elapsed)return;const s=await load(),k=key(new Date(state.active.at)),d=s.days[k]||blank(k);d.activeSeconds+=elapsed;d.sites[state.active.domain]=(d.sites[state.active.domain]||0)+elapsed;d.hourly[new Date(state.active.at).getHours()]+=elapsed;s.days[k]=d;state.active.at=now;await save(s);}
+async function activate(tabId){await flush();if(!state.focused||state.idle){state.active=null;return;}try{const t=await chrome.tabs.get(tabId);state.active={id:tabId,domain:domain(t.url),at:Date.now()};const s=await load();s.meta[tabId]={...(s.meta[tabId]||{openedAt:Date.now()}),lastActiveAt:Date.now()};await save(s);}catch{state.active=null;}}
+async function refresh(){const wins=await chrome.windows.getLastFocused().catch(()=>null);state.focused=!!wins?.focused;const idle=await chrome.idle.queryState(60).catch(()=>"idle");state.idle=idle!=="active";const [tab]=await chrome.tabs.query({active:true,lastFocusedWindow:true});if(tab?.id!=null)await activate(tab.id);else state.active=null;}
+async function init(){const s=await load();state.meta=s.meta;chrome.idle.setDetectionInterval(60);await refresh();chrome.alarms.create("dw-tick",{periodInMinutes:1});}
+chrome.runtime.onInstalled.addListener(()=>init().catch(()=>{}));chrome.runtime.onStartup.addListener(()=>init().catch(()=>{}));
+chrome.alarms.onAlarm.addListener(a=>{if(a.name==="dw-tick")(async()=>{if(!state.active)await refresh();await flush();})().catch(()=>{});});
+chrome.tabs.onActivated.addListener(i=>activate(i.tabId).catch(()=>{}));
+chrome.tabs.onUpdated.addListener((id,change)=>{if(change.url&&state.active?.id===id)flush().then(()=>{state.active.domain=domain(change.url);state.active.at=Date.now();}).catch(()=>{});});
+chrome.windows.onFocusChanged.addListener(()=>{flush().then(refresh).catch(()=>{});});
+chrome.idle.onStateChanged.addListener(v=>{flush().then(()=>{state.idle=v!=="active";return refresh();}).catch(()=>{});});
+chrome.tabs.onCreated.addListener(async t=>{const s=await load(),k=key(),d=s.days[k]||blank(k);d.tabsOpened++;s.days[k]=d;s.meta[t.id]={openedAt:Date.now(),lastActiveAt:0};await save(s);});
+chrome.tabs.onRemoved.addListener(async id=>{await flush();const s=await load(),k=key(),d=s.days[k]||blank(k);d.tabsClosed++;s.days[k]=d;delete s.meta[id];await save(s);if(state.active?.id===id)state.active=null;});
+chrome.runtime.onMessage.addListener((m,_sender,reply)=>{(async()=>{await flush();const s=await load(),k=key(),d=s.days[k]||blank(k);
+ if(m.type==="DW_GET"){const tabs=await chrome.tabs.query({}),z=tabs.filter(t=>{const q=s.meta[t.id];return q&&!t.active&&!t.pinned&&!t.audible&&Date.now()-Math.max(q.openedAt||0,q.lastActiveAt||0)>s.settings.zombieHours*3600000;});reply({ok:true,today:d,days:s.days,settings:s.settings,tabCount:tabs.length,zombieCount:z.length,zombies:z.map(t=>({id:t.id,title:t.title,domain:domain(t.url)}))});}
+ if(m.type==="DW_SETTINGS"){s.settings={...s.settings,...m.settings};await save(s);reply({ok:true});}
+ if(m.type==="DW_ZAP"){await chrome.tabs.remove(m.ids||[]).catch(()=>{});reply({ok:true});}
+ if(m.type==="DW_CLEAR"){await chrome.storage.local.clear();reply({ok:true});}
+ if(m.type==="DW_BACKUP"){reply({ok:true,data:{days:s.days,settings:s.settings}});}
+ if(m.type==="DW_IMPORT"){if(!m.data||typeof m.data!=="object"||!m.data.days)throw Error("Invalid backup");await chrome.storage.local.set({days:m.data.days,settings:{...s.settings,...m.data.settings}});reply({ok:true});}
+ })().catch(e=>reply({ok:false,error:String(e)}));return true;});
+init().catch(()=>{});

@@ -1,10 +1,20 @@
 {
   "manifest_version": 3,
   "name": "DayWrap — Daily Browser Recap",
-  "version": "0.1.0",
-  "description": "A private, shareable daily recap of your foreground browsing time.",
-  "permissions": ["tabs", "idle", "storage", "alarms"],
-  "background": { "service_worker": "background.js" },
-  "action": { "default_title": "Open your DayWrap", "default_popup": "popup.html" },
-  "icons": {}
+  "version": "0.2.0",
+  "description": "A joyful, private daily browser recap with themes, insights and shareable cards.",
+  "permissions": [
+    "tabs",
+    "idle",
+    "alarms",
+    "storage"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Your DayWrap"
+  },
+  "options_page": "popup.html"
 }

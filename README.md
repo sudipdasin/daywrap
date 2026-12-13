@@ -1,46 +1,31 @@
 # DayWrap
 
-**DayWrap — Every day deserves a Wrapped.**
+**Every day deserves a Wrapped.** DayWrap is a privacy-first daily browser recap with a public interactive sample demo and a local Chromium extension.
 
-DayWrap is a privacy-first browser extension that creates a shareable daily browsing recap card. The first release is local-first: browsing events and daily summaries stay in the browser; there is no analytics backend or account requirement.
+## Try it
+- Public website/demo: https://daywrap.pages.dev
+- Public source: https://github.com/sudipdasin/daywrap
+- Demo activity is simulated. No data entered into the demo is uploaded.
 
-**Website:** https://daywrap.pages.dev (the only public website address).
+## Install the extension
+1. Download the repository source ZIP from GitHub and extract it.
+2. Open chrome://extensions (or edge://extensions).
+3. Enable Developer mode, choose **Load unpacked**, and select the `extension/` directory.
+4. Pin DayWrap and browse normally. Tracking counts only foreground active-tab time while the browser window is focused and the idle API reports active.
 
-## Repository layout
-
-- `extension/` — Manifest V3 browser extension.
-- `site/` — public product landing page, hosted on Cloudflare Pages.
-- `docs/` — product, privacy, and release notes.
-
-## MVP principles
-
-- Track foreground browser time from tab activation, window focus, URL changes, and idle-state events.
-- Do not count unfocused, idle, or sleeping periods as active browsing.
-- Report foreground tab time, not inferred video watch time.
-- Do not request browsing history permission in the MVP.
-- Keep raw activity and daily summaries in local extension storage.
-- Let users hide site names on share cards.
-- Make the zombie-tab definition visible and configurable.
-- Generate a 1080 × 1350 daily card locally; no server-side rendering is required.
-
-## Initial permissions
-
-The extension uses only the permissions needed for active-tab timing, local settings, daily scheduling, and optional notifications: `tabs`, `idle`, `storage`, `alarms`, and `notifications`. Clipboard access is requested only for the explicit copy action if the browser requires it.
-
-## Hosting
-
-The public landing page is hosted at `https://daywrap.pages.dev`on Cloudflare. This is the sole public website hostname. The browser extension itself runs locally and does not require a backend.
-
-## Development
-
-Open `extension/manifest.json` as an unpacked extension in Chromium-based browsers. Load the `extension/` directory.
-
-The static landing page is in `site/` and can be deployed with Cloudflare Pages using `site` as the output directory and no build command.
-
-## Product scope
-
-The MVP includes daily foreground time, top sites, tab counts, a transparent zombie-tab count, a playful browser archetype, daily card generation, and user-selected card privacy. Search-query extraction, social comparison, accounts, subscriptions, and cloud sync are intentionally out of scope until retention and sharing behavior are validated.
+## Features
+- Daily foreground-time recap and top-domain breakdown.
+- Daily personality/insight and configurable recap-card themes.
+- Local PNG card export and private JSON backup export.
+- Site-name masking before sharing.
+- Zombie-tab indicator and local archive data.
+- Public interactive simulator with activity slider, nine themes, masking, surprise mode and sample PNG export.
 
 ## Privacy
+Activity is stored in `chrome.storage.local`. The extension does not send browsing history, URLs, page titles, or recap data to a server. The website demo uses hard-coded synthetic sample data only. No analytics, accounts or cloud sync.
 
-DayWrap must never upload browsing history, URLs, page titles, or generated daily activity to a server. Do not commit user activity, browser data, credentials, or secrets to this repository.
+## Development
+Static website: `site/` (Cloudflare Pages output directory; no build command). Extension: `extension/` (Manifest V3). Shared client-side recap engine: `extension/engine.js` and `site/engine.js` (identical copies).
+
+## Validation note
+This project is an active preview. Test extension lifecycle, idle/focus transitions, timezone boundaries, service-worker suspension and card rendering in Chromium before treating usage totals as exact or publishing a store release.
