@@ -10,7 +10,7 @@ async function activate(tabId){await flush();if(!state.focused||state.idle){stat
 async function refresh(){const wins=await chrome.windows.getLastFocused().catch(()=>null);state.focused=!!wins?.focused;const idle=await chrome.idle.queryState(60).catch(()=>"idle");state.idle=idle!=="active";const [tab]=await chrome.tabs.query({active:true,lastFocusedWindow:true});if(tab?.id!=null)await activate(tab.id);else state.active=null;}
 async function init(){const s=await load();state.meta=s.meta;chrome.idle.setDetectionInterval(60);await refresh();chrome.alarms.create("dw-tick",{periodInMinutes:1});}
 chrome.runtime.onInstalled.addListener(()=>init().catch(()=>{}));chrome.runtime.onStartup.addListener(()=>init().catch(()=>{}));
-chrome.alarms.onAlarm.addListener(a=>{if(a.name==="dw-tick")flush().catch(()=>{});});
+chrome.alarms.onAlarm.addListener(a=>{if(a.name==="dw-tick")(async()=>{if(!state.active)await refresh();await flush();})().catch(()=>{});});
 chrome.tabs.onActivated.addListener(i=>activate(i.tabId).catch(()=>{}));
 chrome.tabs.onUpdated.addListener((id,change)=>{if(change.url&&state.active?.id===id)flush().then(()=>{state.active.domain=domain(change.url);state.active.at=Date.now();}).catch(()=>{});});
 chrome.windows.onFocusChanged.addListener(()=>{flush().then(refresh).catch(()=>{});});
