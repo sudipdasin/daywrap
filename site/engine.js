@@ -28,19 +28,19 @@ function draw(data,themeId="meadow",mask=false) {
  const x=c.getContext("2d");x.fillStyle=t.bg;x.fillRect(0,0,1080,1350);
  x.fillStyle=t.accent;x.beginPath();x.arc(920,170,250,0,Math.PI*2);x.globalAlpha=.12;x.fill();x.globalAlpha=1;
  x.fillStyle=t.ink;x.font="700 34px Arial";x.fillText("daywrap ✳",76,94);
- x.fillStyle=t.muted;x.font="500 20px Arial";x.textAlign="right";x.fillText(new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}).toUpperCase(),1004,92);x.textAlign="left";
+ x.fillStyle=t.muted;x.font="500 20px Arial";x.textAlign="right";x.fillText("SAMPLE DAY · SIMULATED",1004,92);x.textAlign="left";
  const i=insight(data);
  x.fillStyle=t.accent;x.font="700 23px Arial";x.fillText(i.archetype.toUpperCase(),76,230);
  x.fillStyle=t.ink;x.font="700 82px Arial";x.fillText("Your day,",76,365);x.font="italic 700 82px Georgia";x.fillText("wrapped.",76,455);
  x.fillStyle=t.surface;x.beginPath();x.roundRect(68,510,944,250,32);x.fill();
  x.fillStyle=t.ink;x.font="700 96px Arial";x.fillText(fmt(data.activeSeconds),110,635);
- x.fillStyle=t.muted;x.font="600 22px Arial";x.fillText("FOREGROUND BROWSER TIME",114,690);
+ x.fillStyle=t.muted;x.font="600 22px Arial";x.fillText("SIMULATED FOREGROUND TIME",114,690);
  x.fillStyle=t.ink;x.font="600 28px Arial";x.fillText(i.line.slice(0,62),76,835);
  x.fillStyle=t.muted;x.font="22px Arial";x.fillText(i.nudge,76,885);
- x.fillStyle=t.ink;x.font="700 21px Arial";x.fillText("YOUR TOP PLACES",76,1000);
+ x.fillStyle=t.ink;x.font="700 21px Arial";x.fillText("SYNTHETIC SAMPLE SITES",76,1000);
  const sites=Object.entries(data.sites||{}).sort((a,b)=>b[1]-a[1]).slice(0,4);
  sites.forEach(([name,secs],k)=>{const y=1060+k*53;x.fillStyle=t.ink;x.font="24px Arial";x.fillText(String(k+1).padStart(2,"0")+"  "+(mask?"A little corner of the internet":name),76,y);x.textAlign="right";x.fillStyle=t.muted;x.font="22px Arial";x.fillText(fmt(secs),1004,y);x.textAlign="left";});
- x.fillStyle=t.muted;x.font="18px Arial";x.fillText("MADE WITH DAYWRAP · YOUR DATA STAYS YOURS",76,1288);
+ x.fillStyle=t.muted;x.font="18px Arial";x.fillText("SAMPLE DATA ONLY · NOT YOUR BROWSING HISTORY",76,1288);
  return c;
 }
 window.DayWrapEngine={THEMES,fmt,insight,draw};
