@@ -3,7 +3,7 @@ import vm from "node:vm";
 import assert from "node:assert/strict";
 
 const source = fs.readFileSync(new URL("../extension/background.js", import.meta.url), "utf8");
-const match = source.match(/function validateBackup\\(data\\)\\s*\\{[\\s\\S]*?\\n\\}\\n(?=chrome\\.runtime\\.onMessage)/);
+const match = source.match(/function validateBackup\(data\)\s*\{[\s\S]*?\n\}\n(?=chrome\.runtime\.onMessage)/);
 assert.ok(match, "validateBackup function must remain available in background.js");
 const validateBackup = vm.runInNewContext("(" + match[0] + ")");
 const valid = {
