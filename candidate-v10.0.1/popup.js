@@ -1310,17 +1310,26 @@ document.addEventListener("DOMContentLoaded", async () => {
   const handleImportFile = async (file, expectedExt) => {
     closeAllIoMenus();
     if (!file) return;
-    const text = await file.text();
-    let parsedVault = null;
-    if (expectedExt === "xml" || file.name.toLowerCase().endsWith(".xml") || text.trim().startsWith("<")) {
-      parsedVault = parseFullStateFromXml(text);
-    } else {
-      parsedVault = JSON.parse(text);
+    try {
+      const text = await file.text();
+      let parsedVault = null;
+      const isXml = expectedExt === "xml" || file.name.toLowerCase().endsWith(".xml") || text.trim().startsWith("<");
+      if (isXml) {
+        parsedVault = parseFullStateFromXml(text);
+      } else {
+        parsedVault = JSON.parse(text);
+      }
+      if (!parsedVault || typeof parsedVault !== "object" || Array.isArray(parsedVault)) {
+        throw new Error("The selected file does not contain a valid DayWrap vault.");
+      }
+      const updated = await sendMsg({ type: "DAYWRAP_IMPORT_VAULT", vault: parsedVault });
+      if (!updated?.ok) throw new Error(updated?.error || "The extension could not restore this backup.");
+      renderAll(updated);
+      launchConfetti(updated?.settings?.confettiEnabled);
+      setIoStatus(`Imported ${expectedExt.toUpperCase()} vault from ${file.name}.`);
+    } catch (error) {
+      setIoStatus(`Import failed: ${error?.message || "The backup could not be read."}`);
     }
-    const updated = await sendMsg({ type: "DAYWRAP_IMPORT_VAULT", vault: parsedVault });
-    renderAll(updated);
-    launchConfetti(updated?.settings?.confettiEnabled);
-    setIoStatus(`Imported ${expectedExt.toUpperCase()} vault from ${file.name}.`);
   };
 
   document.getElementById("import-json-input")?.addEventListener("change", async (e) => {
