@@ -5,9 +5,6 @@ on:
     branches:
       - repair/daywrap-v10.0.1-fixed
   pull_request:
-    paths:
-      - "candidate-v10.0.1/**"
-      - ".github/workflows/daywrap-v10-validation.yml"
 
 permissions:
   contents: read
