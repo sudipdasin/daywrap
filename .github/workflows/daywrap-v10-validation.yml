@@ -1,0 +1,30 @@
+name: DayWrap v10.0.1 candidate validation
+
+on:
+  push:
+    branches:
+      - repair/daywrap-v10.0.1-fixed
+  pull_request:
+    paths:
+      - "candidate-v10.0.1/**"
+      - ".github/workflows/daywrap-v10-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  extension-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: candidate-v10.0.1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run DayWrap unit and regression tests
+        run: node --test tests/*.test.mjs
+      - name: Validate extension manifest JSON and version
+        run: |
+          node -e "const m=require('./manifest.json'); if(m.manifest_version!==3 || m.version!=='10.0.1') process.exit(1); console.log(m.name, m.version)"
