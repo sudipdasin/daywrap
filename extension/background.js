@@ -28,10 +28,10 @@ function validateBackup(data){
   if(!Array.isArray(hourly)||hourly.length!==24||!hourly.every(v=>Number.isFinite(Number(v))&&Number(v)>=0))throw Error("Invalid backup: hourly data must contain 24 non-negative values.");
   days[date]={date,activeSeconds,sites,hourly:hourly.map(Number),tabsOpened,tabsClosed};
  }
- const allowed=["hideSites","theme","idleSeconds","zombieHours","retentionDays"],settings={};
+ if(data.schemaVersion!==undefined&&data.schemaVersion!==1)throw Error("Unsupported backup schema version.");\n const allowed=["hideSites","theme","idleSeconds","zombieHours","retentionDays"],settings={};
  for(const name of allowed)if(data.settings&&Object.hasOwn(data.settings,name))settings[name]=data.settings[name];
  if(settings.hideSites!==undefined&&typeof settings.hideSites!=="boolean")throw Error("Invalid backup: hideSites must be boolean.");
- if(settings.theme!==undefined&&!["meadow","sunrise","ocean","lavender","citrus","rose","graphite","clay","midnight"].includes(settings.theme))throw Error("Invalid backup: unknown theme.");
+ if(settings.theme!==undefined&&!["meadow","sunrise","ocean","lavender","citrus","rose","graphite","clay","midnight"].includes(settings.theme))throw Error("Invalid backup: unknown theme.");\n for(const [name,min,max] of [["idleSeconds",15,300],["zombieHours",1,720],["retentionDays",1,3650]])if(settings[name]!==undefined&&(!Number.isFinite(settings[name])||settings[name]<min||settings[name]>max))throw Error("Invalid backup: "+name+" is outside the supported range.");
  return {days,settings};
 }
 chrome.runtime.onMessage.addListener((m,_sender,reply)=>{(async()=>{await flush();const s=await load(),k=key(),d=s.days[k]||blank(k);
