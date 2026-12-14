@@ -1,6 +1,6 @@
 # Shared external project workspace standard
 
-**Purpose:** Reusable external workspace for projects because ChatGPT Library capacity is full. This standard is documentation and routing policy; it does not claim that Box or Notion is connected or that any folders have been provisioned.
+**Purpose:** Reusable external workspace for projects because ChatGPT Library capacity is full. Box and Notion are connected and dedicated project folders/pages have been provisioned; file migration remains a separate verified copy operation.
 
 ## Provider roles
 
@@ -10,9 +10,20 @@
 | Searchable file workspace | Box | Project documents, approved reference files, working files, small/medium assets and searchable content |
 | Structured knowledge | Notion | Project home pages, decisions, requirements, roadmaps, task databases, test summaries and links to canonical artifacts |
 | Existing archive / staging | Existing project-specific provider, including Dropbox where already in use | Preserve original archives and legacy files; do not bulk-migrate or delete during initial rollout |
-| Build and release | Project-approved CI and GitHub Releases | Reproducible builds, temporary artifacts and verified releases |
+| Build and release | GitHub Actions (currently available) and GitHub Releases | Project-scoped validation, tests, builds, QA and verified releases |
+| Secondary / paused CI | CircleCI | Do not invoke or depend on CircleCI before 2026-12-17; after that date, verify quota reset and a fresh successful run first |
 | Binary/object archive | Existing approved object store (Cloudflare R2 where selected) | Large media, large archives and machine-generated binary backups; private by default |
 | ChatGPT Library | Excluded | Do not use as project overflow storage; it is full |
+
+## CI and automation policy — current override (2026-12-15)
+
+This dated status supersedes older notes that GitHub Actions is blocked or unavailable.
+- GitHub Actions usage is available again. Prefer it for authorized project-scoped PR validation, tests, builds, packaging and QA.
+- Availability is not blanket authorization for fleet-wide workflow enablement or dispatch.
+- CircleCI usage is exhausted until 2026-12-17. Do not trigger CircleCI or rely on CircleCI checks during this pause. Preserve its configuration for later review rather than deleting it solely due to a temporary quota pause.
+- On/after 2026-12-17, verify that usage has actually reset before relying on CircleCI.
+- Do not bypass branch protection. If a required CircleCI check blocks a PR, use a reviewed GitHub Actions equivalent where feasible; otherwise report the blocker accurately.
+- Record exact commit SHA, workflow run, job conclusions and artifact evidence. TinyFish remains prohibited.
 
 ## Shared workspace layout
 
@@ -72,9 +83,9 @@ Notion is a knowledge index, not a binary file vault. Its free-plan upload cap i
 
 ## Rollout state
 
-- Box app: connection required; no connected state is inferred from a suggestion.
-- Notion app: connection required; no connected state is inferred from a suggestion.
-- Box project folders and Notion project pages: not provisioned by this document.
+- Box and Notion connections are verified for the owner account.
+- Dedicated Box project folders and Notion project pages are provisioned for the six projects.
+- Provisioning is not file migration; existing Dropbox sources remain untouched.
 - Dropbox: existing connections and original project folders remain untouched.
 - ChatGPT Library: excluded because capacity is full.
 
