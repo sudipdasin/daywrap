@@ -3,7 +3,6 @@ import fs from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 
 const root = process.cwd();
@@ -44,6 +43,7 @@ try {
   const siteUrl = "http://127.0.0.1:" + address.port;
 
   context = await chromium.launchPersistentContext(profile, {
+    channel: "chromium",
     headless: true,
     args: [
       "--disable-extensions-except=" + extensionRoot,
