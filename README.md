@@ -1,40 +1,38 @@
 # DayWrap
 
-**Every day deserves a Wrapped.** DayWrap is a privacy-first daily browser recap with a local Chromium extension and a public interactive sample demo.
+**Every day deserves a Wrapped.** DayWrap turns everyday browser activity into a playful daily recap, with a local-first Chromium extension and an interactive public sample studio.
 
-## Explore
+## Explore DayWrap
 - Website: https://daywrap.pages.dev
-- Dedicated interactive demo: https://daywrap.pages.dev/demo.html
+- Interactive sample demo: https://daywrap.pages.dev/demo.html
+- Development news, candidate builds and downloads: https://daywrap.pages.dev/news.html
 - Published GitHub releases: https://github.com/sudipdasin/daywrap/releases
-- Version and commit history: https://github.com/sudipdasin/daywrap/commits/main
 - Public source: https://github.com/sudipdasin/daywrap
 - Latest repository source ZIP: https://github.com/sudipdasin/daywrap/archive/refs/heads/main.zip
 
-The web demo is fully synthetic. It uses reserved `.example` domain names, generated times and a visible sample watermark. It does not read browser history or extension storage.
+The public demo is fully synthetic. It uses reserved `.example` domain names, generated times and a visible sample watermark. It does not read browser history or extension storage.
 
-## Install the extension
+## Install the current public preview
 1. Download and extract the repository source ZIP.
 2. Open `chrome://extensions` (or `edge://extensions`).
 3. Enable Developer mode, choose **Load unpacked**, and select the `extension/` directory.
-4. Pin DayWrap and browse normally. Tracking counts only foreground active-tab time while the browser window is focused and the idle API reports active.
+4. Pin DayWrap and browse normally.
 
-## Features
-- Daily foreground-time recap and top-domain breakdown.
-- Daily personality/insight and configurable recap-card themes.
-- Local PNG card export and private JSON backup export.
-- Site-name masking before sharing.
-- Zombie-tab indicator and local archive data.
-- Public simulator with adjustable sample activity, nine themes, masking, surprise mode and sample PNG export.
-- Dedicated website release hub with live GitHub release metadata and direct asset/source links.
+The extension tracks foreground active-tab time and uses the browser idle API. Activity is stored locally in `chrome.storage.local`.
+
+## Current project status
+- Public website: interactive landing page, synthetic demo studio, privacy explanation and live development/release page.
+- Public extension source: Manifest V3 preview in `extension/`.
+- **v10.0:** development candidate only. The maintainer reports local testing, but source-level audit has found version-label inconsistencies and import/export workflow issues that must be resolved before it is promoted as a stable release.
+- No install-ready v10 package is currently published as a GitHub Release. The website's development page distinguishes source snapshots from verified extension packages.
 
 ## Privacy
-Activity is stored in `chrome.storage.local`. The extension does not send browsing history, URLs, page titles, or recap data to a server. The website demo uses synthetic sample data only. It does not connect to the extension or access browser history. No analytics, accounts or cloud sync.
+Real extension activity is stored in `chrome.storage.local`. The extension does not upload browsing history, URLs, page titles or recap data to a server. The website demo uses synthetic sample data only; it does not connect to the extension or access browser history. No accounts, analytics or cloud sync.
+
+See [the privacy notes](docs/PRIVACY.md).
 
 ## Development
 Static website: `site/` (Cloudflare Pages output directory; no build command). Extension: `extension/` (Manifest V3). Shared client-side recap engine: `extension/engine.js` and `site/engine.js`.
 
-## Release status
-The website displays published GitHub Releases dynamically. As of the v0.3 website refresh, the repository has no published GitHub release assets; the source ZIP is available from the main branch. The v0.2.0 extension manifest version is a project version, not evidence of a published/tagged release.
-
 ## Validation
-This project remains an active preview. Chromium acceptance testing of focus/idle transitions, service-worker suspension, timezone boundaries and card rendering is still required before treating the extension as release-certified.
+The public preview is not a substitute for a release acceptance run. Before promoting an extension build, validate foreground/focus and idle transitions, service-worker wake/restart, timezone boundaries, card rendering, data migration, and JSON/XML backup round-trips in Chromium. Published release assets and their notes are listed at https://daywrap.pages.dev/news.html.
