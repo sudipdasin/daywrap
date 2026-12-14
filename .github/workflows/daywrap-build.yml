@@ -17,7 +17,7 @@ concurrency:
 jobs:
   validate-and-package:
     name: Validate source and package preview artifacts
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - name: Check out source
@@ -30,6 +30,14 @@ jobs:
 
       - name: Validate manifest, local assets, and JavaScript syntax
         run: node scripts/validate.mjs
+
+      - name: Install Chromium browser test dependencies
+        run: |
+          npm install --no-save --no-package-lock playwright@1.57.0
+          npx playwright install chromium
+
+      - name: Run Chromium extension and website smoke tests
+        run: xvfb-run -a node scripts/browser-smoke.mjs
 
       - name: Package extension and public site
         run: |
