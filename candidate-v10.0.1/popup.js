@@ -1291,6 +1291,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     a.href = URL.createObjectURL(blob);
     a.download = `daywrap-v10-full-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
+    window.setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     setIoStatus("Exported JSON backup via Export â Submenu â JSON.");
   });
 
@@ -1304,6 +1305,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     a.href = URL.createObjectURL(blob);
     a.download = `daywrap-v10-full-backup-${new Date().toISOString().slice(0, 10)}.xml`;
     a.click();
+    window.setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     setIoStatus("Exported XML backup via Export â Submenu â XML.");
   });
 
