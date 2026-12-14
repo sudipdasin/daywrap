@@ -37,7 +37,7 @@ jobs:
           npx playwright install --with-deps chromium
 
       - name: Run Chromium extension and website smoke tests
-        run: node scripts/browser-smoke.mjs
+        run: xvfb-run -a node scripts/browser-smoke.mjs
 
       - name: Package extension and public site
         run: |
