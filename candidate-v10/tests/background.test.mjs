@@ -65,3 +65,18 @@ test("v10.0 personal guide, time-of-day context and brain energizer quiz work", 
   );
   assert.ok(intel.personalGuide.nextMove.includes("Sudip"));
 });
+
+test("v10 popup backup controls use supported vault message and XML exporter", async () => {
+  const popup = fs.readFileSync(new URL("../popup.js", import.meta.url), "utf8");
+  assert.ok(popup.includes('type: "DAYWRAP_EXPORT_VAULT"'));
+  assert.ok(!popup.includes("DAYWRAP_EXPORT_FULL_STATE"));
+  assert.ok(popup.includes("exportFullStateAsXml(fullState?.vault || fullState)"));
+  assert.ok(popup.includes("JSON.stringify(fullState?.vault || fullState, null, 2)"));
+});
+
+test("background restores heartbeat after browser startup and gates tracking on focus", () => {
+  const background = fs.readFileSync(new URL("../background.js", import.meta.url), "utf8");
+  assert.ok(background.includes('chrome.runtime.onStartup.addListener'));
+  assert.ok(background.includes("chrome.windows.getLastFocused()"));
+  assert.ok(background.includes('if (!focusedWindow?.focused)'));
+});
