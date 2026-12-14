@@ -589,6 +589,7 @@ export function computeLocalIntelligence(dayData = {}, context = {}, settings = 
   const focusIndex = Math.max(12, Math.min(99, Math.round(62 + depthBonus + rescueBonus - switchPenalty - zombiePenalty)));
 
   const calmIndex = Math.max(10, Math.min(99, Math.round(100 - openTabs * 2.4 - zombieCount * 5 - switches * 0.7 + rescueBonus)));
+  const burnoutRisk = Math.max(4, Math.min(92, Math.round(switches * 1.4 + openTabs * 2.2 - calmIndex * 0.45)));
   const hopChain = Math.max(1, Math.min(18, Math.round(uniqueDomains * 0.65 + switches * 0.12)));
 
   const categories = {};
