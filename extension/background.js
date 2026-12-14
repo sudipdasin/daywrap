@@ -11,18 +11,35 @@ async function refresh(){const wins=await chrome.windows.getLastFocused().catch(
 async function init(){const s=await load();state.meta=s.meta;chrome.idle.setDetectionInterval(60);await refresh();chrome.alarms.create("dw-tick",{periodInMinutes:1});}
 chrome.runtime.onInstalled.addListener(()=>init().catch(()=>{}));chrome.runtime.onStartup.addListener(()=>init().catch(()=>{}));
 chrome.alarms.onAlarm.addListener(a=>{if(a.name==="dw-tick")(async()=>{if(!state.active)await refresh();await flush();})().catch(()=>{});});
-chrome.tabs.onActivated.addListener(i=>activate(i.tabId).catch(()=>{}));
-chrome.tabs.onUpdated.addListener((id,change)=>{if(change.url&&state.active?.id===id)flush().then(()=>{state.active.domain=domain(change.url);state.active.at=Date.now();}).catch(()=>{});});
-chrome.windows.onFocusChanged.addListener(()=>{flush().then(refresh).catch(()=>{});});
-chrome.idle.onStateChanged.addListener(v=>{flush().then(()=>{state.idle=v!=="active";return refresh();}).catch(()=>{});});
+chrome.tabs.onActivated.addListener(i=>activate(i.tabId).catch(()=>{}));chrome.tabs.onUpdated.addListener((id,change)=>{if(change.url&&state.active?.id===id)flush().then(()=>{state.active.domain=domain(change.url);state.active.at=Date.now();}).catch(()=>{});});
+chrome.windows.onFocusChanged.addListener(()=>{flush().then(refresh).catch(()=>{});});chrome.idle.onStateChanged.addListener(v=>{flush().then(()=>{state.idle=v!=="active";return refresh();}).catch(()=>{});});
 chrome.tabs.onCreated.addListener(async t=>{const s=await load(),k=key(),d=s.days[k]||blank(k);d.tabsOpened++;s.days[k]=d;s.meta[t.id]={openedAt:Date.now(),lastActiveAt:0};await save(s);});
 chrome.tabs.onRemoved.addListener(async id=>{await flush();const s=await load(),k=key(),d=s.days[k]||blank(k);d.tabsClosed++;s.days[k]=d;delete s.meta[id];await save(s);if(state.active?.id===id)state.active=null;});
+function validateBackup(data){
+ if(!data||typeof data!=="object"||Array.isArray(data)||!data.days||typeof data.days!=="object"||Array.isArray(data.days))throw Error("Invalid backup: missing daily records.");
+ const days={};
+ for(const [date,raw] of Object.entries(data.days)){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!raw||typeof raw!=="object"||Array.isArray(raw))throw Error("Invalid backup: malformed day record.");
+  const activeSeconds=Number(raw.activeSeconds||0),tabsOpened=Number(raw.tabsOpened||0),tabsClosed=Number(raw.tabsClosed||0);
+  if(![activeSeconds,tabsOpened,tabsClosed].every(n=>Number.isFinite(n)&&n>=0))throw Error("Invalid backup: invalid day totals.");
+  if(raw.sites!==undefined&&(!raw.sites||typeof raw.sites!=="object"||Array.isArray(raw.sites)))throw Error("Invalid backup: invalid site totals.");
+  const sites={};for(const [site,value] of Object.entries(raw.sites||{})){const n=Number(value);if(!Number.isFinite(n)||n<0)throw Error("Invalid backup: invalid site duration.");sites[site]=n;}
+  const hourly=raw.hourly===undefined?Array(24).fill(0):raw.hourly;
+  if(!Array.isArray(hourly)||hourly.length!==24||!hourly.every(v=>Number.isFinite(Number(v))&&Number(v)>=0))throw Error("Invalid backup: hourly data must contain 24 non-negative values.");
+  days[date]={date,activeSeconds,sites,hourly:hourly.map(Number),tabsOpened,tabsClosed};
+ }
+ const allowed=["hideSites","theme","idleSeconds","zombieHours","retentionDays"],settings={};
+ for(const name of allowed)if(data.settings&&Object.hasOwn(data.settings,name))settings[name]=data.settings[name];
+ if(settings.hideSites!==undefined&&typeof settings.hideSites!=="boolean")throw Error("Invalid backup: hideSites must be boolean.");
+ if(settings.theme!==undefined&&!["meadow","sunrise","ocean","lavender","citrus","rose","graphite","clay","midnight"].includes(settings.theme))throw Error("Invalid backup: unknown theme.");
+ return {days,settings};
+}
 chrome.runtime.onMessage.addListener((m,_sender,reply)=>{(async()=>{await flush();const s=await load(),k=key(),d=s.days[k]||blank(k);
  if(m.type==="DW_GET"){const tabs=await chrome.tabs.query({}),z=tabs.filter(t=>{const q=s.meta[t.id];return q&&!t.active&&!t.pinned&&!t.audible&&Date.now()-Math.max(q.openedAt||0,q.lastActiveAt||0)>s.settings.zombieHours*3600000;});reply({ok:true,today:d,days:s.days,settings:s.settings,tabCount:tabs.length,zombieCount:z.length,zombies:z.map(t=>({id:t.id,title:t.title,domain:domain(t.url)}))});}
  if(m.type==="DW_SETTINGS"){s.settings={...s.settings,...m.settings};await save(s);reply({ok:true});}
  if(m.type==="DW_ZAP"){await chrome.tabs.remove(m.ids||[]).catch(()=>{});reply({ok:true});}
  if(m.type==="DW_CLEAR"){await chrome.storage.local.clear();reply({ok:true});}
- if(m.type==="DW_BACKUP"){reply({ok:true,data:{days:s.days,settings:s.settings}});}
- if(m.type==="DW_IMPORT"){if(!m.data||typeof m.data!=="object"||!m.data.days)throw Error("Invalid backup");await chrome.storage.local.set({days:m.data.days,settings:{...s.settings,...m.data.settings}});reply({ok:true});}
+ if(m.type==="DW_BACKUP"){reply({ok:true,data:{schemaVersion:1,exportedAt:new Date().toISOString(),days:s.days,settings:s.settings}});}
+ if(m.type==="DW_IMPORT"){const backup=validateBackup(m.data);await chrome.storage.local.set({days:backup.days,settings:{...s.settings,...backup.settings}});reply({ok:true,importedDays:Object.keys(backup.days).length});}
  })().catch(e=>reply({ok:false,error:String(e)}));return true;});
 init().catch(()=>{});
