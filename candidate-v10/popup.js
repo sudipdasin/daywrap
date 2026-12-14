@@ -1284,7 +1284,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("export-json-btn")?.addEventListener("click", async () => {
     closeAllIoMenus();
     const fullState = await sendMsg({ type: "DAYWRAP_EXPORT_VAULT" });
-    const payload = JSON.stringify(fullState, null, 2);
+    const payload = JSON.stringify(fullState?.vault || fullState, null, 2);
     const blob = new Blob([payload], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
