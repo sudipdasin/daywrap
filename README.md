@@ -36,3 +36,8 @@ Static website: `site/` (Cloudflare Pages output directory; no build command). E
 
 ## Validation
 The public preview is not a substitute for a release acceptance run. Before promoting an extension build, validate foreground/focus and idle transitions, service-worker wake/restart, timezone boundaries, card rendering, data migration, and JSON/XML backup round-trips in Chromium. Published release assets and their notes are listed at https://daywrap.pages.dev/news.html.
+
+
+## Shared external project workspace
+
+See [Shared external project workspace standard](docs/SHARED_EXTERNAL_PROJECT_WORKSPACE_STANDARD.md). GitHub remains canonical for public source and verified releases. Box may hold approved project documentation and QA references after connection and integrity checks; Notion may hold the project wiki and decisions. Keep real browsing history, URLs, page titles, recap exports, user-specific activity, credentials and private screenshots out of both public GitHub and shared workspaces. Preserve the existing Dropbox `Projects/DayWrap` archives unchanged during evaluation. ChatGPT Library is excluded because it is full.
