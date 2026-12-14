@@ -31,6 +31,9 @@ jobs:
       - name: Validate manifest, local assets, and JavaScript syntax
         run: node scripts/validate.mjs
 
+      - name: Test private backup import validation
+        run: node scripts/test-backup.mjs
+
       - name: Package extension and public site
         run: |
           mkdir -p dist
