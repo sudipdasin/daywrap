@@ -11,13 +11,14 @@ Choose **Export private backup** in the extension popup. The downloaded JSON con
 Choose **Import private backup**, select a DayWrap JSON backup and confirm the replacement. Import replaces the currently stored daily activity records; export the current data first if it should be retained.
 
 The service worker validates the complete backup before writing anything:
-- Date keys and day-record shapes must be valid.
+- Date keys must be real calendar dates and day-record shapes must be valid.
+- If present, the schema version must be supported (version 1). Legacy exports without a schema marker remain importable.
 - Daily totals, site durations and 24 hourly values must be finite and non-negative.
 - Supported settings are allowlisted; unknown settings are ignored.
-- Theme values must match a supported theme.
+- Theme values must match a supported theme; numeric settings must remain within supported bounds.
 - Older exports without hourly values are normalized to 24 zero values.
 
-Invalid files are rejected without changing the stored data. Imported data remains in `chrome.storage.local`; no network transfer is performed.
+Automated tests cover valid imports, legacy normalization, invalid dates, negative totals, invalid site durations, malformed hourly data, unsupported schema versions, unknown themes and out-of-range settings. Invalid files are rejected without changing the stored data. Imported data remains in `chrome.storage.local`; no network transfer is performed.
 
 ## Privacy
 
