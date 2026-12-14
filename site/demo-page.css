@@ -1,1 +1,10 @@
-.demo-page .demo-hero{text-align:center;padding:72px 22px 35px}.demo-hero h1{font-size:clamp(54px,8vw,82px);line-height:.98;letter-spacing:-5px;margin:18px 0}.demo-hero h1 em{font-family:var(--serif)}.demo-hero>p:not(.eyebrow){max-width:620px;margin:0 auto;color:var(--muted);font-size:14px;line-height:1.8}.sample-warning{display:inline-block;margin-top:22px;padding:10px 15px;border:1px solid #d9e5cf;background:#edf3e5;color:#55753b;border-radius:99px;font-size:9px;font-weight:800;letter-spacing:1px}.demo-page main{max-width:1120px;margin:auto;padding:0 24px}.demo-page .workspace{grid-template-columns:260px 1fr}.demo-page .controls{background:#fff}.demo-page .preview{position:relative;overflow:hidden;max-width:700px;min-height:650px}.sample-ribbon{position:absolute;top:26px;right:-40px;transform:rotate(35deg);background:#e9f1df;color:#58783e;padding:8px 45px;font-size:8px;letter-spacing:1px;font-weight:800}.sample-preview .archetype{margin-top:40px}.sample-preview footer{font-size:9px;letter-spacing:1px;color:#8b978c;margin-top:auto;padding-top:28px}.control-hint{font-size:10px;font-weight:500;color:#7c897f}.demo-page .text-link{display:inline-block;margin-top:2px}@media(max-width:700px){.demo-page .workspace{grid-template-columns:1fr}.demo-page .controls{grid-row:2}.demo-page .preview{min-height:590px}}
+/* Refreshed sample demo layout */
+.demo-page .site-nav{background:rgba(248,247,242,.92)}
+.demo-page .demo-hero{padding:70px 22px 40px;background:radial-gradient(ellipse at 80% 20%,#f3e7db,transparent 38%),#f8f7f2}
+.demo-page .demo-hero h1{font-family:'Space Grotesk',sans-serif;letter-spacing:-.08em}
+.demo-page .demo-hero h1 em{font-family:'Playfair Display',Georgia,serif;color:#748c56}
+.demo-page .workspace{gap:18px}
+.demo-page .controls{border:1px solid #e7e5dc;border-radius:18px;box-shadow:0 14px 35px #34473b0c}
+.demo-page .preview{border:1px solid #e5e3d9;border-radius:22px;box-shadow:0 24px 55px #35483b14}
+.demo-page .sample-warning{background:#edf3e5;border-color:#dce8d0;color:#617d49}
+@media(max-width:700px){.demo-page .demo-hero{padding-top:48px}.demo-page .workspace{gap:14px}}
