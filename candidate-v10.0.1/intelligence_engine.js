@@ -725,7 +725,7 @@ export function buildSocialShareCaption({ dayKey = "", dayData = {}, intelligenc
     : "";
   const milestoneLine = intelligence.milestone ? `
 ${intelligence.milestone.icon} ${intelligence.milestone.label}` : "";
-  return `DayWrap v8 (${dayKey || "Today"}) â ${arch}
+  return `DayWrap v10.0.1 (${dayKey || "Today"}) â ${arch}
 â± ${timeStr} focus Â· ð¯ ${focus}/100 Focus Â· ðª· ${calm}/100 Calm Â· ð® ${forecast}/100 EWMA${topSite}${milestoneLine}
 #DayWrap #FocusFlow #DigitalMinimalism`;
 }
