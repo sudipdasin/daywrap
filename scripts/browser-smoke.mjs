@@ -44,7 +44,7 @@ try {
 
   context = await chromium.launchPersistentContext(profile, {
     channel: "chromium",
-    headless: true,
+    headless: false,
     args: [
       "--disable-extensions-except=" + extensionRoot,
       "--load-extension=" + extensionRoot,
