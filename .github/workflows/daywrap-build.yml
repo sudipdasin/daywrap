@@ -1,0 +1,48 @@
+name: DayWrap validation and build artifacts
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, "infra/**", "repair/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daywrap-build-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-and-package:
+    name: Validate source and package preview artifacts
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate manifest, local assets, and JavaScript syntax
+        run: node scripts/validate.mjs
+
+      - name: Package extension and public site
+        run: |
+          mkdir -p dist
+          cd extension
+          zip -qr ../dist/daywrap-extension-\${GITHUB_SHA::12}.zip .
+          cd ../site
+          zip -qr ../dist/daywrap-site-\${GITHUB_SHA::12}.zip .
+
+      - name: Upload testable build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: daywrap-preview-\${{ github.sha }}
+          path: dist/*.zip
+          if-no-files-found: error
+          retention-days: 30
