@@ -63,7 +63,8 @@ test("v8.0 personal guide, time-of-day context and brain energizer quiz work", (
     { openTabs: 2, zombieCount: 0 },
     { personalProfile: { displayName: "Sudip", focusGoal: "Ship v8" } }
   );
-  assert.ok(intel.personalGuide.nextMove.includes("Sudip"));
+  assert.equal(intel.personalGuide.profile.displayName, "Sudip");
+  assert.equal(intel.personalGuide.namePrefix, "Sudip, ");
 });
 
 
@@ -76,6 +77,9 @@ test("popup JSON and XML exports use the background vault contract", () => {
   assert.match(background, /case "DAYWRAP_EXPORT_VAULT"/);
   assert.doesNotMatch(popup, /DAYWRAP_EXPORT_FULL_STATE/);
   assert.doesNotMatch(popup, /buildFullStateXml/);
+  assert.match(popup, /parseFullStateFromXml\(text\)/);
+  assert.match(popup, /DAYWRAP_IMPORT_VAULT/);
+  assert.match(popup, /Import failed:/);
 });
 
 test("background initializes its heartbeat after browser startup", () => {
