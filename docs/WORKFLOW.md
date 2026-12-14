@@ -68,3 +68,8 @@
 - The original user-provided archives remain in Dropbox during the transition.
 - Keep source archive checksums and release commit references together so a future recovery can identify exact inputs and outputs without relying on ChatGPT Library.
 - Never remove the Dropbox originals until a verified replacement copy, checksum match and explicit migration approval exist.
+
+
+## Shared cross-project workspace standard
+
+DayWrap follows the reusable owner-level [Shared External Project Workspace Standard](SHARED_EXTERNAL_PROJECT_WORKSPACE_STANDARD.md). Box is intended for approved project documentation and QA references after connection and file-integrity acceptance; Notion is intended for project decisions, roadmap and structured knowledge. GitHub remains canonical for public source and verified releases. Preserve Dropbox `Projects/DayWrap` originals unchanged during evaluation. Real browsing history, URLs, page titles, recap exports, user-specific activity and private screenshots must never enter public GitHub or shared workspace content. ChatGPT Library remains excluded because its capacity is full.
