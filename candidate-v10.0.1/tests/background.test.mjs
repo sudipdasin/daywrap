@@ -40,7 +40,7 @@ test("evaluateArchetype and dialogue modes work end-to-end", () => {
   assert.equal(intel.conversationFeed.mode, "witty-roast");
   assert.ok(intel.conversationFeed.entries.length >= 4);
   const cap = buildSocialShareCaption({ dayKey: "2026-12-14", dayData: { activeMs: 80 * 60000 }, intelligence: intel });
-  assert.ok(cap.includes("DayWrap v8"));
+  assert.ok(cap.includes("DayWrap v10.0.1"));
 });
 
 test("XML full backup round-trip preserves full vault state", () => {
@@ -61,7 +61,7 @@ test("v8.0 personal guide, time-of-day context and brain energizer quiz work", (
   const intel = computeLocalIntelligence(
     { dayKey: "2026-12-14", activeMs: 45 * 60000, hourlyMs: new Array(24).fill(0), sites: { "github.com": 45 * 60000 }, switches: 2, rescuedCount: 0 },
     { openTabs: 2, zombieCount: 0 },
-    { personalProfile: { displayName: "Sudip", focusGoal: "Ship v8" } }
+    { personalProfile: { displayName: "Sudip", focusGoal: "Ship v10.0.1" } }
   );
   assert.equal(intel.personalGuide.profile.displayName, "Sudip");
   assert.equal(intel.personalGuide.namePrefix, "Sudip, ");
