@@ -1,28 +1,20 @@
-# DayWrap feedback email setup (Gmail)
+# Shared feedback email service
 
-This uses Google Apps Script's MailApp service. It sends feedback only to **das.consultancy.in@gmail.com** from the Google account that owns and deploys the script. No custom domain or third-party email provider is needed.
+DayWrap uses the centralized **DasConEmailFeedbackApp**, maintained in the private MasterCI repository at `services/DasConEmailFeedbackApp/`.
 
-## One-time owner setup
+Do not deploy the legacy DayWrap-specific script in this folder. The canonical app serves all owner projects and sends every accepted feedback message exclusively to **das.consultancy.in@gmail.com**.
 
-1. Sign in to the Google account that owns **das.consultancy.in@gmail.com**.
-2. Open https://script.google.com/home/start and create a new project named `DayWrap Feedback`.
-3. Replace the starter code with the contents of `google-apps-script/Code.gs` in this repository.
-4. Choose **Deploy → New deployment → Web app**.
-5. Set **Execute as** to **Me** and **Who has access** to **Anyone**, then deploy.
-6. Google will ask you to authorize the script to send email. Review and approve the MailApp permission.
-7. Copy the Web app URL (the one ending in `/exec`).
+## DayWrap server-side configuration
 
-## Connect it to DayWrap Pages
+Once the MasterCI feedback broker is deployed, configure these values on the DayWrap Cloudflare Pages project:
 
-In Cloudflare Dashboard → Workers & Pages → **daywrap** → Settings → Variables and Secrets, add:
+- `MASTERCI_FEEDBACK_BROKER_URL`: the MasterCI broker's `/api/feedback/submit` endpoint.
+- `MASTERCI_PROJECT_FEEDBACK_TOKEN`: a DayWrap-only project-scoped credential.
 
-- Variable name: `GOOGLE_APPS_SCRIPT_URL`
-- Value: the deployed Apps Script `/exec` URL
+The shared Apps Script API key and Web App URL remain exclusively in MasterCI's protected Worker secret store. They must never be copied into individual projects. Never expose the DayWrap project token in browser JavaScript or public Git.
 
-Save and redeploy the latest Pages deployment. Keep this URL in a server-side Pages variable; do not put it in public site JavaScript.
+See the canonical private setup guide in MasterCI: `services/DasConEmailFeedbackApp/README.md`.
 
-## Verify
+## Activation status
 
-Open the production site, submit a test feedback message, and confirm it arrives at **das.consultancy.in@gmail.com**. The form should show success only after the Apps Script endpoint confirms the send.
-
-The Apps Script code hard-codes the one permitted recipient. Visitor-provided email is used only as Reply-To; it never changes the recipient. The form does not read browser history or extension data.
+DayWrap's Pages Function is staged on branch `feat/shared-dascon-feedback-mailer` to call the project-scoped MasterCI broker. It must not be merged/deployed until the broker endpoint and DayWrap-scoped credential are provisioned and tested. The central Apps Script also requires owner deployment and MailApp authorization. Email delivery is not active until a real test message arrives at the fixed destination.

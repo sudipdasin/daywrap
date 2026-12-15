@@ -27,30 +27,37 @@ export async function onRequestPost({ request, env }) {
     message: String(body.message || "").trim().slice(0, 4000),
     theme: String(body.theme || "unknown").trim().slice(0, 60),
     page: String(body.page || "/").trim().slice(0, 160),
-    consent: body.consent
+    consent: body.consent === "on",
+    website: ""
   };
   if (payload.message.length < 8) return json({ error: "Please add a little more detail." }, 400);
   if (payload.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) return json({ error: "Enter a valid email address." }, 400);
-  if (payload.consent !== "on") return json({ error: "Please confirm the feedback consent." }, 400);
-  if (!env.GOOGLE_APPS_SCRIPT_URL || !/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(env.GOOGLE_APPS_SCRIPT_URL)) {
-    return json({ error: "Feedback email is not connected yet. Please try again later." }, 503);
+  if (!payload.consent) return json({ error: "Please confirm the feedback consent." }, 400);
+  if (!env.MASTERCI_FEEDBACK_BROKER_URL || !/^https:\/\/[A-Za-z0-9.-]+\/api\/feedback\/submit$/.test(env.MASTERCI_FEEDBACK_BROKER_URL)) {
+    return json({ error: "Feedback service is not connected yet. Please try again later." }, 503);
+  }
+  if (!env.MASTERCI_PROJECT_FEEDBACK_TOKEN || env.MASTERCI_PROJECT_FEEDBACK_TOKEN.length < 32) {
+    return json({ error: "Feedback service is not connected yet. Please try again later." }, 503);
   }
 
   try {
-    const upstream = await fetch(env.GOOGLE_APPS_SCRIPT_URL, {
+    const upstream = await fetch(env.MASTERCI_FEEDBACK_BROKER_URL, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + env.MASTERCI_PROJECT_FEEDBACK_TOKEN
+      },
       body: JSON.stringify(payload),
       redirect: "follow"
     });
     const result = await upstream.json();
-    if (!upstream.ok || result.ok !== true) {
-      console.error("DayWrap feedback relay rejected", upstream.status, result.error || "unknown");
+    if (!upstream.ok || result.ok !== true || result.recipient !== OWNER_EMAIL) {
+      console.error("DayWrap feedback broker rejected", upstream.status, result.error || "unexpected response");
       return json({ error: result.error || "Email delivery failed. Please try again later." }, 502);
     }
     return json({ ok: true });
   } catch (error) {
-    console.error("DayWrap feedback relay failed", error?.message || error);
+    console.error("DayWrap feedback broker failed", error?.message || error);
     return json({ error: "Email delivery failed. Please try again later." }, 502);
   }
 }
