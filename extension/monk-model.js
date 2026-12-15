@@ -216,7 +216,7 @@ export function mountDayWrapMonk(canvas, fallback) {
         wristRig.rotation.x+=(-raised*.12-wristRig.rotation.x)*Math.min(1,dt*8);
         fingers.forEach((finger,i)=>{
           const spread=(i-1.5)*.055*raised;
-          const curl=raised*(gestureState?.type==="wave"?.08:.025);
+          const curl=raised*(gestureState?.type==="wave" ? 0.08 : 0.025);
           finger.rotation.z+=(spread-finger.rotation.z)*Math.min(1,dt*9);
           finger.rotation.x+=(curl-finger.rotation.x)*Math.min(1,dt*9);
         });
