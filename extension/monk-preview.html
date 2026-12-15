@@ -37,7 +37,8 @@ if(!api){status.textContent="WebGL is unavailable in this browser. Try Chrome/Ch
 status.textContent="3D scene mounted. Preview is local; no data is sent anywhere.";
 document.querySelector("#theme").addEventListener("change",e=>api.setTheme(e.target.value));
 document.querySelectorAll("[data-emotion]").forEach(b=>b.addEventListener("click",()=>api.setEmotion(b.dataset.emotion)));
-document.querySelector("#welcome").addEventListener("click",()=>{api.setEmotion("welcome");api.gesture("welcome");status.textContent="Welcome gesture: shoulder, wrist and fingers articulate together.";});\ndocument.querySelector("#wave").addEventListener("click",()=>{api.setEmotion("happy");api.gesture("wave");status.textContent="Gentle wave: wrist sway and finger spread animate independently.";});
+document.querySelector("#welcome").addEventListener("click",()=>{api.setEmotion("welcome");api.gesture("welcome");status.textContent="Welcome gesture: shoulder, wrist and fingers articulate together.";});
+document.querySelector("#wave").addEventListener("click",()=>{api.setEmotion("happy");api.gesture("wave");status.textContent="Gentle wave: wrist sway and finger spread animate independently.";});
 document.querySelectorAll("#speech,#wide,#round").forEach(el=>el.addEventListener("input",()=>api.setMouthShape(Number(document.querySelector("#speech").value),Number(document.querySelector("#wide").value),Number(document.querySelector("#round").value))));
 document.querySelector("#view").addEventListener("input",e=>api.setView(Number(e.target.value)*.9));
 document.querySelector("#gaze").addEventListener("input",e=>api.setGaze(Number(e.target.value),0));
