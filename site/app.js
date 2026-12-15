@@ -289,7 +289,7 @@ const canvas = mount.querySelector("canvas");
             float pulse=.42+.58*pow(.5+.5*sin(uTime*2.0+float(i)*2.1),8.0);
             glint=max(glint,angular*radial*pulse);
           }
-          float alpha=core*.42 + softGlow + glint*.68 + innerLip*.045 + outerLip*.045;
+          float alpha=core*.76 + softGlow*.22 + glint*.82 + innerLip*.10 + outerLip*.10;
           vec3 gold=mix(uColor,vec3(1.0,.965,.82),clamp(glint*.95+core*.18,0.0,1.0));
           gl_FragColor=vec4(gold,clamp(alpha,0.0,.82));
         }`
@@ -345,7 +345,7 @@ const canvas = mount.querySelector("canvas");
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(spec.size * 1.55, spec.size), material);
       mesh.position.set(spec.x, spec.y, .55 + i * .008);
       mesh.rotation.set(.12, i % 2 ? .18 : -.18, spec.rot);
-      mesh.userData = { seed: spec.seed, speed: spec.speed, sway: spec.sway, baseSize: spec.size, originX:spec.x, originY:spec.y };
+      mesh.userData = { seed: spec.seed, speed: spec.speed, sway: spec.sway, baseSize: spec.size, originX:spec.x, originY:spec.y, rotBase:spec.rot };
       mesh.renderOrder = 5;
       scene.add(mesh);
       leaves.push(mesh);
@@ -380,17 +380,14 @@ const canvas = mount.querySelector("canvas");
         haloMaterial.uniforms.uTime.value = t;
         sparkleMaterial.uniforms.uTime.value = t;
         halo.scale.setScalar(1 + Math.sin(t * .72) * .012);
-        leaves.forEach((leaf, i) => {
+        leaves.forEach((leaf) => {
           const d = leaf.userData;
-          leaf.position.y -= d.speed * .016;
-          leaf.position.x += Math.sin(t * .62 + d.seed) * d.sway * .006;
-          leaf.rotation.x = Math.sin(t * .9 + d.seed) * .48;
-          leaf.rotation.y = Math.cos(t * .72 + d.seed) * .42;
-          leaf.rotation.z += .0028 + (i % 3) * .0008;
-          if (leaf.position.y < -.72) {
-            leaf.position.y = .72 + i * .24;
-            leaf.position.x = i === 0 ? -1.62 : 1.62;
-          }
+          const drift = t * d.speed;
+          leaf.position.y = d.originY + Math.sin(t * .22 + d.seed) * .13 - (drift % .34);
+          leaf.position.x = d.originX + Math.sin(t * .38 + d.seed) * d.sway;
+          leaf.rotation.x = Math.sin(t * .72 + d.seed) * .34;
+          leaf.rotation.y = Math.cos(t * .54 + d.seed) * .28;
+          leaf.rotation.z = Math.sin(t * .31 + d.seed) * .30 + d.rotBase;
         });
       }
       renderer.render(scene, camera);
