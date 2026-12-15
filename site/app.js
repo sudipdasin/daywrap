@@ -379,7 +379,10 @@ async function mountSittingMonk() {
     const fallbackCanvas = mount.querySelector("canvas");
     if (!fallbackCanvas || !startNativePixelShaderFallback(fallbackCanvas,mount)) {
       mount.classList.add("webgl-unavailable");
-      mount.innerHTML = '<img class="monk-reference-fallback" src="assets/hero/reference-monk.png" alt="Original DayWrap reference monk seated cross-legged in a golden robe on a woven mat" />' + heroDecorMarkup();
+      mount.innerHTML = '<img class="monk-reference-fallback" src="assets/hero/reference-monk.png" alt="Original DayWrap reference monk seated cross-legged in a golden robe on a woven mat" />' +
+        '<span class="hero-pixel-halo" aria-hidden="true"></span>' +
+        '<span class="hero-halo-sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>' +
+        heroDecorMarkup();
     }
     console.warn("DayWrap Three.js renderer used the native GLSL fallback:", err);
   }
