@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DayWrap Monk · 3D Preview</title>
+<style>
+:root{color-scheme:light;--paper:#f6efe0;--ink:#403324;--muted:#81725e;--halo:#e6ad48}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font:14px/1.5 system-ui,sans-serif;display:grid;place-items:center;padding:24px}
+main{width:min(760px,100%);background:#fffaf0;border:1px solid #e8dcc5;border-radius:24px;padding:24px;box-shadow:0 18px 60px #59452a18}
+h1{font:600 25px Georgia,serif;margin:0}p{color:var(--muted);margin:6px 0 18px}
+.stage{height:430px;position:relative;overflow:hidden;border-radius:18px;background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--halo) 19%,transparent),transparent 68%);border:1px solid #eadfc9}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.controls{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+button,select,input{font:inherit;border:1px solid #d9c9ad;border-radius:10px;background:#fff;color:var(--ink);padding:9px 12px}
+button{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--halo);outline-offset:2px}
+label{display:flex;align-items:center;gap:8px;color:var(--muted)}
+#speech{width:150px;accent-color:#b77a28}
+#status{font-size:12px;color:var(--muted);margin-top:12px}
+@media(max-width:520px){.stage{height:340px}main{padding:16px}}
+</style>
+</head>
+<body><main>
+<h1>DayWrap monk · 3D preview</h1>
+<p>Local procedural scene preview. Use the controls to inspect themes, expressions and mouth response.</p>
+<div class="stage" id="stage"><canvas id="monk"></canvas></div>
+<div class="controls">
+<select id="theme" aria-label="Monk theme"><option value="amber-cream">01 · Amber Cream</option><option value="terracotta">02 · Terracotta</option><option value="cobalt-glass">03 · Cobalt Glass</option><option value="sage-sanctuary">04 · Sage Sanctuary</option></select>
+<button data-emotion="meditating">Meditate</button><button data-emotion="happy">Welcome</button><button data-emotion="curious">Curious</button><button data-emotion="calm">Calm</button><button id="gesture">Gesture</button>
+<label for="speech">Mouth <input id="speech" type="range" min="0" max="1" step=".01" value="0"></label>
+</div><div id="status" role="status">Starting WebGL scene…</div>
+</main>
+<script type="module">
+import {mountDayWrapMonk} from "./monk-model.js";
+const api=mountDayWrapMonk(document.querySelector("#monk"));
+const status=document.querySelector("#status");
+if(!api){status.textContent="WebGL is unavailable in this browser. Try Chrome/Chromium with hardware acceleration enabled.";throw new Error("WebGL renderer unavailable");}
+status.textContent="3D scene mounted. Preview is local; no data is sent anywhere.";
+document.querySelector("#theme").addEventListener("change",e=>api.setTheme(e.target.value));
+document.querySelectorAll("[data-emotion]").forEach(b=>b.addEventListener("click",()=>api.setEmotion(b.dataset.emotion)));
+document.querySelector("#gesture").addEventListener("click",()=>api.gesture());
+document.querySelector("#speech").addEventListener("input",e=>api.setSpeechLevel(Number(e.target.value)));
+window.addEventListener("pagehide",()=>api.dispose(),{once:true});
+</script>
+</body></html>
