@@ -132,3 +132,23 @@ This is a first procedural 3D blocking model, not yet the final production chara
 - Expanded the expression controller with distinct smile width/height, brow lift/tilt, eye openness and lower-lip visibility for happy/welcome, curious, thoughtful and resting expressions.
 - Moved timed mouth-shape sampling outside the ambient-motion branch. Speech animation therefore remains active when the user has enabled reduced motion; only ambient body/halo/leaf/gesture motion is suppressed.
 - This remains procedural expression geometry, not facial blendshapes or a production rig. Visual review is still required.
+
+## Hand articulation and gesture checkpoint
+
+- Replaced static finger tubes with four individually pivoted finger groups and a separately pivoted thumb on each hand.
+- Added a wrist group so the raised hand can rotate independently of the forearm.
+- Expanded the gesture API compatibly: `gesture()` still plays the welcome gesture; `gesture("wave")` plays a gentle wrist-led wave with restrained finger spread/curl.
+- The local preview now has dedicated Welcome gesture and Gentle wave controls. Gesture motion eases in/out and the fingers return toward their resting pose.
+- This is still procedural grouped-mesh articulation, not a weighted hand skeleton or production-quality finger rig. Browser-rendered visual QA remains outstanding.
+
+## Self-test preview
+
+Download the PR branch archive, extract it, then run a local static server from the extracted `extension` directory:
+
+```bash
+python3 -m http.server 8000
+```
+
+Open `http://localhost:8000/monk-preview.html`. The preview includes four themes, meditation/welcome/curious/calm expressions, separate welcome and wave gestures, mouth open/wide/round controls, gaze and three-quarter view controls. It runs locally and does not send browsing data or telemetry. Use a browser with WebGL enabled. Stop the server with Ctrl+C.
+
+The preview has not been visually approved by the project owner; inspect it before requesting merge. Keep PR #41 open and in draft.
