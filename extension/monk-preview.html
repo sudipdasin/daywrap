@@ -25,7 +25,7 @@ label{display:flex;align-items:center;gap:8px;color:var(--muted)}
 <div class="stage" id="stage"><canvas id="monk"></canvas></div>
 <div class="controls">
 <select id="theme" aria-label="Monk theme"><option value="amber-cream">01 · Amber Cream</option><option value="terracotta">02 · Terracotta</option><option value="cobalt-glass">03 · Cobalt Glass</option><option value="sage-sanctuary">04 · Sage Sanctuary</option></select>
-<button data-emotion="meditating">Meditate</button><button data-emotion="happy">Welcome</button><button data-emotion="curious">Curious</button><button data-emotion="calm">Calm</button><button id="gesture">Gesture</button>
+<button data-emotion="meditating">Meditate</button><button data-emotion="happy">Welcome</button><button data-emotion="curious">Curious</button><button data-emotion="calm">Calm</button><button id="welcome">Welcome gesture</button><button id="wave">Gentle wave</button>
 <label for="speech">Open <input id="speech" type="range" min="0" max="1" step=".01" value="0"></label><label for="wide">Wide <input id="wide" type="range" min="0" max="1" step=".01" value="0"></label><label for="round">Round <input id="round" type="range" min="0" max="1" step=".01" value="0"></label><label for="view">View <input id="view" type="range" min="-1" max="1" step=".01" value="0"></label><label for="gaze">Gaze <input id="gaze" type="range" min="-1" max="1" step=".01" value="0"></label>
 </div><div id="status" role="status">Starting WebGL scene…</div>
 </main>
@@ -37,7 +37,7 @@ if(!api){status.textContent="WebGL is unavailable in this browser. Try Chrome/Ch
 status.textContent="3D scene mounted. Preview is local; no data is sent anywhere.";
 document.querySelector("#theme").addEventListener("change",e=>api.setTheme(e.target.value));
 document.querySelectorAll("[data-emotion]").forEach(b=>b.addEventListener("click",()=>api.setEmotion(b.dataset.emotion)));
-document.querySelector("#gesture").addEventListener("click",()=>api.gesture());
+document.querySelector("#welcome").addEventListener("click",()=>{api.setEmotion("welcome");api.gesture("welcome");status.textContent="Welcome gesture: shoulder, wrist and fingers articulate together.";});\ndocument.querySelector("#wave").addEventListener("click",()=>{api.setEmotion("happy");api.gesture("wave");status.textContent="Gentle wave: wrist sway and finger spread animate independently.";});
 document.querySelectorAll("#speech,#wide,#round").forEach(el=>el.addEventListener("input",()=>api.setMouthShape(Number(document.querySelector("#speech").value),Number(document.querySelector("#wide").value),Number(document.querySelector("#round").value))));
 document.querySelector("#view").addEventListener("input",e=>api.setView(Number(e.target.value)*.9));
 document.querySelector("#gaze").addEventListener("input",e=>api.setGaze(Number(e.target.value),0));
