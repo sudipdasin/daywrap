@@ -100,10 +100,10 @@ function startNativePixelShaderFallback(canvas, mount) {
       vec2 p = (pixelUv-vec2(.5,.674))*vec2(uResolution.x/uResolution.y,1.0);
       float r=length(p);
       float a=atan(p.y,p.x);
-      float radius=.198+.0015*sin(a*3.0+uTime*.28);
+      float radius=.105+.0010*sin(a*3.0+uTime*.28);
       float d=abs(r-radius);
-      float core=1.0-smoothstep(.006,.014,d);
-      float glow=exp(-pow(d/.046,2.0))*.18;
+      float core=1.0-smoothstep(.004,.010,d);
+      float glow=exp(-pow(d/.030,2.0))*.22;
       float glint=0.0;
       for(int i=0;i<3;i++){
         float phase=float(i)*2.0943951+uTime*.34;
@@ -264,7 +264,7 @@ const canvas = mount.querySelector("canvas");
     character.renderOrder = 2;
     // Render the exact reference texture inside the scene so the halo is composited
     // behind the head and shoulders; theme tint is masked across the full robe.
-    character.visible = true;
+    character.visible = false; // Keep the proven reference PNG as the always-visible character; shader paper-keying was making it disappear after WebGL initialization.
     scene.add(character);
 
     // Pixel-quantized GLSL halo sits over the original painted halo, with a restrained luminous edge.
@@ -281,13 +281,13 @@ const canvas = mount.querySelector("canvas");
           float r=length(p);
           float a=atan(p.y,p.x);
           // World-space radius clears the skull; the monk texture is composited in front.
-        float radius=.64 + .0025*sin(a*3.0+uTime*.28);
+        float radius=.32 + .0018*sin(a*3.0+uTime*.28);
           float distanceToRim=abs(r-radius);
           // A real halo is a continuous, narrow annular band, not a filled disc.
-          float core=1.0-smoothstep(.006,.014,distanceToRim);
+          float core=1.0-smoothstep(.004,.010,distanceToRim);
           float innerLip=1.0-smoothstep(.014,.024,abs(r-(radius-.012)));
           float outerLip=1.0-smoothstep(.014,.024,abs(r-(radius+.012)));
-          float softGlow=exp(-pow(distanceToRim/.046,2.0))*.18;
+          float softGlow=exp(-pow(distanceToRim/.030,2.0))*.22;
           // Three restrained travelling specular glints, with a tiny cross-shaped sparkle.
           float glint=0.0;
           for(int i=0;i<3;i++){
@@ -303,7 +303,7 @@ const canvas = mount.querySelector("canvas");
           gl_FragColor=vec4(gold,clamp(alpha,0.0,.82));
         }`
     });
-    const halo = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2), haloMaterial);
+    const halo = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), haloMaterial);
     // Circle is centered on the skull; the character texture is rendered in front.
     halo.position.set(0, .62, -.04);
     halo.renderOrder = 1;
@@ -322,7 +322,7 @@ const canvas = mount.querySelector("canvas");
           vec2 uv=(pixel+.5)/112.0;
           vec2 p=uv-.5;
           float r=length(p);
-          float ringBand=1.0-smoothstep(.006,.022,abs(r-.64));
+          float ringBand=1.0-smoothstep(.006,.018,abs(r-.32));
           float seed=hash(pixel);
           float phase=hash(pixel+vec2(17.0,31.0))*6.28318;
           float pulse=.35+.65*pow(.5+.5*sin(uTime*2.0+phase),5.0);
@@ -334,7 +334,7 @@ const canvas = mount.querySelector("canvas");
           gl_FragColor=vec4(color,clamp(bright*.46,0.0,1.0));
         }`
     });
-    const sparkles = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2), sparkleMaterial);
+    const sparkles = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), sparkleMaterial);
     sparkles.position.set(0, .62, .015);
     sparkles.renderOrder = 1.5;
     scene.add(sparkles);
