@@ -68,3 +68,17 @@ The halo must be a continuous circular ring anchored to a head/skull attachment 
 ## Current limitation
 
 The existing `monk-scene.js` is a depth-mapped 2.5D image mesh. It does not contain a true character model, skeletal rig, facial blendshapes, audio-driven lip-sync or articulated cloth. It must not be described as completing those requirements.
+
+## Implementation checkpoint — first true 3D scene
+
+A first Three.js-based 3D blocking model has now been added:
+- `extension/vendor/three.module.js`: locally bundled Three.js r170 (MIT licensed), with license at `extension/vendor/THREE-LICENSE.txt`.
+- `extension/monk-model.js`: procedural volumetric scene with head, ears, nose, glasses, face/eye components, torso, robe panels, crossed seated legs, feet, arms/hands, head-attached halo and animated leaves; layered light and theme palette.
+- `extension/monk-scene.js`: module bootstrap and theme integration.
+- `extension/popup.html`: loads the scene as a local ES module.
+
+This replaces the depth-deformed PNG as the active WebGL scene when WebGL is available. The original image remains a fallback.
+
+### Honest current limits
+
+This is a first procedural 3D blocking model, not yet the final production character. It uses grouped meshes and procedural transforms, not a weighted humanoid skin/skeletal rig or a sculpted GLB. Face controls are preliminary; full blendshape facial acting, phoneme-timed lip-sync, detailed hands/fingers, cloth simulation and faithful high-detail sculpting remain outstanding. No browser screenshot/video visual QA has yet been completed. Keep the PR draft and do not merge/deploy until rendered inspection and acceptance testing are complete.
