@@ -417,3 +417,13 @@ during and after WebGL startup. The canvas supplies only the halo and leaves. */
 .monk-webgl-mount .monk-halo-fallback i:nth-child(1) { left:50% !important; top:0% !important; }
 .monk-webgl-mount .monk-halo-fallback i:nth-child(2) { left:27% !important; top:5% !important; }
 .monk-webgl-mount .monk-halo-fallback i:nth-child(3) { left:73% !important; top:5% !important; }
+
+/* The unavailable-state legacy selector is more specific; override its
+   earlier experimental 23% ring so the same skull-sized annulus is used. */
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback::before {
+  width:min(40%,176px) !important;
+  top:0% !important;
+}
+.monk-webgl-mount .monk-halo-fallback::before {
+  left:52.5% !important;
+}
