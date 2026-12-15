@@ -73,6 +73,116 @@ function heroDecorMarkup() {
     '<img class="hero-floating-leaf leaf-four" src="assets/hero/leaf-gold-right.png" alt="" aria-hidden="true">';
 }
 
+// Lightweight WebGL 1 fallback for browsers where the external Three.js renderer
+// cannot initialize. The monk remains the original PNG; both luminous effects are GLSL.
+function startNativePixelShaderFallback(canvas, mount) {
+  const gl = canvas.getContext("webgl", { alpha:true, antialias:false, premultipliedAlpha:false, powerPreference:"low-power" });
+  if (!gl) return false;
+  const vertexSource = `
+    attribute vec2 aPosition;
+    varying vec2 vUv;
+    void main(){ vUv = aPosition * .5 + .5; gl_Position = vec4(aPosition, 0.0, 1.0); }
+  `;
+  const fragmentSource = `
+    precision mediump float;
+    uniform vec2 uResolution;
+    uniform float uTime;
+    uniform vec3 uColor;
+    varying vec2 vUv;
+    float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7))) * 43758.5453); }
+    void main(){
+      vec2 pixelUv = floor(vUv * uResolution / 2.5) * 2.5 / uResolution;
+      vec2 p = (pixelUv - vec2(.5,.75)) * vec2(uResolution.x/uResolution.y,1.0);
+      float r = length(p);
+      float angle = atan(p.y,p.x);
+      float wobble = .006*sin(angle*8.0+uTime*.55)+.003*sin(angle*13.0-uTime*.34);
+      float ring = exp(-pow((r-(.335+wobble))*62.0,2.0));
+      float edge = smoothstep(.23,.28,r) * (1.0-smoothstep(.395,.425,r));
+      vec2 cell = floor(vUv * vec2(76.0,76.0));
+      float seed = hash(cell);
+      float band = 1.0-smoothstep(.018,.072,abs(r-.335));
+      float phase = hash(cell+vec2(19.0,37.0))*6.28318;
+      float twinkle = .28+.72*pow(.5+.5*sin(uTime*2.1+phase),6.0);
+      float squareGlint = step(.982,seed)*band*twinkle;
+      float flash = step(.997,hash(cell+floor(uTime*1.4)))*band;
+      float sparkle = max(squareGlint,flash);
+      float pixelDust = step(.78,hash(floor(vUv*uResolution/4.0)))*ring*.24;
+      float alpha = (ring*.78+pixelDust+sparkle*1.15)*edge;
+      vec3 luminous = mix(uColor,vec3(1.0,.97,.82),clamp(sparkle*1.25,0.0,1.0));
+      gl_FragColor = vec4(luminous,clamp(alpha,0.0,1.0));
+    }
+  `;
+  const compile = (type, source) => {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader) || "GLSL compile failed");
+    return shader;
+  };
+  try {
+    const program = gl.createProgram();
+    gl.attachShader(program,compile(gl.VERTEX_SHADER,vertexSource));
+    gl.attachShader(program,compile(gl.FRAGMENT_SHADER,fragmentSource));
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) || "GLSL link failed");
+    gl.useProgram(program);
+    const buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
+    const position = gl.getAttribLocation(program,"aPosition");
+    gl.enableVertexAttribArray(position);
+    gl.vertexAttribPointer(position,2,gl.FLOAT,false,0,0);
+    const resolution = gl.getUniformLocation(program,"uResolution");
+    const time = gl.getUniformLocation(program,"uTime");
+    const color = gl.getUniformLocation(program,"uColor");
+    const parseColor = value => {
+      const match = /^#?([0-9a-f]{6})$/i.exec(value.trim());
+      if (!match) return [230/255,173/255,72/255];
+      const n = parseInt(match[1],16);
+      return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255];
+    };
+    const recolor = () => {
+      const value = getComputedStyle(document.documentElement).getPropertyValue("--monk-halo").trim() || "#e6ad48";
+      gl.useProgram(program);
+      gl.uniform3fv(color,parseColor(value));
+    };
+    const resize = () => {
+      const ratio = Math.min(window.devicePixelRatio || 1,1.5);
+      const width = Math.max(1,Math.round(mount.clientWidth*ratio));
+      const height = Math.max(1,Math.round(mount.clientHeight*ratio));
+      if (canvas.width !== width || canvas.height !== height) { canvas.width=width; canvas.height=height; }
+      gl.viewport(0,0,width,height);
+      gl.useProgram(program);
+      gl.uniform2f(resolution,width,height);
+    };
+    const observer = new MutationObserver(recolor);
+    observer.observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(mount);
+    recolor(); resize();
+    const started = performance.now();
+    const draw = now => {
+      if (!mount.isConnected) { observer.disconnect(); resizeObserver.disconnect(); gl.deleteProgram(program); gl.deleteBuffer(buffer); return; }
+      gl.useProgram(program);
+      gl.uniform1f(time,(now-started)*.001);
+      gl.clearColor(0,0,0,0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
+      gl.drawArrays(gl.TRIANGLES,0,6);
+      requestAnimationFrame(draw);
+    };
+    mount.classList.remove("webgl-unavailable");
+    mount.classList.add("webgl-ready");
+    mount.dataset.pixelShaderFallback = "1";
+    requestAnimationFrame(draw);
+    return true;
+  } catch (error) {
+    console.warn("DayWrap native pixel shader fallback could not initialize:",error);
+    return false;
+  }
+}
+
 async function mountSittingMonk() {
   const mount = document.getElementById("hero-monk-mount");
   if (!mount || mount.dataset.webglReady === "1") return;
@@ -265,9 +375,13 @@ async function mountSittingMonk() {
     mount.classList.add("webgl-ready");
   } catch (err) {
     mount.dataset.webglReady = "0";
-    mount.classList.add("webgl-unavailable");
-    mount.innerHTML = '<img class="monk-reference-fallback" src="assets/hero/reference-monk.png" alt="Original DayWrap reference monk seated cross-legged in a golden robe on a woven mat" />' + heroDecorMarkup();
-    console.error("DayWrap reference artwork renderer failed to initialize:", err);
+    mount.innerHTML = '<img class="monk-reference-fallback" src="assets/hero/reference-monk.png" alt="Original DayWrap reference monk seated cross-legged in a golden robe on a woven mat" />' + '<canvas class="monk-webgl" aria-hidden="true"></canvas>' + heroDecorMarkup();
+    const fallbackCanvas = mount.querySelector("canvas");
+    if (!fallbackCanvas || !startNativePixelShaderFallback(fallbackCanvas,mount)) {
+      mount.classList.add("webgl-unavailable");
+      mount.innerHTML = '<img class="monk-reference-fallback" src="assets/hero/reference-monk.png" alt="Original DayWrap reference monk seated cross-legged in a golden robe on a woven mat" />' + heroDecorMarkup();
+    }
+    console.warn("DayWrap Three.js renderer used the native GLSL fallback:", err);
   }
 }
 // --------------------------------------------------------------------------
