@@ -87,7 +87,7 @@ function buildCharacter(scene) {
     ellipsoid(headPivot,"eye_glint_"+s,[s*.36-.022,.19,.683],[.024,.027,.012],mat(0xffffff,.15,{emissive:0x777777}));
     const closed=tube(headPivot,[[s*.55,.12,.685],[s*.42,.075,.704],[s*.28,.12,.685]],.024,ink,18);
     const brow=tube(headPivot,[[s*.55,.42,.60],[s*.38,.48,.65],[s*.22,.43,.61]],.035,ink,18);
-    eyes.push({eye,pupil,closed,brow,eyeOpenY:.16,pupilOpenY:.09});
+    eyes.push({eye,pupil,closed,brow,eyeOpenY:.16,pupilOpenY:.09,pupilX:s*.36,pupilY:.15});
   }
   const mouthGroup=new THREE.Group();mouthGroup.position.set(0,-.22,.665);headPivot.add(mouthGroup);
   const mouth=ellipsoid(mouthGroup,"mouth_open",[0,0,0],[.16,.045,.025],mouthMat);
@@ -143,6 +143,8 @@ export function mountDayWrapMonk(canvas, fallback) {
     host.dataset.theme=theme;document.body.dataset.monkTheme=theme;
   }
   function setEmotion(name){emotion=name;const happy=name==="happy"||name==="welcome";model.smile.scale.y=happy?1.5:name==="thoughtful"?.8:1;model.headPivot.rotation.z=name==="curious"?.09:0;model.eyes.forEach(e=>{const closed=name==="sleepy"||name==="meditating";e.eye.scale.y=e.eyeOpenY*(closed?.12:1);e.pupil.scale.y=e.pupilOpenY*(closed?.12:1);e.closed.visible=closed;});}
+  function setGaze(x=0,y=0){const gx=Math.max(-1,Math.min(1,Number(x)||0))*.055,gy=Math.max(-1,Math.min(1,Number(y)||0))*.035;model.eyes.forEach(e=>{e.pupil.position.x=e.pupilX+gx;e.pupil.position.y=e.pupilY+gy;});}
+  function setView(angle=0){model.root.rotation.y=Math.max(-1.1,Math.min(1.1,Number(angle)||0));}
   function resize(){const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
   function render(){
     raf=0;if(!visible||document.hidden)return;
@@ -181,7 +183,7 @@ export function mountDayWrapMonk(canvas, fallback) {
     boundSpeech?.();boundSpeech=unbind;return unbind;
   }
   const onVisibility=()=>{if(document.hidden)stop();else start();};
-  const api={setTheme:applyTheme,setEmotion,gesture(){gesture=1.1;},setSpeechLevel:speakLevel,bindSpeech,setVisible,dispose(){stop();boundSpeech?.();observer.disconnect();document.removeEventListener("visibilitychange",onVisibility);renderer.dispose();}};
+  const api={setTheme:applyTheme,setEmotion,setGaze,setView,gesture(){gesture=1.1;},setSpeechLevel:speakLevel,bindSpeech,setVisible,dispose(){stop();boundSpeech?.();observer.disconnect();document.removeEventListener("visibilitychange",onVisibility);renderer.dispose();}};
   applyTheme(theme);if(fallback)fallback.style.opacity="0";
   const observer=new ResizeObserver(resize);observer.observe(host);
   document.addEventListener("visibilitychange",onVisibility);
