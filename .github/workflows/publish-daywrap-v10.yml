@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: daywrap-v10-publish
@@ -47,14 +48,20 @@ jobs:
           rsync -a --delete "$SOURCE/" site/
           test -f site/index.html
 
-      - name: Commit website deployment files
+      - name: Prepare site deployment pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           if ! git diff --quiet -- site/; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add site/
             git commit -m "Deploy DayWrap v10.0 public website"
-            git push origin HEAD:main
+            BRANCH="publish/daywrap-v10-site"
+            git push --force origin HEAD:"$BRANCH"
+            if ! gh pr view "$BRANCH" >/dev/null 2>&1; then
+              gh pr create --base main --head "$BRANCH" --title "Deploy DayWrap v10.0 public website" --body "Replaces the Cloudflare Pages publish directory with the verified v10.0 website package uploaded under /zip. Review and merge to deploy."
+            fi
           else
             echo "Site already matches the v10.0 package."
           fi
@@ -64,7 +71,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if gh release view v10.0 >/dev/null 2>&1; then
-            gh release upload v10.0 zip/daywrap-v10.0-extension.zip zip/daywrap-v10.0-website.zip --clobber
+            gh release upload v10.0 zip/daywrap-v10.0-extension.zip#DayWrap-v10.0-Extension.zip zip/daywrap-v10.0-website.zip#DayWrap-v10.0-Website.zip --clobber
             gh release edit v10.0 --title "DayWrap v10.0" --notes "DayWrap v10.0 release. Primary download: browser extension. Also includes the public website source package." --latest
           else
             gh release create v10.0 zip/daywrap-v10.0-extension.zip#DayWrap-v10.0-Extension.zip zip/daywrap-v10.0-website.zip#DayWrap-v10.0-Website.zip --title "DayWrap v10.0" --notes "DayWrap v10.0 release. Primary download: browser extension. Also includes the public website source package." --latest
