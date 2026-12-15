@@ -74,7 +74,7 @@ function heroDecorMarkup() {
     '<img class="hero-floating-leaf leaf-four" src="assets/hero/leaf-gold-right.png" alt="" />' +
     '<img class="hero-floating-leaf leaf-five" src="assets/hero/leaf-gold-left.png" alt="" />' +
     '</span>' +
-    '<span class="monk-robe-tint" aria-hidden="true"></span>';
+    '';
 }
 
 // Lightweight WebGL 1 fallback for browsers where the external Three.js renderer
@@ -249,11 +249,7 @@ const canvas = mount.querySelector("canvas");
           float paperAlpha=smoothstep(.075,.245,paperDistance);
           tex.a*=paperAlpha;
           if(tex.a<.012) discard;
-          // Cover the complete garment: sleeves, torso and folded lower robe, not just the chest.
-          float robeZone=smoothstep(.035,.12,vUv.y)*(1.0-smoothstep(.47,.56,vUv.y));
-          float goldPixels=smoothstep(.07,.20,tex.r-tex.b)*smoothstep(.025,.12,tex.g-tex.b);
-          float robeMask=robeZone*goldPixels*.88;
-          tex.rgb=mix(tex.rgb,mix(tex.rgb,uTint,.58),robeMask*.82);
+          // Preserve the reference artwork's original robe pixels in every theme.
           gl_FragColor=tex;
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
