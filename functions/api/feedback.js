@@ -30,9 +30,9 @@ export async function onRequestPost({ request, env }) {
     consent: body.consent
   };
   if (payload.message.length < 8) return json({ error: "Please add a little more detail." }, 400);
-  if (payload.email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(payload.email)) return json({ error: "Enter a valid email address." }, 400);
+  if (payload.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) return json({ error: "Enter a valid email address." }, 400);
   if (payload.consent !== "on") return json({ error: "Please confirm the feedback consent." }, 400);
-  if (!env.GOOGLE_APPS_SCRIPT_URL || !/^https:\\/\\/script\\.google\\.com\\/macros\\/s\\/[A-Za-z0-9_-]+\\/exec$/.test(env.GOOGLE_APPS_SCRIPT_URL)) {
+  if (!env.GOOGLE_APPS_SCRIPT_URL || !/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(env.GOOGLE_APPS_SCRIPT_URL)) {
     return json({ error: "Feedback email is not connected yet. Please try again later." }, 503);
   }
 
