@@ -565,6 +565,96 @@ function triggerDownloadBlob(filename, content, mime) {
 }
 
 // --------------------------------------------------------------------------
+// Anonymous public counters (first-party browser token; no IP or browsing data)
+// --------------------------------------------------------------------------
+const PUBLIC_METRICS_KEY = "daywrap_public_visitor_id_v1";
+const PUBLIC_DOWNLOAD_ASSET = "daywrap-v10.0-io-fixed.zip";
+
+function getPublicVisitorId() {
+  try {
+    let id = localStorage.getItem(PUBLIC_METRICS_KEY);
+    if (!id || !/^[a-f0-9-]{32,36}$/i.test(id)) {
+      id = crypto.randomUUID();
+      localStorage.setItem(PUBLIC_METRICS_KEY, id);
+    }
+    return id;
+  } catch (_) {
+    return crypto.randomUUID();
+  }
+}
+
+function renderPublicMetrics(counts) {
+  const visitorPanel = document.getElementById("public-visitor-count");
+  const visitorValue = document.getElementById("public-visitor-count-value");
+  const downloadPanel = document.getElementById("public-download-count");
+  const downloadValue = document.getElementById("public-download-count-value");
+  if (visitorPanel && visitorValue && Number.isFinite(Number(counts.visitorCount))) {
+    visitorValue.textContent = Number(counts.visitorCount).toLocaleString();
+    visitorPanel.hidden = false;
+  }
+  if (downloadPanel && downloadValue && Number.isFinite(Number(counts.downloadCount))) {
+    const total = Number(counts.downloadCount);
+    downloadValue.textContent = total.toLocaleString();
+    downloadPanel.hidden = total <= 10;
+  }
+}
+
+async function sendPublicMetric(event, asset) {
+  try {
+    const response = await fetch("/api/metrics", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ event, asset, visitorId: getPublicVisitorId() }),
+      keepalive: true
+    });
+    if (!response.ok) return false;
+    renderPublicMetrics(await response.json());
+    return true;
+  } catch (_) { return false; }
+}
+
+async function loadPublicMetrics() {
+  if (await sendPublicMetric("visit")) return;
+  try {
+    const response = await fetch("/api/metrics", { cache: "no-store" });
+    if (response.ok) renderPublicMetrics(await response.json());
+  } catch (_) {}
+}
+
+function wireTrackedDownloads() {
+  document.querySelectorAll('a[download][href*="daywrap-v10.0-io-fixed.zip"]').forEach(link => {
+    link.addEventListener("click", async event => {
+      if (link.dataset.metricsDownloadBusy === "1") { event.preventDefault(); return; }
+      event.preventDefault();
+      link.dataset.metricsDownloadBusy = "1";
+      const originalLabel = link.getAttribute("aria-label");
+      link.setAttribute("aria-busy", "true");
+      try {
+        const response = await fetch(link.href, { cache: "no-store" });
+        if (!response.ok) throw new Error("Download unavailable");
+        const file = await response.blob();
+        await sendPublicMetric("download", PUBLIC_DOWNLOAD_ASSET);
+        const objectUrl = URL.createObjectURL(file);
+        const trigger = document.createElement("a");
+        trigger.href = objectUrl;
+        trigger.download = link.getAttribute("download") || PUBLIC_DOWNLOAD_ASSET;
+        document.body.appendChild(trigger);
+        trigger.click();
+        trigger.remove();
+        setTimeout(() => URL.revokeObjectURL(objectUrl), 30000);
+      } catch (_) {
+        // Preserve a working download if the metrics endpoint or fetch path is unavailable.
+        window.location.assign(link.href);
+      } finally {
+        delete link.dataset.metricsDownloadBusy;
+        link.removeAttribute("aria-busy");
+        if (originalLabel) link.setAttribute("aria-label", originalLabel);
+      }
+    });
+  });
+}
+
+// --------------------------------------------------------------------------
 // Wire Events on DOM Ready
 // --------------------------------------------------------------------------
 document.addEventListener("DOMContentLoaded", () => {
@@ -574,7 +664,7 @@ document.addEventListener("DOMContentLoaded", () => {
   start60FpsLoop();
   startCadenceTimer();
   syncSandboxUI();
-  restoreDemoVault();
+  restoreDemoVault();\n  loadPublicMetrics();\n  wireTrackedDownloads();
 
   // Theme switchers & keyboard shortcuts 1-4
   document.querySelectorAll("[data-set-theme]").forEach((btn) => {
