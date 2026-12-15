@@ -1,151 +1,563 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="editorial-amber">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8f7f2">
-  <meta name="description" content="Every day deserves a Wrapped. DayWrap turns your browser activity into a beautiful, private daily recap — generated locally in your browser.">
-  <meta property="og:title" content="DayWrap — Every day deserves a Wrapped">
-  <meta property="og:description" content="A little perspective, a little delight. Your digital day, beautifully told.">
-  <meta property="og:type" content="website">
-  <title>DayWrap — Every day deserves a Wrapped</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css">
-  <link rel="stylesheet" href="/refresh.css">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DayWrap v10.0 — The Mindful Browser Companion &amp; Mindful Telemetry Studio</title>
+  <meta name="description" content="DayWrap v10.0 is a 100% local-first Manifest V3 browser extension featuring an expressive sitting young monk, Story Arc chapters, Focus vs. Rabbit-Hole X-Ray, Focus Capsule, Tab Sanctuary, and JSON/XML vault migration." />
+  <link rel="icon" type="image/svg+xml" href="assets/daywrap-mark.svg" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
-<body class="home-page">
-  <div class="scroll-progress" aria-hidden="true"><span id="scroll-progress"></span></div>
-  <div class="grain" aria-hidden="true"></div>
-  <nav class="nav site-nav">
-    <a class="brand" href="/" aria-label="DayWrap home">daywrap<span>✳</span></a>
-    <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span></button>
-    <div class="nav-links" id="primary-nav">
-      <a href="#experience">Experience</a>
-      <a href="/demo.html">Live demo</a>
-      <a href="/news.html">Development</a>
-      <a href="https://github.com/sudipdasin/daywrap" target="_blank" rel="noreferrer">GitHub ↗</a>
-      <a class="nav-cta" href="/demo.html">Make my sample card <span>↗</span></a>
-    </div>
-  </nav>
+<body>
+  <!-- Ambient particle canvas reactive to active design theme & monk state -->
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
 
-  <header class="hero hero-refresh">
-    <div class="hero-copy">
-      <p class="eyebrow"><span class="pulse"></span> YOUR DIGITAL DAY, WITH A LITTLE MORE MEANING</p>
-      <h1>Every day<br>deserves <em>a Wrapped.</em></h1>
-      <p class="lede">Your browser is part of your story. DayWrap turns the places you visit and the time you spend online into a playful daily recap worth keeping — and sharing.</p>
-      <div class="hero-actions">
-        <a class="button primary" href="/demo.html">Try the live demo <span>↗</span></a>
-        <a class="button secondary" href="/news.html#downloads">Explore the extension <span>↓</span></a>
+  <!-- Sticky Glass Top Navigation + 4-Theme Switcher -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="#top" class="brand-lockup" aria-label="DayWrap v10.0 Home">
+        <img src="assets/daywrap-mark.svg" alt="" width="34" height="34" class="brand-icon" />
+        <span class="brand-title">daywrap</span>
+        <span class="version-pill">v10.0</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <a href="#live-demo">Live Demo</a>
+        <a href="#features">v10.0 Signals</a>
+        <a href="#themes-showcase">4 Calm Colourways</a>
+        <a href="#releases">Release Notes</a>
+        <a href="#download">Download</a>
+      </nav>
+
+      <div class="theme-switcher" role="group" aria-label="Switch website design theme">
+        <button class="theme-chip active" data-set-theme="editorial-amber" title="01 // Amber Cream (Shortcut: 1)">
+          <span class="swatch-dot" style="background:#D99B26"></span>
+          <span>01 Amber Cream</span>
+        </button>
+        <button class="theme-chip" data-set-theme="cyber-zen" title="02 // Terracotta (Shortcut: 2)">
+          <span class="swatch-dot" style="background:#B65E3C"></span>
+          <span>02 Terracotta</span>
+        </button>
+        <button class="theme-chip" data-set-theme="cobalt-glass" title="03 // Cobalt (Shortcut: 3)">
+          <span class="swatch-dot" style="background:#477EAE"></span>
+          <span>03 Cobalt</span>
+        </button>
+        <button class="theme-chip" data-set-theme="sage-sanctuary" title="04 // Sage Sanctuary (Shortcut: 4)">
+          <span class="swatch-dot" style="background:#668568"></span>
+          <span>04 Sage</span>
+        </button>
       </div>
-      <div class="trust-row">
-        <span><i>✳</i> Local-first by design</span>
-        <span><i>✳</i> No account needed</span>
-        <span><i>✳</i> Your activity stays yours</span>
-      </div>
-      <div class="hero-note"><span class="note-line"></span><span>A softer look at your screen time. Never a scorecard.</span></div>
     </div>
-    <div class="hero-art hero-art-refresh" aria-label="Decorative sample DayWrap recap card">
-      <div class="art-sun"></div><div class="art-orbit art-orbit-a"></div><div class="art-orbit art-orbit-b"></div>
-      <div class="float-label float-label-top"><span class="label-dot"></span> A DAY, REFRAMED</div>
-      <article class="hero-recap-card">
-        <div class="recap-card-top"><b>daywrap <span>✳</span></b><small>YOUR DAILY RECAP</small></div>
-        <div class="recap-sticker">SAMPLE<br>ONLY</div>
-        <p class="recap-archetype">THE CURIOUS CARTOGRAPHER</p>
-        <h2>Your day,<br><em>wrapped.</em></h2>
-        <div class="recap-duration">3h <span>42m</span></div>
-        <p class="recap-caption">FOREGROUND BROWSER TIME</p>
-        <div class="recap-visual-bars"><i style="--w:88%"></i><i style="--w:69%"></i><i style="--w:51%"></i><i style="--w:34%"></i></div>
-        <div class="recap-card-bottom"><span>SIMULATED ACTIVITY</span><span>YOUR DATA STAYS YOURS ✳</span></div>
-      </article>
-      <div class="float-label float-label-bottom">A LITTLE INSIGHT. A LOT OF YOU. <span>✦</span></div>
-      <div class="art-spark spark-one">✳</div><div class="art-spark spark-two">✦</div>
-    </div>
-    <a class="scroll-cue" href="#experience">SCROLL TO DISCOVER <span>↓</span></a>
   </header>
 
-  <main>
-    <section class="intro-strip" id="experience">
-      <div><span class="strip-index">01 / THE IDEA</span><h2>Not another dashboard.<br><em>A story about your day.</em></h2></div>
-      <p>DayWrap makes everyday browsing feel a little more human: a daily snapshot, a personality with a wink, and a card that is yours to keep. No productivity guilt. Just perspective.</p>
-    </section>
+  <main id="top">
+    <!-- HERO SECTION -->
+    <section class="hero-section">
+      <div class="hero-leaves" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow-row">
+            <span class="eyebrow-tag" id="theme-eyebrow">01 // AMBER CREAM EDITION</span>
+            <span class="local-badge">🔒 100% Local-First · Manifest V3</span>
+          </div>
 
-    <section class="feature-section section">
-      <div class="section-heading">
-        <div><p class="eyebrow">SMALL MOMENTS, BEAUTIFULLY WRAPPED</p><h2>Notice your day.<br><em>Keep the good bits.</em></h2></div>
-        <p class="section-aside">Made to be useful in a glance, delightful in a share, and quiet about your private data.</p>
+          <h1 class="hero-title" id="hero-headline">
+            DayWrap v10.0 — The Mindful Browser Companion
+          </h1>
+
+          <p class="hero-subtitle" id="hero-subcopy">
+            Transform noisy tab sprawl into calm clarity. Guided by an expressive, 60fps sitting young monk, DayWrap v10.0 blends real-time Focus vs. Rabbit-Hole X-Ray diagnostics, daily Story Arc chapters, 1-click Focus Capsules, and full JSON/XML vault portability—without a single byte leaving your browser.
+          </p>
+
+          <div class="hero-cta-row">
+            <a href="downloads/daywrap-v10.0-io-fixed.zip" download="daywrap-v10.0-io-fixed.zip" class="btn btn-primary" id="hero-download-btn">
+              <span>⬇ Download Latest v10.0 (.zip)</span>
+            </a>
+            <a href="#live-demo" class="btn btn-secondary">
+              <span>▶ Try Interactive Live Demo</span>
+            </a>
+            <button type="button" class="btn btn-ghost" id="cycle-theme-btn" title="Cycle through all 4 themes">
+              <span>✦ Switch Design Theme</span>
+            </button>
+          </div>
+
+          <blockquote class="hero-quote-card">
+            <p id="hero-daily-quote">“One clear thought becomes unstoppable when the page is uncluttered.”</p>
+            <footer id="hero-daily-oneliner">One-Liner · Calm Index 92% · 5s Living Cadence Active</footer>
+          </blockquote>
+
+          <div class="hero-stats-strip">
+            <div class="stat-chip">
+              <strong>60 FPS</strong>
+              <span>Animated Reference Monk</span>
+            </div>
+            <div class="stat-chip">
+              <strong>18 + 4</strong>
+              <span>Extension &amp; Web Themes</span>
+            </div>
+            <div class="stat-chip">
+              <strong>JSON / XML</strong>
+              <span>Submenu Vault I/O</span>
+            </div>
+            <div class="stat-chip">
+              <strong>0 KB</strong>
+              <span>Cloud Telemetry Sent</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: LIVING SITTING MONK & TELEMETRY ORBIT STAGE -->
+        <div class="hero-stage-card">
+          <div class="stage-top-bar">
+            <span class="live-dot-pill"><span class="pulse-dot"></span> LIVE GUIDE · 5S CADENCE</span>
+            <span class="chapter-pill" id="hero-chapter-pill">Story Arc: Chapter IV</span>
+          </div>
+
+          <div class="monk-orbit-stage">
+            <!-- Floating Telemetry HUD Cards around the Monk -->
+            <div class="hud-card hud-top-right">
+              <div class="hud-label">LIVE TELEMETRY</div>
+              <div class="hud-metric"><span id="hud-focus">64</span> Focus</div>
+              <div class="hud-sub"><span id="hud-calm">92%</span> Calm · <span id="hud-strain">12%</span> Strain</div>
+            </div>
+
+            <div class="hud-card hud-mid-left">
+              <div class="hud-label">TAB TOPOLOGY</div>
+              <div class="hud-metric"><span id="hud-tabs">4</span> Open Tabs</div>
+              <div class="hud-sub"><span id="hud-hops">18</span> Domain Hops</div>
+            </div>
+
+            <div class="hud-card hud-bottom-right">
+              <div class="hud-label">ARCHETYPE</div>
+              <div class="hud-metric" id="hud-archetype">Minimalist Monk</div>
+              <div class="hud-sub" id="hud-xray-badge">X-Ray: Deep Flow</div>
+            </div>
+
+            <!-- Exact reference monk artwork, subtly animated in a WebGL scene with a pixel-shader halo and 3D leaf sprites -->
+            <div id="hero-monk-mount" class="monk-webgl-mount" role="img" aria-label="Original DayWrap reference monk with round glasses, closed eyes, golden robe and woven mat, subtly animated with a pixel-shader halo and falling 3D botanical leaves"></div>
+          </div>
+
+          <!-- Live 5-Second Speech Bubble Cadence -->
+          <div class="speech-cadence-box">
+            <div class="speech-header">
+              <span id="speech-voice-tag">🧘 Zen Master Voice</span>
+              <div class="speech-controls">
+                <button type="button" id="speech-prev-btn" class="mini-icon-btn" title="Previous bubble">◀</button>
+                <button type="button" id="speech-pause-btn" class="mini-icon-btn" title="Pause/Resume 5s cadence">⏸</button>
+                <button type="button" id="speech-next-btn" class="mini-icon-btn" title="Next bubble (Alt+N)">▶</button>
+              </div>
+            </div>
+            <p class="speech-text" id="speech-bubble-text">
+              “Four tabs open, steady breathing. Your focus arc is clean—guard this quiet window.”
+            </p>
+            <div class="cadence-track">
+              <div class="cadence-fill" id="cadence-progress-fill"></div>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="feature-grid">
-        <article class="feature-tile feature-tile-large reveal">
-          <div class="feature-symbol symbol-clock">◷</div><span class="tile-number">01</span>
-          <h3>See where the hours went.</h3><p>Understand foreground browsing time and the sites that shaped your day, without turning your life into a leaderboard.</p>
-          <div class="tile-visual time-visual"><strong>3h 42m</strong><span>ACTIVE BROWSER TIME</span><div class="time-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-        </article>
-        <article class="feature-tile feature-tile-lilac reveal">
-          <div class="feature-symbol symbol-spark">✳</div><span class="tile-number">02</span>
-          <h3>Meet your browsing personality.</h3><p>Playful archetypes and gentle insights make your daily patterns easier to recognise — and fun to share.</p>
-          <div class="personality-chip"><span>✦</span><div><b>THE CURIOUS CARTOGRAPHER</b><small>Always one more interesting click.</small></div></div>
-        </article>
-        <article class="feature-tile feature-tile-peach reveal">
-          <div class="feature-symbol symbol-card">▧</div><span class="tile-number">03</span>
-          <h3>Make it a card worth sharing.</h3><p>Choose a visual mood, hide site labels and export a crisp recap image for your own little daily archive.</p>
-          <div class="theme-pills"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        </article>
-        <article class="feature-tile feature-tile-mint reveal">
-          <div class="feature-symbol symbol-lock">⌑</div><span class="tile-number">04</span>
-          <h3>Your story stays yours.</h3><p>Real activity is processed and stored locally by the extension. The public demo runs on generated sample data only.</p>
-          <div class="privacy-stamp"><span>✓</span> LOCAL BY DEFAULT</div>
-        </article>
+    </section>
+
+    <!-- INTERACTIVE LIVE EXTENSION SANDBOX -->
+    <section id="live-demo" class="section-block">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">INTERACTIVE BROWSER SANDBOX</span>
+          <h2>Experience DayWrap v10.0 Live in Your Browser</h2>
+          <p>Adjust your simulated browser session below to watch the sitting monk, Focus vs. Rabbit-Hole X-Ray, Story Arc Chapter, Focus Capsule, Tab Sanctuary, and JSON/XML vault export respond in real time.</p>
+        </div>
+
+        <div class="demo-workbench">
+          <!-- Left: Controls & Ritual Triggers -->
+          <div class="demo-controls-panel">
+            <h3>1. Simulate Browsing Session</h3>
+
+            <div class="preset-pills">
+              <button type="button" class="preset-btn active" data-preset="monk">🧘 Zen Flow</button>
+              <button type="button" class="preset-btn" data-preset="architect">🏛️ Deep Architect</button>
+              <button type="button" class="preset-btn" data-preset="rabbit">🐇 Rabbit-Hole Drift</button>
+              <button type="button" class="preset-btn" data-preset="nightowl">🦉 Late-Night Surge</button>
+            </div>
+
+            <div class="slider-group">
+              <label for="sim-tabs">
+                <span>Open Browser Tabs</span>
+                <strong id="sim-tabs-val">4 tabs</strong>
+              </label>
+              <input id="sim-tabs" type="range" min="1" max="42" value="4" />
+            </div>
+
+            <div class="slider-group">
+              <label for="sim-focus-mins">
+                <span>Deep Focus Block</span>
+                <strong id="sim-focus-mins-val">68 min</strong>
+              </label>
+              <input id="sim-focus-mins" type="range" min="5" max="180" value="68" />
+            </div>
+
+            <div class="slider-group">
+              <label for="sim-hops">
+                <span>Context Switches / Domain Hops</span>
+                <strong id="sim-hops-val">18 hops</strong>
+              </label>
+              <input id="sim-hops" type="range" min="2" max="90" value="18" />
+            </div>
+
+            <div class="slider-group">
+              <label for="sim-voice">
+                <span>Living Guide Voice</span>
+                <strong id="sim-voice-val">Zen Master</strong>
+              </label>
+              <select id="sim-voice" class="ui-select">
+                <option value="zen">🧘 Zen Master — Calm &amp; Grounded</option>
+                <option value="coach">⚡ Sprint Coach — Crisp &amp; Tactical</option>
+                <option value="poet">📜 Haiku Poet — Lyrical &amp; Reflective</option>
+                <option value="wit">🎭 Dry Wit — Playful &amp; Observant</option>
+                <option value="oracle">🔮 EWMA Oracle — Trend &amp; Pattern Forecaster</option>
+              </select>
+            </div>
+
+            <div class="ritual-bar">
+              <button type="button" id="demo-capsule-btn" class="btn btn-primary btn-sm">
+                🌙 Trigger Focus Capsule
+              </button>
+              <button type="button" id="demo-sanctuary-btn" class="btn btn-secondary btn-sm">
+                🕊️ Open Tab Sanctuary
+              </button>
+              <button type="button" id="demo-chime-btn" class="btn btn-ghost btn-sm" title="Play gentle meditation chime">
+                🔔 Bell Chime
+              </button>
+            </div>
+
+            <div id="ritual-toast" class="ritual-toast" role="status">
+              Ready · Use sliders, presets, or ritual buttons to inspect live v10.0 intelligence.
+            </div>
+          </div>
+
+          <!-- Right: Live Popup Preview + JSON/XML Submenu Drawer Demo -->
+          <div class="demo-preview-panel">
+            <div class="browser-chrome-bar">
+              <div class="chrome-dots">
+                <span></span><span></span><span></span>
+              </div>
+              <div class="chrome-url">chrome-extension://daywrap-v10.0/popup.html</div>
+              <div class="chrome-tabs-mini">
+                <button type="button" class="mini-tab active" data-demo-tab="recap">Recap</button>
+                <button type="button" class="mini-tab" data-demo-tab="xray">X-Ray &amp; Arc</button>
+                <button type="button" class="mini-tab" data-demo-tab="io">Save / JSON / XML</button>
+              </div>
+            </div>
+
+            <!-- Tab 1: Recap & First-Screen Card -->
+            <div class="demo-tab-pane active" id="pane-recap">
+              <div class="kpi-trio">
+                <div class="kpi-box">
+                  <span class="kpi-name">FOCUS INDEX</span>
+                  <span class="kpi-num" id="demo-kpi-focus">64</span>
+                </div>
+                <div class="kpi-box">
+                  <span class="kpi-name">CALM INDEX</span>
+                  <span class="kpi-num" id="demo-kpi-calm">92%</span>
+                </div>
+                <div class="kpi-box">
+                  <span class="kpi-name">STRAIN RISK</span>
+                  <span class="kpi-num" id="demo-kpi-strain">12%</span>
+                </div>
+              </div>
+
+              <div class="daily-card-preview">
+                <div class="daily-card-top">
+                  <span class="tag-pill" id="demo-archetype-pill">🧘 MINIMALIST MONK</span>
+                  <span class="tag-pill" id="demo-arc-pill">Chapter IV: Quiet Momentum</span>
+                </div>
+                <p class="daily-oneliner" id="demo-oneliner">
+                  4 focused tabs and low tab churn kept your cognitive surface mirror-still.
+                </p>
+                <p class="daily-quote" id="demo-quote">
+                  “Where attention goes, calm energy flows.”
+                </p>
+              </div>
+
+              <div class="xray-meter-card">
+                <div class="xray-meter-head">
+                  <span>Focus vs. Rabbit-Hole X-Ray</span>
+                  <strong id="demo-xray-ratio">84% Deep Focus · 16% Drift</strong>
+                </div>
+                <div class="xray-bar-track">
+                  <div class="xray-bar-focus" id="demo-xray-bar" style="width:84%"></div>
+                </div>
+                <p class="xray-note" id="demo-time-capsule">
+                  EWMA Time-Capsule: 7-day focus baseline is trending +11% higher during morning hours.
+                </p>
+              </div>
+            </div>
+
+            <!-- Tab 2: X-Ray & Story Arc Deep Dive -->
+            <div class="demo-tab-pane" id="pane-xray">
+              <div class="arc-timeline">
+                <div class="arc-step">
+                  <span class="arc-badge">STORY ARC CHAPTER</span>
+                  <h4 id="arc-detail-title">Chapter IV — The Unbroken Thread</h4>
+                  <p id="arc-detail-desc">Your browsing formed a single sustained research thread with minimal tab fragmentation.</p>
+                </div>
+                <div class="arc-step">
+                  <span class="arc-badge">FOCUS VS. RABBIT-HOLE DIAGNOSTIC</span>
+                  <h4 id="xray-detail-title">Signal-to-Noise Ratio: 5.2×</h4>
+                  <p id="xray-detail-desc">Primary domains held 84% of active dwell time. Zero zombie tab spirals detected.</p>
+                </div>
+                <div class="arc-step">
+                  <span class="arc-badge">EWMA PLOT-TWIST TIME CAPSULE</span>
+                  <h4 id="capsule-detail-title">Next-Window Forecast</h4>
+                  <p id="capsule-detail-desc">Triggering a 25-minute Focus Capsule now preserves your peak calm curve before evening.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 3: Interactive Save + Import Menu -> Submenu (JSON/XML) + Export Menu -> Submenu (JSON/XML) -->
+            <div class="demo-tab-pane" id="pane-io">
+              <div class="io-showcase-box">
+                <div class="io-showcase-head">
+                  <strong>💾 Improved Save, Import &amp; Export Submenus (v10.0)</strong>
+                  <span>Non-overlapping accordion submenus for JSON &amp; XML vaults</span>
+                </div>
+
+                <div class="io-action-strip">
+                  <button type="button" id="site-save-btn" class="btn btn-primary btn-xs">💾 Save Local</button>
+                  <button type="button" id="site-import-menu-btn" class="btn btn-secondary btn-xs" aria-expanded="false">⬆ Import ▾</button>
+                  <button type="button" id="site-export-menu-btn" class="btn btn-secondary btn-xs" aria-expanded="false">⬇ Export ▾</button>
+                </div>
+
+                <div id="site-import-submenu" class="site-submenu hidden">
+                  <div class="site-submenu-title">IMPORT MENU → SUBMENU (CHOOSE FORMAT)</div>
+                  <div class="site-submenu-grid">
+                    <button type="button" class="submenu-choice" data-io-action="import-json">📄 Import JSON (.json)</button>
+                    <button type="button" class="submenu-choice" data-io-action="import-xml">🧾 Import XML (.xml)</button>
+                  </div>
+                </div>
+
+                <input id="site-import-file" type="file" accept=".json,.xml,application/json,application/xml,text/xml" hidden />
+                <div id="site-export-submenu" class="site-submenu hidden">
+                  <div class="site-submenu-title">EXPORT MENU → SUBMENU (DOWNLOAD LIVE PAYLOAD)</div>
+                  <div class="site-submenu-grid">
+                    <button type="button" class="submenu-choice" data-io-action="export-json">📄 Export JSON (.json)</button>
+                    <button type="button" class="submenu-choice" data-io-action="export-xml">🧾 Export XML (.xml)</button>
+                  </div>
+                </div>
+
+                <pre id="io-live-code" class="io-code-preview">{
+  "version": "10.0",
+  "archetype": "Minimalist Monk",
+  "focusIndex": 64,
+  "calmIndex": 92,
+  "storyArcChapter": "Chapter IV — The Unbroken Thread"
+}</pre>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="demo-showcase">
-      <div class="demo-showcase-copy reveal">
-        <p class="eyebrow">02 / PLAY BEFORE YOU INSTALL</p>
-        <h2>Make a day<br><em>your own.</em></h2>
-        <p>Try the interactive sample. Change the activity, switch themes, mask the site labels and export your own sample card. It is a real playground — with completely synthetic data.</p>
-        <a class="button primary" href="/demo.html">Open the live demo <span>↗</span></a>
-        <p class="demo-privacy-note"><span>✳</span> The demo cannot see your browsing history or connect to the extension.</p>
+    <!-- 4 DESIGN THEMES GALLERY (CLICK ANY CARD TO APPLY LIVE) -->
+    <section id="themes-showcase" class="section-block">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">FOUR COORDINATED COLOURWAYS</span>
+          <h2>One Editorial Design, Four Calm Colourways</h2>
+          <p>Click any theme card below—or press keys <kbd>1</kbd>, <kbd>2</kbd>, <kbd>3</kbd>, or <kbd>4</kbd>—to recolour the complete website while preserving the same layout, monk artwork, typography, spacing, and component design.</p>
+        </div>
+
+        <div class="themes-grid">
+          <article class="theme-preview-card active" data-card-theme="editorial-amber">
+            <div class="theme-banner" style="background: linear-gradient(135deg, #F6EFE0, #EADBC0); color: #9A5B00;">
+              <span>01 // AMBER CREAM</span>
+              <strong>#D99B26</strong>
+            </div>
+            <h3>Amber Cream</h3>
+            <p>The signature warm parchment palette, amber accents, editorial serif headings, and soft rounded surfaces.</p>
+            <button type="button" class="btn btn-secondary btn-xs" data-set-theme="editorial-amber">Apply Amber Cream</button>
+          </article>
+
+          <article class="theme-preview-card" data-card-theme="cyber-zen">
+            <div class="theme-banner" style="background: linear-gradient(135deg, #F3E9DF, #E9D4C4); color: #8E432D;">
+              <span>02 // TERRACOTTA</span>
+              <strong>#B65E3C</strong>
+            </div>
+            <h3>Terracotta</h3>
+            <p>A gentle terracotta variation using the same parchment layout, 3D monk character, typography, spacing, and soft surfaces.</p>
+            <button type="button" class="btn btn-secondary btn-xs" data-set-theme="cyber-zen">Apply Terracotta</button>
+          </article>
+
+          <article class="theme-preview-card" data-card-theme="cobalt-glass">
+            <div class="theme-banner" style="background: linear-gradient(135deg, #EDF2F7, #DCE8F3); color: #315D85;">
+              <span>03 // COBALT</span>
+              <strong>#477EAE</strong>
+            </div>
+            <h3>Cobalt</h3>
+            <p>A calm daylight-blue palette with the same editorial layout, warm character artwork, and softly elevated panels.</p>
+            <button type="button" class="btn btn-secondary btn-xs" data-set-theme="cobalt-glass">Apply Cobalt</button>
+          </article>
+
+          <article class="theme-preview-card" data-card-theme="sage-sanctuary">
+            <div class="theme-banner" style="background: linear-gradient(135deg, #EDF1E8, #DDE7D7); color: #486B4D;">
+              <span>04 // SAGE</span>
+              <strong>#668568</strong>
+            </div>
+            <h3>Sage Sanctuary</h3>
+            <p>A muted botanical palette with the same parchment-inspired layout, consistent character, and gentle rounded components.</p>
+            <button type="button" class="btn btn-secondary btn-xs" data-set-theme="sage-sanctuary">Apply Sage Sanctuary</button>
+          </article>
+        </div>
       </div>
-      <a class="demo-showcase-art reveal" href="/demo.html" aria-label="Open the DayWrap live demo">
-        <div class="demo-window">
-          <div class="demo-window-bar"><span><i></i><i></i><i></i></span><b>daywrap / sample studio</b><small>LIVE PLAYGROUND</small></div>
-          <div class="demo-window-content"><div class="demo-window-kicker">SAMPLE DAY · SIMULATED</div><div class="demo-window-title">Your day,<br><em>wrapped.</em></div><div class="demo-window-time">4h 12m</div><div class="demo-window-meter"><i></i></div><div class="demo-window-meter meter-two"><i></i></div><div class="demo-window-meter meter-three"><i></i></div><div class="demo-window-footer"><span>THE FLOW GARDENER</span><span>✳ SAMPLE ONLY</span></div></div>
-        </div><span class="demo-art-caption">TAP TO EXPLORE THE STUDIO <b>↗</b></span>
-      </a>
     </section>
 
-    <section class="how-section section">
-      <div class="section-heading"><div><p class="eyebrow">03 / THREE LITTLE STEPS</p><h2>From browsing<br><em>to a better story.</em></h2></div><p class="section-aside">A lightweight browser companion. No account, no setup ritual, no cloud profile.</p></div>
-      <div class="steps-grid">
-        <article class="step-card reveal"><span>01</span><div class="step-icon">↓</div><h3>Add DayWrap</h3><p>Install the Chromium extension locally from the published package when a verified release is available.</p></article>
-        <article class="step-card reveal"><span>02</span><div class="step-icon">◷</div><h3>Browse as usual</h3><p>DayWrap measures foreground active-tab time and keeps its activity data in your browser.</p></article>
-        <article class="step-card reveal"><span>03</span><div class="step-icon">✳</div><h3>Wrap your day</h3><p>Open your recap, explore your insight, choose a theme and save a card you can share.</p></article>
+    <!-- COMPLETE v10.0 FEATURE & ARCHITECTURE MATRIX -->
+    <section id="features" class="section-block">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">WHAT'S INSIDE DAYWRAP V10.0</span>
+          <h2>Complete Feature &amp; Intelligence Suite</h2>
+          <p>Every capability from v7.0 through v10.0 unified into a lightweight, zero-tracking local extension.</p>
+        </div>
+
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon">🧘</div>
+            <h3>Sitting Monk Benchmark (60 FPS)</h3>
+            <p>Stylized real-time 3D young monk with round glasses, theme-tinted robe, subtle breathing and head motion, plus a pixel-quantized GLSL halo and floating botanical leaves.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">📖</div>
+            <h3>Daily Story Arc Chapters</h3>
+            <p>Transforms raw browsing sessions into narrative chapters (<code>storyArcChapter</code>) paired with a first-screen One-Liner &amp; Quote of the Day card.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">🔬</div>
+            <h3>Focus vs. Rabbit-Hole X-Ray</h3>
+            <p>Real-time diagnostic (<code>focusVsRabbitHoleXray</code>) separating deep intentional flow from rapid tab-hopping spirals, backed by EWMA Time-Capsule notes.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">🌙</div>
+            <h3>1-Click Focus Capsule &amp; Sanctuary</h3>
+            <p>Launch instant wind-down Focus Capsules or declutter open browser tabs into a calm Tab Sanctuary with a single click.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">⌨️</div>
+            <h3>Instant Keyboard Shortcuts</h3>
+            <p>Navigate hands-free with <kbd>Alt+N</kbd> (next bubble), <kbd>Alt+Q</kbd> (brain energizer quiz), <kbd>Alt+S</kbd> (Card Studio), and <kbd>Alt+Z</kbd> (Zombie Vault).</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">💾</div>
+            <h3>Non-Overlapping JSON &amp; XML Submenus</h3>
+            <p>Dedicated Save Local control plus crisp Import → Submenu (JSON / XML) and Export → Submenu (JSON / XML) drawers for full cross-version backup migration.</p>
+          </div>
+        </div>
       </div>
-      <div class="install-callout"><div><b>Want the newest build?</b><p>See the development log for candidate builds, verified releases and the right download for your browser.</p></div><a class="button secondary" href="/news.html#downloads">Builds &amp; downloads ↗</a></div>
     </section>
 
-    <section class="privacy-section">
-      <div class="privacy-orb"></div><div class="privacy-copy reveal"><p class="eyebrow">04 / PRIVACY IS THE FOUNDATION</p><h2>Your browser data<br>is <em>not the product.</em></h2><p>The extension keeps browsing activity, site names and recap history in local browser storage. DayWrap does not upload your browsing history to a server. The website demo uses synthetic sample activity and never reads your browser data.</p><div class="privacy-points"><span>✓ No account or sign-in</span><span>✓ No analytics or cloud sync</span><span>✓ Mask site names before sharing</span><span>✓ Export a private local backup</span></div><a class="text-link" href="https://github.com/sudipdasin/daywrap/blob/main/docs/PRIVACY.md" target="_blank" rel="noreferrer">Read the privacy notes ↗</a></div>
-      <div class="privacy-card reveal"><div class="privacy-card-top"><span>DAYWRAP PRIVACY PROMISE</span><span>✳</span></div><div class="privacy-lock">⌑</div><h3>On your device.<br><em>Under your control.</em></h3><div class="privacy-card-line"></div><div class="privacy-card-bottom"><b>LOCAL STORAGE</b><small>NO ACTIVITY UPLOADS</small></div></div>
+    <!-- RELEASE INFORMATION & CHANGELOG -->
+    <section id="releases" class="section-block">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">RELEASE INFORMATION</span>
+          <h2>Version History &amp; Engineering Milestones</h2>
+          <p>Built on Chrome Manifest V3 with 21 verified files, automated Node service-worker tests, and full audit scripts.</p>
+        </div>
+
+        <div class="release-timeline">
+          <div class="release-card latest">
+            <div class="release-meta">
+              <span class="release-ver">v10.0 · LATEST RELEASE</span>
+              <span class="release-date">December 2026 · Manifest V3</span>
+            </div>
+            <h3>Living Guide, Story Arc, X-Ray Diagnostics &amp; Submenu Vault I/O</h3>
+            <ul class="release-list">
+              <li>Added <code>storyArcChapter</code>, <code>focusVsRabbitHoleXray</code>, and EWMA <code>timeCapsuleNote</code> intelligence signals.</li>
+              <li>Added 1-click <strong>Focus Capsule</strong>, <strong>Tab Sanctuary</strong>, and <kbd>Alt+N/Q/S/Z</kbd> keyboard shortcuts.</li>
+              <li>Upgraded Settings with non-overlapping <strong>Save Local</strong>, <strong>Import → Submenu (JSON / XML)</strong>, and <strong>Export → Submenu (JSON / XML)</strong> drawers, plus updated Chrome Manage Extensions title to <code>DayWrap v10.0</code>.</li>
+              <li>Preserved the sitting young monk benchmark, first-screen daily card, 18 extension themes, 6 archetypes, 5 voices, 3-slide Card Studio, and Dashboard Lab.</li>
+            </ul>
+          </div>
+
+          <div class="release-card">
+            <div class="release-meta">
+              <span class="release-ver">v8.0 — v9.0</span>
+              <span class="release-date">Expression &amp; Cadence Foundation</span>
+            </div>
+            <h3>5-Second Narration Cadence &amp; Personal Profile Predictions</h3>
+            <ul class="release-list">
+              <li>Introduced 5000ms live narration cadence with dwell progress bar, pause/resume, and manual stepping.</li>
+              <li>Added Personal Profile milestones, Horoscope &amp; EWMA trend predictions, and Late-Night Brain Energizer quizzes.</li>
+            </ul>
+          </div>
+
+          <div class="release-card">
+            <div class="release-meta">
+              <span class="release-ver">v7.0</span>
+              <span class="release-date">Studio &amp; Local Vault Core</span>
+            </div>
+            <h3>3-Slide Card Studio, Zombie Snooze Vault &amp; Archetype Clash</h3>
+            <ul class="release-list">
+              <li>Launched 18 themes, Portrait/Landscape switcher, PNG/PNG+Text card exports, Social Share Dock, and 100% local storage architecture.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <section class="development-teaser section">
-      <div><p class="eyebrow">05 / ALWAYS GETTING BETTER</p><h2>Behind the next<br><em>little upgrade.</em></h2><p>Follow product experiments, interface improvements, candidate builds, release notes and downloadable packages in one clear place.</p><a class="button primary" href="/news.html">Explore development news <span>↗</span></a></div>
-      <div class="dev-teaser-card reveal"><div class="dev-card-top"><span class="dev-live-dot"></span> DEVELOPMENT LOG <small>DAYWRAP / LAB</small></div><div class="dev-version">10<span>.0</span></div><div class="dev-status">CANDIDATE UNDER REVIEW</div><h3>Living Guide &amp; Personal Studio</h3><p>Expressive character, guided daily insights, richer card customisation and full local vault import/export are part of the next candidate's feature set.</p><a href="/news.html#candidate">See what is being reviewed ↗</a></div>
-    </section>
+    <!-- DOWNLOAD LATEST & INSTALLATION GUIDE -->
+    <section id="download" class="section-block">
+      <div class="container">
+        <div class="download-box">
+          <div class="download-copy">
+            <span class="section-kicker">READY TO INSTALL</span>
+            <h2>Download DayWrap v10.0 Latest Build</h2>
+            <p>Includes all 21 extension files (<code>manifest.json</code>, <code>background.js</code>, <code>intelligence_engine.js</code>, <code>popup.html/css/js</code>, <code>dashboard.html/js</code>, icons, tests, and audit scripts). Zero external network calls.</p>
 
-    <section id="releases" class="release-section section">
-      <div class="section-heading"><div><p class="eyebrow">06 / VERIFIED BUILDS</p><h2>Releases &amp; <em>what's new.</em></h2><p>Only published builds appear here. Candidate packages stay clearly labelled until validation is complete.</p></div><a class="button secondary" href="/news.html#downloads">All updates &amp; downloads ↗</a></div>
-      <div id="release-list" class="release-list"><article class="release-card loading"><span class="release-tag">CHECKING GITHUB</span><h3>Loading published releases…</h3><p>Verified release notes and download assets will appear here.</p></article></div>
-      <p class="release-note">Source archives are not the same as install-ready extension packages. Check each release's notes before installing.</p>
-    </section>
+            <div class="download-actions">
+              <a href="downloads/daywrap-v10.0-io-fixed.zip" download="daywrap-v10.0-io-fixed.zip" class="btn btn-primary">
+                ⬇ Download daywrap-v10.0-io-fixed.zip (62 KB)
+              </a>
+              <button type="button" id="copy-install-cmd" class="btn btn-secondary">
+                📋 Copy chrome://extensions URL
+              </button>
+            </div>
+            <p id="copy-feedback" class="copy-note" role="status"></p>
+          </div>
 
-    <section class="closing closing-refresh"><div class="closing-orb"></div><p class="eyebrow">MAKE SPACE FOR THE GOOD STUFF</p><h2>Your digital day.<br><em>A story worth keeping.</em></h2><div class="hero-actions"><a class="button primary" href="/demo.html">Make a sample card ↗</a><a class="button secondary" href="/news.html">Follow the journey ↗</a></div></section>
+          <div class="install-steps-card">
+            <h3>Quick 4-Step Chrome / Edge / Brave Setup</h3>
+            <ol>
+              <li><strong>Download &amp; Extract:</strong> Unzip <code>daywrap-v10.0-io-fixed.zip</code> to get the <code>daywrap_v10_0_complete</code> folder.</li>
+              <li><strong>Open Extensions:</strong> Navigate to <code>chrome://extensions</code> in your Chromium browser.</li>
+              <li><strong>Enable Developer Mode:</strong> Toggle <em>Developer mode</em> ON in the top-right corner.</li>
+              <li><strong>Load Unpacked:</strong> Click <em>Load unpacked</em> and select the extracted <code>daywrap_v10_0_complete</code> folder.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <footer class="site-footer footer-refresh"><a class="brand" href="/">daywrap<span>✳</span></a><span>Thoughtful by design. Private by default.</span><div><a href="/demo.html">Live demo</a><a href="/news.html">Development</a><a href="https://github.com/sudipdasin/daywrap/blob/main/docs/PRIVACY.md">Privacy</a><a href="https://github.com/sudipdasin/daywrap">GitHub</a></div><small>© <span data-year>2026</span> DayWrap</small></footer>
-  <script src="/releases.js" defer></script><script src="/motion.js" defer></script><script src="/site.js" defer></script>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>DayWrap v10.0</strong> · 100% Local-First Living Browser Guide &amp; Telemetry Studio
+      </div>
+      <div class="footer-links">
+        <a href="#live-demo">Live Sandbox</a>
+        <a href="#themes-showcase">4 Themes</a>
+        <a href="#releases">Changelog</a>
+        <a href="downloads/daywrap-v10.0-io-fixed.zip" download="daywrap-v10.0-io-fixed.zip">Download ZIP</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
 </body>
 </html>
