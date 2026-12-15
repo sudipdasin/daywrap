@@ -70,7 +70,8 @@ function heroDecorMarkup() {
   return '<img class="hero-floating-leaf leaf-one" src="assets/hero/leaf-gold-left.png" alt="" aria-hidden="true">' +
     '<img class="hero-floating-leaf leaf-two" src="assets/hero/leaf-gold-right.png" alt="" aria-hidden="true">' +
     '<img class="hero-floating-leaf leaf-three" src="assets/hero/leaf-gold-left.png" alt="" aria-hidden="true">' +
-    '<img class="hero-floating-leaf leaf-four" src="assets/hero/leaf-gold-right.png" alt="" aria-hidden="true">';
+    '<img class="hero-floating-leaf leaf-four" src="assets/hero/leaf-gold-right.png" alt="" aria-hidden="true">' +
+    '<span class="monk-robe-tint" aria-hidden="true"></span>';
 }
 
 // Lightweight WebGL 1 fallback for browsers where the external Three.js renderer
