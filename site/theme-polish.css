@@ -338,3 +338,82 @@ during and after WebGL startup. The canvas supplies only the halo and leaves. */
   width:min(23%,104px) !important;
   top:21% !important;
 }
+
+
+/* Final stable hero compositor — one head-anchored halo, one permanent monk.
+   The source artwork is opaque paper, so darken blending lets the luminous
+   annulus show through the paper while the darker head masks its inner arc. */
+.monk-webgl-mount .monk-reference-fallback,
+.monk-webgl-mount.webgl-ready:not([data-pixel-shader-fallback="1"]) .monk-reference-fallback {
+  display:block !important;
+  position:relative !important;
+  z-index:3 !important;
+  width:min(100%,390px) !important;
+  height:100% !important;
+  max-height:320px !important;
+  object-fit:contain !important;
+  opacity:1 !important;
+  visibility:visible !important;
+  mix-blend-mode:darken !important;
+}
+.monk-webgl-mount .monk-webgl {
+  z-index:0 !important;
+  opacity:1 !important;
+}
+.monk-webgl-mount.webgl-ready:not([data-pixel-shader-fallback="1"]) .monk-webgl {
+  z-index:0 !important;
+}
+/* The same CSS annulus runs whether WebGL succeeds, falls back, or is blocked. */
+.monk-webgl-mount .monk-halo-fallback {
+  display:block !important;
+  position:absolute !important;
+  inset:0 !important;
+  width:100% !important;
+  height:100% !important;
+  z-index:2 !important;
+  pointer-events:none !important;
+  background:none !important;
+  border:0 !important;
+  box-shadow:none !important;
+  filter:none !important;
+  transform:none !important;
+}
+.monk-webgl-mount .monk-halo-fallback::before {
+  content:"" !important;
+  position:absolute !important;
+  left:50% !important;
+  top:0% !important;
+  width:min(40%,176px) !important;
+  aspect-ratio:1 !important;
+  transform:translateX(-50%) !important;
+  border:0 !important;
+  border-radius:50% !important;
+  background:radial-gradient(circle,
+    transparent 49.2%,
+    color-mix(in srgb,var(--monk-halo,#e6ad48) 84%,white) 50.0%,
+    color-mix(in srgb,var(--monk-halo,#e6ad48) 100%,white) 52.0%,
+    color-mix(in srgb,var(--monk-halo,#e6ad48) 88%,white) 53.0%,
+    color-mix(in srgb,var(--monk-halo,#e6ad48) 30%,transparent) 55.5%,
+    transparent 61%) !important;
+  box-shadow:0 0 9px 2px color-mix(in srgb,var(--monk-halo,#e6ad48) 66%,transparent),
+             0 0 22px 5px color-mix(in srgb,var(--monk-halo,#e6ad48) 35%,transparent) !important;
+  animation:daywrap-fallback-ring 4.8s ease-in-out infinite !important;
+}
+.monk-webgl-mount .monk-halo-fallback::after {
+  content:none !important;
+}
+.monk-webgl-mount .monk-halo-fallback i {
+  display:block !important;
+  position:absolute !important;
+  z-index:1 !important;
+  left:50% !important;
+  top:0% !important;
+  width:5px !important;
+  height:5px !important;
+  border-radius:50% !important;
+  background:#fffdf0 !important;
+  box-shadow:0 0 7px 2px var(--monk-halo,#e6ad48),0 0 13px 4px color-mix(in srgb,var(--monk-halo,#e6ad48) 48%,transparent) !important;
+}
+.monk-webgl-mount .monk-halo-fallback i:nth-child(1) { left:50% !important; top:0% !important; }
+.monk-webgl-mount .monk-halo-fallback i:nth-child(2) { left:27% !important; top:5% !important; }
+.monk-webgl-mount .monk-halo-fallback i:nth-child(3) { left:73% !important; top:5% !important; }
