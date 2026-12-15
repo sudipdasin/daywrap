@@ -67,10 +67,7 @@ function applyTheme(themeKey) {
 function heroDecorMarkup() {
   // DOM/CSS decorations are deliberately independent of WebGL so they remain visible
   // when a browser blocks external modules or cannot create a graphics context.
-  return '<img class="hero-floating-leaf leaf-one" src="assets/hero/leaf-gold-left.png" alt="" aria-hidden="true">' +
-    '<img class="hero-floating-leaf leaf-two" src="assets/hero/leaf-gold-right.png" alt="" aria-hidden="true">' +
-    '<img class="hero-floating-leaf leaf-three" src="assets/hero/leaf-gold-left.png" alt="" aria-hidden="true">' +
-    '<img class="hero-floating-leaf leaf-four" src="assets/hero/leaf-gold-right.png" alt="" aria-hidden="true">' +
+  return '<span class="monk-halo-fallback" aria-hidden="true"></span>' +
     '<span class="monk-robe-tint" aria-hidden="true"></span>';
 }
 
@@ -263,22 +260,36 @@ async function mountSittingMonk() {
       vertexShader: `varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
       fragmentShader: `
         uniform float uTime; uniform vec3 uColor; varying vec2 vUv;
-        float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+        const float PI=3.14159265359;
+        float angleDelta(float a,float b){return mod(a-b+PI,2.0*PI)-PI;}
         void main(){
-          vec2 uv=floor(vUv*150.0)/150.0; vec2 p=uv-.5;
-          float r=length(p); float a=atan(p.y,p.x);
-          float wobble=.002*sin(a*5.0+uTime*.32);
-          float ring=exp(-pow((r-(.425+wobble))*150.0,2.0));
-          float cells=0.0;
-          float glints=step(.998,hash(floor(uv*112.0)+floor(uTime*1.1)))*exp(-pow((r-.425)*100.0,2.0));
-          float pulse=.90+.10*sin(uTime*1.15+a*1.7);
-          float alpha=(ring*.16+glints*.48)*pulse*smoothstep(.37,.395,r)*(1.0-smoothstep(.455,.475,r));
-          vec3 luminous=mix(uColor,vec3(1.0,.94,.76),clamp(glints*.92,0.0,1.0));
-          gl_FragColor=vec4(luminous,clamp(alpha,0.0,1.0));
+          vec2 p=(vUv-.5)*2.0;
+          float r=length(p);
+          float a=atan(p.y,p.x);
+          float radius=.465 + .0025*sin(a*3.0+uTime*.28);
+          float distanceToRim=abs(r-radius);
+          // A real halo is a continuous, narrow annular band, not a filled disc.
+          float core=1.0-smoothstep(.010,.019,distanceToRim);
+          float innerLip=1.0-smoothstep(.018,.030,abs(r-(radius-.014)));
+          float outerLip=1.0-smoothstep(.018,.030,abs(r-(radius+.014)));
+          float softGlow=exp(-pow(distanceToRim/.052,2.0))*.13;
+          // Three restrained travelling specular glints, with a tiny cross-shaped sparkle.
+          float glint=0.0;
+          for(int i=0;i<3;i++){
+            float phase=float(i)*2.0943951 + uTime*.34;
+            float da=abs(angleDelta(a,phase));
+            float angular=exp(-pow(da/.030,2.0));
+            float radial=exp(-pow((r-radius)/.014,2.0));
+            float pulse=.42+.58*pow(.5+.5*sin(uTime*2.0+float(i)*2.1),8.0);
+            glint=max(glint,angular*radial*pulse);
+          }
+          float alpha=core*.42 + softGlow + glint*.68 + innerLip*.045 + outerLip*.045;
+          vec3 gold=mix(uColor,vec3(1.0,.965,.82),clamp(glint*.95+core*.18,0.0,1.0));
+          gl_FragColor=vec4(gold,clamp(alpha,0.0,.82));
         }`
     });
-    const halo = new THREE.Mesh(new THREE.PlaneGeometry(3.02, 3.02), haloMaterial);
-    // Lift the halo behind the monk so it frames the head rather than crossing the face.
+    const halo = new THREE.Mesh(new THREE.PlaneGeometry(1.92, 1.92), haloMaterial);
+    // Compact head halo, centered behind the skull; canvas itself sits beneath the PNG.
     halo.position.set(0, .84, -.04);
     halo.renderOrder = 1;
     scene.add(halo);
@@ -308,7 +319,7 @@ async function mountSittingMonk() {
           gl_FragColor=vec4(color,clamp(bright*.46,0.0,1.0));
         }`
     });
-    const sparkles = new THREE.Mesh(new THREE.PlaneGeometry(3.02, 3.02), sparkleMaterial);
+    const sparkles = new THREE.Mesh(new THREE.PlaneGeometry(1.92, 1.92), sparkleMaterial);
     sparkles.position.set(0, .84, .015);
     sparkles.renderOrder = 3;
     scene.add(sparkles);
@@ -316,13 +327,13 @@ async function mountSittingMonk() {
     // The two botanical leaf sprites are cropped from the reference itself and rendered as 3D planes.
     const leafMats = [leafA, leafB].map(map => new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, side: THREE.DoubleSide, color: 0xffffff }));
     const leaves = [];
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 2; i++) {
       const material = leafMats[i % leafMats.length].clone();
-      const size = .17 + (i % 4) * .045;
+      const size = .15;
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size * 1.35, size), material);
-      mesh.position.set(-2.25 + ((i * 1.17) % 4.5), .8 + ((i * .83) % 2.6), .55 + (i % 3) * .025);
-      mesh.rotation.set((i % 3) * .18, (i % 4) * .2, i * 1.71);
-      mesh.userData = { seed: i * 1.37, speed: .18 + (i % 5) * .045, sway: .12 + (i % 3) * .035, baseSize: size };
+      mesh.position.set(i === 0 ? -1.62 : 1.62, i === 0 ? .52 : .12, .55);
+      mesh.rotation.set(.12, i === 0 ? -.18 : .18, i === 0 ? -.42 : .72);
+      mesh.userData = { seed: i * 2.7, speed: .075 + i * .018, sway: .065, baseSize: size };
       mesh.renderOrder = 5;
       scene.add(mesh); leaves.push(mesh);
     }
@@ -363,9 +374,9 @@ async function mountSittingMonk() {
           leaf.rotation.x = Math.sin(t * .9 + d.seed) * .48;
           leaf.rotation.y = Math.cos(t * .72 + d.seed) * .42;
           leaf.rotation.z += .0028 + (i % 3) * .0008;
-          if (leaf.position.y < -1.85) {
-            leaf.position.y = 1.95 + (i % 4) * .22;
-            leaf.position.x = -2.15 + ((i * 1.17) % 4.3);
+          if (leaf.position.y < -.72) {
+            leaf.position.y = .72 + i * .24;
+            leaf.position.x = i === 0 ? -1.62 : 1.62;
           }
         });
       }
@@ -393,7 +404,7 @@ function start60FpsLoop() {
   const canvas = document.getElementById("ambient-canvas");
   const ctx = canvas ? canvas.getContext("2d") : null;
   let w = 0, h = 0;
-  const particles = Array.from({ length: 34 }, (_, i) => ({
+  const particles = Array.from({ length: 12 }, (_, i) => ({
     x: (i * 97) % 1400,
     y: (i * 61) % 900,
     r: 1.4 + (i % 3) * 0.9,
