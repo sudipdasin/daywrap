@@ -103,11 +103,11 @@ function startNativePixelShaderFallback(canvas, mount) {
       float band = 1.0-smoothstep(.018,.072,abs(r-.335));
       float phase = hash(cell+vec2(19.0,37.0))*6.28318;
       float twinkle = .28+.72*pow(.5+.5*sin(uTime*2.1+phase),6.0);
-      float squareGlint = step(.982,seed)*band*twinkle;
-      float flash = step(.997,hash(cell+floor(uTime*1.4)))*band;
+      float squareGlint = step(.972,seed)*band*twinkle;
+      float flash = step(.994,hash(cell+floor(uTime*1.4)))*band;
       float sparkle = max(squareGlint,flash);
       float pixelDust = step(.78,hash(floor(vUv*uResolution/4.0)))*ring*.24;
-      float alpha = (ring*.78+pixelDust+sparkle*1.15)*edge;
+      float alpha = (ring*1.02+pixelDust*1.5+sparkle*1.28)*edge;
       vec3 luminous = mix(uColor,vec3(1.0,.97,.82),clamp(sparkle*1.25,0.0,1.0));
       gl_FragColor = vec4(luminous,clamp(alpha,0.0,1.0));
     }
@@ -271,7 +271,7 @@ async function mountSittingMonk() {
           float cells=step(.68,hash(floor(uv*150.0)))*exp(-pow((r-.425)*19.0,2.0));
           float glints=step(.978,hash(floor(uv*92.0)+floor(uTime*1.8)))*exp(-pow((r-.425)*28.0,2.0));
           float pulse=.90+.10*sin(uTime*1.15+a*1.7);
-          float alpha=(ring*.72+cells*.34+glints*.92)*pulse*smoothstep(.25,.34,r)*(1.0-smoothstep(.48,.51,r));
+          float alpha=(ring*.98+cells*.52+glints*1.08)*pulse*smoothstep(.25,.34,r)*(1.0-smoothstep(.48,.51,r));
           vec3 luminous=mix(uColor,vec3(1.0,.94,.76),clamp(glints*.72+cells*.14,0.0,1.0));
           gl_FragColor=vec4(luminous,clamp(alpha,0.0,1.0));
         }`
