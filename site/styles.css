@@ -1213,3 +1213,11 @@ kbd, code {
 @media (prefers-reduced-motion: reduce) {
   .hero-pixel-halo { animation:daywrap-halo-pulse 4.8s ease-in-out infinite !important; }
 }
+
+/* Show the original monk immediately; WebGL is an optional progressive enhancement. */
+.monk-webgl-mount { position:relative; }
+.monk-webgl { position:absolute !important; inset:0; z-index:2 !important; opacity:0; pointer-events:none; transition:opacity .25s ease; }
+.monk-reference-fallback { position:relative; z-index:1; display:block !important; width:min(100%,390px); height:100%; max-height:320px; object-fit:contain; }
+.monk-webgl-mount.webgl-ready .monk-webgl { opacity:1; }
+.monk-webgl-mount.webgl-ready .monk-reference-fallback { opacity:0; }
+@media (prefers-reduced-motion: reduce) { .monk-webgl-mount .monk-webgl { transition:none; } }

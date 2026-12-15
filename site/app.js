@@ -78,7 +78,7 @@ async function mountSittingMonk() {
   const mount = document.getElementById("hero-monk-mount");
   if (!mount || mount.dataset.webglReady === "1") return;
   mount.dataset.webglReady = "1";
-  mount.innerHTML = '<canvas class="monk-webgl" aria-label="The original DayWrap reference monk, gently animated in a Three-dimensional scene"></canvas>' + heroDecorMarkup();
+  mount.innerHTML = '<img class="monk-reference-fallback" src="assets/hero/reference-monk.png" alt="Original DayWrap reference monk seated cross-legged in a golden robe on a woven mat" />' + '<canvas class="monk-webgl" aria-hidden="true"></canvas>' + heroDecorMarkup();
   const canvas = mount.querySelector("canvas");
   try {
     const THREE = await import("https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js");
