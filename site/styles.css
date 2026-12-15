@@ -1620,3 +1620,10 @@ kbd, code {
 @media (prefers-reduced-motion:reduce) {
   .monk-webgl-mount .monk-halo-fallback { animation:none; }
 }
+
+
+/* Render the transparent shader layer above the painted PNG so the annular
+   rim is visible around the skull; the PNG itself stays unchanged. */
+.monk-webgl-mount .monk-webgl { z-index:4; }
+.monk-webgl-mount .monk-halo-fallback { z-index:3; }
+.monk-webgl-mount.webgl-ready .monk-halo-fallback { display:none; }
