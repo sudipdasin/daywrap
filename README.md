@@ -27,7 +27,7 @@ The extension tracks foreground active-tab time and uses the browser idle API. A
 - No install-ready v10 package is currently published as a GitHub Release. The website's development page distinguishes source snapshots from verified extension packages.
 
 ## Privacy
-Real extension activity is stored in `chrome.storage.local`. The extension does not upload browsing history, URLs, page titles or recap data to a server. The website demo uses synthetic sample data only; it does not connect to the extension or access browser history. No accounts, analytics or cloud sync.
+Real extension activity is stored in `chrome.storage.local`. The extension does not upload browsing history, URLs, page titles or recap data to a server. The website demo uses synthetic sample data only and never connects to extension storage. The public website records privacy-conscious, first-party counts of unique browsers and successful ZIP downloads; its feedback form sends only details a visitor chooses to submit with consent. These website features do not collect browsing activity.
 
 See [the privacy notes](docs/PRIVACY.md).
 
