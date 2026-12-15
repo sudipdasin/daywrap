@@ -1717,3 +1717,18 @@ kbd, code {
   .monk-webgl-mount .monk-halo-fallback,.monk-webgl-mount .monk-halo-fallback i,
   .monk-webgl-mount .hero-floating-leaf { animation:none!important; }
 }
+
+
+/* Keep a low-intensity CSS annulus beneath the shader at all times. This is
+   intentional redundancy: the same geometry stays visible if GPU rendering
+   silently fails after context creation (a common headless/driver failure). */
+.monk-webgl-mount .monk-halo-fallback,
+.monk-webgl-mount.webgl-ready .monk-halo-fallback {
+  display:block!important;
+  visibility:visible!important;
+  opacity:.72;
+  border-width:1.5px;
+  box-shadow:0 0 0 1px rgba(255,248,225,.58),0 0 5px 1px rgba(255,239,183,.56),
+    0 0 12px 2px color-mix(in srgb,var(--monk-halo,#e6ad48) 38%,transparent);
+}
+.monk-webgl-mount.webgl-ready .monk-halo-fallback i { opacity:.65; }
