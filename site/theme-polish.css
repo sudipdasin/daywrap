@@ -301,3 +301,13 @@ html[data-theme="sage-sanctuary"] body { background-color:#edf1e8; }
   z-index:2 !important;
   mix-blend-mode:darken;
 }
+
+/* The native WebGL-only fallback draws just the ring. Keep that canvas behind
+   the blended reference image too, so the character masks the lower arc. */
+.monk-webgl-mount.webgl-ready[data-pixel-shader-fallback="1"] .monk-webgl {
+  z-index:1 !important;
+}
+.monk-webgl-mount.webgl-ready[data-pixel-shader-fallback="1"] .monk-reference-fallback {
+  z-index:2 !important;
+  mix-blend-mode:darken;
+}
