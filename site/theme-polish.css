@@ -452,3 +452,19 @@ during and after WebGL startup. The canvas supplies only the halo and leaves. */
 .monk-webgl-mount.webgl-unavailable .monk-halo-fallback::before {
   left:52.5% !important;
 }
+
+
+/* Gentle halo lift: richer bloom and a clearer luminous edge, without changing
+   the circular geometry, skull anchor, or adding a second ring. */
+.monk-webgl-mount .monk-halo-fallback::before {
+  filter: drop-shadow(0 0 5px color-mix(in srgb,var(--monk-halo,#e6ad48) 82%,white))
+          drop-shadow(0 0 11px color-mix(in srgb,var(--monk-halo,#e6ad48) 48%,transparent));
+  box-shadow: 0 0 12px 3px color-mix(in srgb,var(--monk-halo,#e6ad48) 76%,transparent),
+              0 0 28px 7px color-mix(in srgb,var(--monk-halo,#e6ad48) 46%,transparent),
+              0 0 46px 11px color-mix(in srgb,var(--monk-halo,#e6ad48) 20%,transparent) !important;
+}
+.monk-webgl-mount .monk-halo-fallback i {
+  box-shadow: 0 0 9px 3px var(--monk-halo,#e6ad48),
+              0 0 17px 6px color-mix(in srgb,var(--monk-halo,#e6ad48) 58%,transparent),
+              0 0 25px 8px color-mix(in srgb,var(--monk-halo,#e6ad48) 24%,transparent) !important;
+}
