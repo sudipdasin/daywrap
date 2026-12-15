@@ -516,3 +516,58 @@ during and after WebGL startup. The canvas supplies only the halo and leaves. */
 html[data-theme="cyber-zen"] .hero-title-tagline { font-weight: 750; letter-spacing: -.06em; }
 html[data-theme="cobalt-glass"] .hero-title-tagline { letter-spacing: -.045em; }
 html[data-theme="sage-sanctuary"] .hero-title-tagline { font-weight: 600; }
+
+
+/* FINAL FIX — remove the paper-key blending that created dirty colour patches
+   across themes. Keep the supplied monk artwork clean and colour-stable; all
+   theme colour belongs to the page and halo tokens, never to image blending. */
+.monk-webgl-mount .monk-reference-fallback,
+.monk-webgl-mount.webgl-ready .monk-reference-fallback {
+  mix-blend-mode: normal !important;
+  filter: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: block !important;
+}
+.monk-webgl-mount .monk-webgl {
+  z-index: 0 !important;
+  mix-blend-mode: normal !important;
+  filter: none !important;
+}
+.monk-webgl-mount .monk-halo-fallback {
+  z-index: 1 !important;
+}
+
+/* Restore a restrained, readable headline: no oversized slogan stack and no
+   version pill competing with the product name. */
+.hero-title {
+  display: block !important;
+  max-width: 12ch !important;
+  margin: 0 0 18px !important;
+  font-size: clamp(42px, 5.2vw, 64px) !important;
+  line-height: 1.02 !important;
+  letter-spacing: -.045em !important;
+  text-wrap: balance;
+}
+.hero-title-brand {
+  display: none !important;
+}
+.hero-title-tagline {
+  display: block !important;
+  max-width: 11ch;
+  font-family: var(--font-display) !important;
+  font-size: 1em !important;
+  font-weight: 650 !important;
+  line-height: 1.04 !important;
+  letter-spacing: -.045em !important;
+  color: var(--text) !important;
+}
+html[data-theme="cyber-zen"] .hero-title-tagline,
+html[data-theme="cobalt-glass"] .hero-title-tagline,
+html[data-theme="sage-sanctuary"] .hero-title-tagline {
+  font-weight: 650 !important;
+  letter-spacing: -.045em !important;
+}
+@media (max-width: 600px) {
+  .hero-title { max-width: 10.5ch !important; font-size: clamp(39px, 10vw, 48px) !important; }
+}
