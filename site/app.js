@@ -67,7 +67,7 @@ function applyTheme(themeKey) {
 function heroDecorMarkup() {
   // DOM/CSS decorations are deliberately independent of WebGL so they remain visible
   // when a browser blocks external modules or cannot create a graphics context.
-  return '<svg class="monk-cutout-defs" aria-hidden="true" focusable="false"><defs><clipPath id="daywrap-monk-cutout" clipPathUnits="objectBoundingBox"><path d="M .50 .012 C .40 .012 .33 .055 .31 .13 C .29 .20 .30 .28 .34 .34 C .36 .37 .37 .39 .36 .42 C .33 .46 .31 .52 .30 .58 C .27 .65 .26 .72 .27 .78 C .28 .83 .27 .85 .22 .86 C .19 .88 .17 .93 .17 .99 L .83 .99 C .83 .93 .81 .88 .78 .86 C .73 .85 .72 .83 .73 .78 C .74 .72 .73 .65 .70 .58 C .69 .52 .67 .46 .64 .42 C .63 .39 .64 .37 .66 .34 C .70 .28 .71 .20 .69 .13 C .67 .055 .60 .012 .50 .012 Z"/></clipPath></defs></svg>' +
+  return '<svg class="monk-cutout-defs" aria-hidden="true" focusable="false"><defs><clipPath id="daywrap-monk-cutout" clipPathUnits="objectBoundingBox"><path d="M .50 .012 C .39 .012 .32 .06 .30 .14 C .28 .22 .30 .30 .34 .34 C .32 .36 .28 .38 .29 .42 C .32 .44 .34 .46 .33 .49 C .31 .53 .30 .59 .30 .64 C .28 .72 .27 .78 .29 .83 C .31 .88 .36 .90 .42 .89 C .44 .92 .45 .96 .46 .99 L .54 .99 C .55 .96 .56 .92 .58 .89 C .64 .90 .69 .88 .71 .83 C .73 .78 .72 .72 .70 .64 C .70 .59 .69 .53 .67 .49 C .66 .46 .68 .44 .71 .42 C .72 .38 .68 .36 .66 .34 C .70 .30 .72 .22 .70 .14 C .68 .06 .61 .012 .50 .012 Z"/></clipPath></defs></svg>' +
     '<span class="monk-halo-fallback" aria-hidden="true"></span>' +
     '<span class="monk-robe-tint" aria-hidden="true"></span>';
 }
