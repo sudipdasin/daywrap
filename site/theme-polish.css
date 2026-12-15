@@ -242,6 +242,9 @@ html[data-theme="sage-sanctuary"] .hero-quote-card { border-left-color: #668568;
 .monk-webgl-mount.webgl-unavailable .monk-halo-fallback::before,
 .monk-webgl-mount.webgl-unavailable .monk-halo-fallback::after { top:0; width:min(43%,190px); }
 .monk-webgl-mount.webgl-unavailable .monk-halo-fallback::before {
+  inset:auto !important;
+  border:0 !important;
+  box-shadow:none !important;
   background:radial-gradient(circle,transparent 53%,color-mix(in srgb,var(--monk-halo,#e6ad48) 92%,white) 54%,color-mix(in srgb,var(--monk-halo,#e6ad48) 100%,white) 56%,color-mix(in srgb,var(--monk-halo,#e6ad48) 48%,transparent) 57.5%,transparent 62%);
 }
 
