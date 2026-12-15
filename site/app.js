@@ -242,6 +242,13 @@ const canvas = mount.querySelector("canvas");
           float sway=(1.0-head)*sin(uv.y*8.0)*.00035;
           uv.x += sway;
           vec4 tex=texture2D(uMap,uv);
+          // The supplied reference is painted on opaque warm paper. Key only the
+          // near-paper colour range so the scene background and halo show through
+          // while the darker/saturated monk remains the same reference artwork.
+          float paperDistance=distance(tex.rgb,vec3(.956,.896,.753));
+          float paperAlpha=smoothstep(.075,.245,paperDistance);
+          tex.a*=paperAlpha;
+          if(tex.a<.012) discard;
           // Cover the complete garment: sleeves, torso and folded lower robe, not just the chest.
           float robeZone=smoothstep(.035,.12,vUv.y)*(1.0-smoothstep(.47,.56,vUv.y));
           float goldPixels=smoothstep(.07,.20,tex.r-tex.b)*smoothstep(.025,.12,tex.g-tex.b);
