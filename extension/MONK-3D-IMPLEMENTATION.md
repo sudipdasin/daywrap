@@ -1,0 +1,70 @@
+# DayWrap Monk — 3D Character Build Specification
+
+Status: implementation target for PR #41. The current depth-mapped image scene is a temporary prototype, not the finished character.
+
+## Source references inspected
+
+The Box reference folder contains four 1280x720, 24 fps, 4-second MP4s and one 1024x1024 character image:
+- `3D_monk_animation_requirements_0dd55db5.mp4`: seated monk, gentle breathing/meditation, calm closed-eye pose, subtle hand gesture and ambient leaves.
+- `Animated_monk_expressing_various…_60c58007.mp4`: facial expression changes, eye opening/looking, smile and raised-hand gesture.
+- `Animated_monk_performing_gentle_…_4f54248f.mp4`: seated meditation, breathing and restrained body/hand movement.
+- `Animated_monk_speaking_welcoming…_37a25357.mp4`: welcoming open-palm gesture, speaking mouth shapes and friendly expression.
+- `MONK.png_4684f8c8.jpg`: identity reference: shaved round head, round dark-rimmed glasses, large ears, gentle face, saffron cross-wrap robe, crossed-leg seated pose, hands resting in lap, woven meditation mat and warm watercolor palette.
+
+## Identity lock
+
+Preserve the reference character's recognizable silhouette and design: round childlike head, glasses, large ears, small nose and mouth, saffron robe with overlapping front panels, crossed legs and seated meditation posture. Do not replace it with a generic monk, realistic adult anatomy, a different costume, or a redesigned face. Amber Cream is the default presentation.
+
+## Required model
+
+A real 3D asset is required; a single textured plane, depth map, billboard, sprite sheet or video loop does not satisfy this requirement.
+
+- Export format: GLB/glTF, with embedded textures and animation clips.
+- Full seated body mesh with head, ears, nose, eyes, eyelids, mouth interior, lips, jaw, neck, torso, arms, hands/fingers, legs, robe and cushion/mat.
+- Deformation-ready topology and a humanoid armature with spine, neck/head, shoulders, arms, elbows, wrists, fingers, hips, knees and ankles.
+- Facial morph targets for blink, eye openness/gaze, brow movement, smile/frown, jaw open, lip pucker/stretch and phoneme/viseme shapes.
+- Cloth secondary motion should be restrained and stable; preserve robe silhouette and avoid rubbery deformation.
+
+## Animation clips and procedural layers
+
+1. Idle breathing: slow chest/shoulder rise and fall, subtle body settle.
+2. Meditation: relaxed closed eyes, calm posture, soft breathing.
+3. Blink: natural irregular blinks and occasional longer relaxed blink.
+4. Look and acknowledge: eye gaze first, then small head turn/nod.
+5. Curious/thoughtful: subtle brow and head tilt.
+6. Welcome: warm smile, eye contact, small open-palm hand gesture.
+7. Encouragement/celebration: modest smile and a restrained positive gesture.
+8. Speaking: jaw/lip/viseme animation synchronised to audio, with expression and small head/hand movement.
+9. Rest/farewell: gentle return to neutral meditation.
+10. Robe/finger secondary motion and ambient leaf motion.
+
+Blend clips and procedural layers smoothly; no abrupt state cuts or random exaggerated movement.
+
+## Lip-sync
+
+Use audio-timed visemes (AA, EE, IH, OH, OU, MBP, FV, L, TD, SZ, WQ) plus jaw and cheek controls. The animation clock must be driven by the actual audio playback clock. Support pre-authored voice clips first; do not imply real-time phoneme recognition until implemented and tested.
+
+## Halo and environment
+
+The halo must be a continuous circular ring anchored to a head/skull attachment point and follow head movement without crossing the face. Match the website's neutral bright inner rim, stronger outer edge, warm soft aura, restrained shimmer and fine sparkles. Keep theme colour mapping consistent: Amber Cream default, Terracotta, Cobalt Glass and Sage Sanctuary. Animate leaves independently and keep effects subtle.
+
+## Extension integration and performance
+
+- Bundle GLB, textures, audio and animation assets locally; no remote runtime dependency or telemetry.
+- Pause rendering when popup is hidden; cap device pixel ratio and frame rate; reduce particles/shadows on low-power devices.
+- Respect prefers-reduced-motion and provide a stable static fallback.
+- Keep browsing data capture independent from the renderer.
+- Do not include any browsing history, site names, user data or personal information in character assets or public demos.
+
+## Acceptance gates
+
+- Inspect actual rendered preview video before calling visual QA complete.
+- Confirm the character is recognisably the same as MONK reference at front and three-quarter angles.
+- Verify visible body articulation (not image warping), facial expressions, blink, hand gesture, robe response and speech lip-sync.
+- Verify halo remains attached to the head through movement and does not overlap the face.
+- Test all four themes, reduced motion, renderer failure fallback and popup close/reopen performance.
+- Keep PR #41 unmerged until the user reviews and approves the rendered preview.
+
+## Current limitation
+
+The existing `monk-scene.js` is a depth-mapped 2.5D image mesh. It does not contain a true character model, skeletal rig, facial blendshapes, audio-driven lip-sync or articulated cloth. It must not be described as completing those requirements.
