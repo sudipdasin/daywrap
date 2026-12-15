@@ -1535,3 +1535,6 @@ kbd, code {
   clip-path:polygon(34% 49%, 42% 46%, 50% 49%, 58% 46%, 66% 49%, 76% 61%, 74% 77%, 67% 91%, 58% 97%, 42% 97%, 33% 91%, 26% 77%, 24% 61%);
   transition:opacity .35s ease, background-color .35s ease;
 }
+
+/* The clipped robe overlay performs the colour change; preserve natural skin and face tones. */
+.monk-webgl-mount .monk-reference-fallback { filter:none !important; }
