@@ -42,11 +42,21 @@ function buildCharacter(scene) {
   tube(body,[[-.56,-.46,.39],[-.3,-.58,.49],[0,-.61,.5],[.35,-.55,.43],[.56,-.43,.32]],.055,robeLight,40);
   // Arms, cuffs and hands resting together in lap.
   const arms=new THREE.Group();arms.name="shoulderRig";body.add(arms);
+  const armPivots=[];
   for(const side of [-1,1]){
-    const shoulder=[side*.58,.48,.04],elbow=[side*.72,-.02,.35],wrist=[side*.27,-.49,.65];
-    limb(arms,shoulder,elbow,.23,.23,robe);limb(arms,elbow,wrist,.19,.19,robeLight);
-    ellipsoid(arms,"hand_"+side,[side*.17,-.52,.68],[.25,.12,.17],skinLight);
-    for(let f=0;f<4;f++){const x=side*.17+(f-1.5)*.075;tube(arms,[[x,-.55,.79],[x+side*.012,-.59,.82],[x+side*.025,-.61,.77]],.022,skin,10);}
+    const pivot=new THREE.Group();pivot.name=side===1?"rightShoulderPivot":"leftShoulderPivot";
+    pivot.position.set(side*.58,.48,.04);arms.add(pivot);armPivots.push({side,pivot,rest:0});
+    const elbow=[side*.14,-.50,.31],wrist=[-side*.31,-.97,.61];
+    limb(pivot,[0,0,0],elbow,.23,.23,robe);
+    limb(pivot,elbow,wrist,.19,.19,robeLight);
+    const hand=new THREE.Group();hand.name="hand_"+side;hand.position.set(-side*.34,-1.02,.64);pivot.add(hand);
+    ellipsoid(hand,"palm",[0,0,0],[.22,.115,.16],skinLight);
+    for(let finger=0;finger<4;finger++){
+      const x=(finger-1.5)*.082;
+      const length=.105+(1-Math.abs(finger-1.5)/2)*.035;
+      tube(hand,[[x,-.035,.105],[x*.98,-length,.145],[x*.92,-length-.035,.105]],.022,skin,12);
+    }
+    tube(hand,[[side*.15,.015,.055],[side*.23,-.045,.12],[side*.22,-.12,.10]],.027,skinLight,12);
   }
   ellipsoid(body,"sash_knot",[0,-.34,.62],[.16,.12,.09],robeDark);
   // Head pivot enables natural nods and turns.
@@ -98,7 +108,7 @@ function buildCharacter(scene) {
     tube(g,[[0,-.22,.025],[0,0,.075],[0,.22,.025]],.009,robeDark,12);
     leaves.push({group:g,phase:i*1.7});
   }
-  return {root,body,torso,arms,headPivot,head,eyes,mouth,smile,lowerLip,halo,haloCore,haloLight,leaves,robe,robeLight,robeDark,skin,skinLight,skinShade,frameMat,eyeWhite,iris,ink,mouthMat,legs};
+  return {root,body,torso,arms,armPivots,headPivot,head,eyes,mouth,smile,lowerLip,halo,haloCore,haloLight,leaves,robe,robeLight,robeDark,skin,skinLight,skinShade,frameMat,eyeWhite,iris,ink,mouthMat,legs};
 }
 export function mountDayWrapMonk(canvas, fallback) {
   if(!canvas||!canvas.parentElement)return null;
@@ -148,7 +158,9 @@ export function mountDayWrapMonk(canvas, fallback) {
       model.leaves.forEach(x=>{x.group.rotation.z+=Math.sin(t*.55+x.phase)*dt*.035;x.group.position.y+=Math.sin(t*.7+x.phase)*dt*.025;});
       nextBlink-=dt;if(nextBlink<=0){blink=.16;nextBlink=2.1+Math.random()*3.4;}
       if(blink>0){blink=Math.max(0,blink-dt);const close=1-Math.min(1,blink/.16);const openFactor=.08+.92*close;model.eyes.forEach(e=>{e.eye.scale.y=e.eyeOpenY*openFactor;e.pupil.scale.y=e.pupilOpenY*openFactor;e.closed.visible=close<.55;});}
-      if(gesture>0){gesture=Math.max(0,gesture-dt);model.arms.rotation.z=Math.sin((1-gesture/1.1)*Math.PI*2)*.12;}
+      if(gesture>0)gesture=Math.max(0,gesture-dt);
+       const gestureProgress=gesture>0?Math.sin((1-gesture/1.1)*Math.PI):0;
+       model.armPivots.forEach(({side,pivot})=>{const target=side===1?gestureProgress*1.55:gestureProgress*.18;pivot.rotation.z+=(target-pivot.rotation.z)*Math.min(1,dt*9);pivot.rotation.x+=( (side===1?gestureProgress*.16:0)-pivot.rotation.x)*Math.min(1,dt*7);});
       model.mouth.scale.y=Math.max(.045,speechLevel*.20);
     }
     renderer.render(scene,camera);raf=requestAnimationFrame(render);
