@@ -4,12 +4,12 @@
 /* Remove the accidental nested picture frames without changing the hero grid. */
 .hero-stage-card {
   min-width: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  backdrop-filter: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(16px);
   overflow: visible;
 }
 .monk-orbit-stage {
