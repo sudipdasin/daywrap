@@ -1310,3 +1310,41 @@ kbd, code {
   .feedback-dock-inner { flex-direction:row; align-items:center; }
   .feedback-open-btn { width:auto; flex:0 0 auto; white-space:nowrap; }
 }
+
+
+/* Small public proof points, using the active theme's palette. */
+.public-download-count,
+.public-visitor-count {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  width:max-content;
+  max-width:100%;
+  border:1px solid var(--border);
+  border-radius:999px;
+  background:color-mix(in srgb,var(--accent) 8%,var(--surface));
+  color:var(--muted);
+  padding:5px 10px;
+  font-size:11px;
+  line-height:1.2;
+  vertical-align:middle;
+}
+.public-download-count { margin:0 0 13px; }
+.public-visitor-count { margin-left:auto; padding:5px 9px; font-size:10.5px; }
+.public-download-count strong,
+.public-visitor-count strong { color:var(--accent-2); font-size:12px; font-variant-numeric:tabular-nums; }
+.count-indicator {
+  display:inline-block;
+  width:6px;
+  height:6px;
+  flex:0 0 6px;
+  border-radius:50%;
+  background:var(--accent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 13%,transparent);
+}
+.public-download-count[hidden],
+.public-visitor-count[hidden] { display:none !important; }
+@media(max-width:600px) {
+  .public-download-count { margin-top:1px; }
+  .public-visitor-count { margin-left:0; }
+}
