@@ -1,6 +1,6 @@
 # DayWrap Monk — 3D Character Build Specification
 
-Status: implementation target for PR #41. The current depth-mapped image scene is a temporary prototype, not the finished character.
+Status: active implementation track for PR #41. The current scene is a first procedural 3D blocking model, not the finished character.
 
 ## Source references inspected
 
@@ -67,7 +67,7 @@ The halo must be a continuous circular ring anchored to a head/skull attachment 
 
 ## Current limitation
 
-The existing `monk-scene.js` is a depth-mapped 2.5D image mesh. It does not contain a true character model, skeletal rig, facial blendshapes, audio-driven lip-sync or articulated cloth. It must not be described as completing those requirements.
+The first 2.5D depth-mapped prototype has been replaced as the primary WebGL scene by a Three.js procedural volumetric model. This is genuine 3D geometry, but it is still a blocking model rather than a production sculpt or weighted skeletal character. It must not be described as satisfying the complete rig, facial blendshape, viseme, or cloth requirements.
 
 ## Implementation checkpoint — first true 3D scene
 
@@ -82,3 +82,13 @@ This replaces the depth-deformed PNG as the active WebGL scene when WebGL is ava
 ### Honest current limits
 
 This is a first procedural 3D blocking model, not yet the final production character. It uses grouped meshes and procedural transforms, not a weighted humanoid skin/skeletal rig or a sculpted GLB. Face controls are preliminary; full blendshape facial acting, phoneme-timed lip-sync, detailed hands/fingers, cloth simulation and faithful high-detail sculpting remain outstanding. No browser screenshot/video visual QA has yet been completed. Keep the PR draft and do not merge/deploy until rendered inspection and acceptance testing are complete.
+
+
+## Implementation checkpoint — controls and local preview
+
+- `extension/monk-model.js` now exposes emotion states (`calm`, `meditating`, `sleepy`, `happy`, `welcome`, `thoughtful`, `curious`), gesture triggering, direct mouth-level control, and `bindSpeech(audioElement, track)`.
+- `bindSpeech` consumes an audio-clock-timed array of `{ time, open }` mouth-open samples. This is a reusable timed mouth-control hook, not automatic speech recognition or a complete phoneme/viseme solver.
+- Eye blink scaling now uses the intended open-eye dimensions; emotion states can restore/open the eyes and meditation/sleepy states close them.
+- Renderer teardown now disconnects its resize observer, removes the visibility listener and releases any bound speech listeners.
+- `extension/monk-preview.html` is a standalone local preview harness with theme, expression, gesture and mouth controls. Serve the `extension` directory over localhost (ES modules do not load reliably from `file://`) and open this page to inspect the scene.
+- Browser-rendered visual inspection is still pending. Do not mark the character approved until a real browser preview has been captured and checked at multiple themes and angles.
