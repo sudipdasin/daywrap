@@ -221,7 +221,8 @@ async function mountSittingMonk() {
       const robeColor = css.getPropertyValue("--monk-robe").trim() || "#d99a36";
       const haloColor = css.getPropertyValue("--monk-halo").trim() || "#e6ad48";
       characterMaterial.uniforms.uTint.value.set(robeColor);
-      haloMaterial.uniforms.uColor.value.set(haloColor);\n      sparkleMaterial.uniforms.uColor.value.set("#fff2c7");
+      haloMaterial.uniforms.uColor.value.set(haloColor);
+      sparkleMaterial.uniforms.uColor.value.set("#fff2c7");
     };
     recolor();
     const themeObserver = new MutationObserver(recolor);
@@ -241,7 +242,8 @@ async function mountSittingMonk() {
       const t = clock.getElapsedTime();
       {
         characterMaterial.uniforms.uTime.value = t;
-        haloMaterial.uniforms.uTime.value = t;\n        sparkleMaterial.uniforms.uTime.value = t;
+        haloMaterial.uniforms.uTime.value = t;
+        sparkleMaterial.uniforms.uTime.value = t;
         halo.scale.setScalar(1 + Math.sin(t * .72) * .012);
         leaves.forEach((leaf, i) => {
           const d = leaf.userData;
