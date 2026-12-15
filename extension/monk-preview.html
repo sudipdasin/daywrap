@@ -38,7 +38,9 @@ status.textContent="3D scene mounted. Preview is local; no data is sent anywhere
 document.querySelector("#theme").addEventListener("change",e=>api.setTheme(e.target.value));
 document.querySelectorAll("[data-emotion]").forEach(b=>b.addEventListener("click",()=>api.setEmotion(b.dataset.emotion)));
 document.querySelector("#gesture").addEventListener("click",()=>api.gesture());
-document.querySelectorAll("#speech,#wide,#round").forEach(el=>el.addEventListener("input",()=>api.setMouthShape(Number(document.querySelector("#speech").value),Number(document.querySelector("#wide").value),Number(document.querySelector("#round").value))));\ndocument.querySelector("#view").addEventListener("input",e=>api.setView(Number(e.target.value)*.9));\ndocument.querySelector("#gaze").addEventListener("input",e=>api.setGaze(Number(e.target.value),0));
+document.querySelectorAll("#speech,#wide,#round").forEach(el=>el.addEventListener("input",()=>api.setMouthShape(Number(document.querySelector("#speech").value),Number(document.querySelector("#wide").value),Number(document.querySelector("#round").value))));
+document.querySelector("#view").addEventListener("input",e=>api.setView(Number(e.target.value)*.9));
+document.querySelector("#gaze").addEventListener("input",e=>api.setGaze(Number(e.target.value),0));
 window.addEventListener("pagehide",()=>api.dispose(),{once:true});
 </script>
 </body></html>
