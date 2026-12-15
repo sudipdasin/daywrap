@@ -1208,7 +1208,16 @@ kbd, code {
   .monk-webgl-mount::after { animation:daywrap-halo-turn 48s linear infinite !important; }
   .hero-floating-leaf { animation-duration:9s !important; animation-iteration-count:infinite !important; }
 }
-.hero-pixel-halo { position:absolute; z-index:3; left:50%; top:-2%; width:min(58%,228px); aspect-ratio:1; transform:translateX(-50%); border-radius:50%; pointer-events:none; background:radial-gradient(circle,transparent 55%,color-mix(in srgb,var(--monk-halo,#e6ad48) 24%,transparent) 57%,color-mix(in srgb,var(--monk-halo,#e6ad48) 8%,transparent) 62%,transparent 68%); box-shadow:0 0 22px color-mix(in srgb,var(--monk-halo,#e6ad48) 32%,transparent),inset 0 0 18px color-mix(in srgb,var(--monk-halo,#e6ad48) 16%,transparent); animation:daywrap-halo-pulse 4.8s ease-in-out infinite; }
+.hero-pixel-halo { position:absolute; z-index:1; left:50%; top:-7%; width:min(70%,280px); aspect-ratio:1; transform:translateX(-50%); border-radius:50%; pointer-events:none; background:radial-gradient(circle,transparent 52%,color-mix(in srgb,var(--monk-halo,#e6ad48) 38%,transparent) 55%,color-mix(in srgb,var(--monk-halo,#e6ad48) 16%,transparent) 61%,transparent 69%); box-shadow:0 0 34px color-mix(in srgb,var(--monk-halo,#e6ad48) 48%,transparent),inset 0 0 24px color-mix(in srgb,var(--monk-halo,#e6ad48) 22%,transparent); animation:daywrap-halo-pulse 3.8s ease-in-out infinite; }
+.hero-halo-sparkles { position:absolute; z-index:4; inset:0; pointer-events:none; }
+.hero-halo-sparkles i { position:absolute; width:5px; height:5px; border-radius:50%; background:var(--monk-halo,#e6ad48); box-shadow:0 0 8px 3px color-mix(in srgb,var(--monk-halo,#e6ad48) 70%,transparent); opacity:0; animation:daywrap-halo-twinkle 2.8s ease-in-out infinite; }
+.hero-halo-sparkles i:nth-child(1) { left:31%; top:9%; animation-delay:-.3s; }
+.hero-halo-sparkles i:nth-child(2) { left:68%; top:13%; width:4px; height:4px; animation-delay:-1.4s; }
+.hero-halo-sparkles i:nth-child(3) { left:23%; top:35%; width:3px; height:3px; animation-delay:-2.1s; }
+.hero-halo-sparkles i:nth-child(4) { left:76%; top:39%; animation-delay:-.9s; }
+.hero-halo-sparkles i:nth-child(5) { left:42%; top:2%; width:3px; height:3px; animation-delay:-1.8s; }
+.hero-halo-sparkles i:nth-child(6) { left:59%; top:29%; width:4px; height:4px; animation-delay:-.6s; }
+@keyframes daywrap-halo-twinkle { 0%,100% { opacity:.12; transform:scale(.55); } 45% { opacity:1; transform:scale(1.5); } 62% { opacity:.35; transform:scale(.8); } }
 .monk-webgl-mount.webgl-unavailable::after { content:""; }
 @media (prefers-reduced-motion: reduce) {
   .hero-pixel-halo { animation:daywrap-halo-pulse 4.8s ease-in-out infinite !important; }
