@@ -97,10 +97,10 @@ function startNativePixelShaderFallback(canvas, mount) {
     float angleDelta(float a,float b){return mod(a-b+PI,2.0*PI)-PI;}
     void main(){
       vec2 pixelUv = floor(vUv*uResolution/2.0)*2.0/uResolution;
-      vec2 p = (pixelUv-vec2(.5,.70))*vec2(uResolution.x/uResolution.y,1.0);
+      vec2 p = (pixelUv-vec2(.5,.674))*vec2(uResolution.x/uResolution.y,1.0);
       float r=length(p);
       float a=atan(p.y,p.x);
-      float radius=.37+.002*sin(a*3.0+uTime*.28);
+      float radius=.198+.0015*sin(a*3.0+uTime*.28);
       float d=abs(r-radius);
       float core=1.0-smoothstep(.006,.014,d);
       float glow=exp(-pow(d/.046,2.0))*.18;
@@ -298,7 +298,7 @@ const canvas = mount.querySelector("canvas");
     });
     const halo = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2), haloMaterial);
     // Circle is centered on the skull; the character texture is rendered in front.
-    halo.position.set(0, .72, -.04);
+    halo.position.set(0, .62, -.04);
     halo.renderOrder = 1;
     scene.add(halo);
 
@@ -328,8 +328,8 @@ const canvas = mount.querySelector("canvas");
         }`
     });
     const sparkles = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2), sparkleMaterial);
-    sparkles.position.set(0, .72, .015);
-    sparkles.renderOrder = 3;
+    sparkles.position.set(0, .62, .015);
+    sparkles.renderOrder = 1.5;
     scene.add(sparkles);
 
     // The two botanical leaf sprites are cropped from the reference itself and rendered as 3D planes.
