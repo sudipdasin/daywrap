@@ -1,0 +1,165 @@
+import * as THREE from "./vendor/three.module.js";
+
+const PALETTES = {
+  "amber-cream": { robe:0xd99432, robeLight:0xf1bd62, robeDark:0x9b5523, halo:0xf3c86d, leaf:0x9a9a4e, bg:0xf7edda },
+  terracotta: { robe:0xb96646, robeLight:0xd58b68, robeDark:0x7d3f32, halo:0xd98c6b, leaf:0x87916b, bg:0xf2e3d9 },
+  "cobalt-glass": { robe:0x7189aa, robeLight:0xa7bdd7, robeDark:0x425a7c, halo:0x9abce7, leaf:0x8caeaa, bg:0xe7edf4 },
+  "sage-sanctuary": { robe:0x8b9b70, robeLight:0xb7c69a, robeDark:0x566747, halo:0xb8c991, leaf:0x82966a, bg:0xe9eddf }
+};
+const mat = (color, roughness=.78, extra={}) => new THREE.MeshStandardMaterial({color, roughness, ...extra});
+const sphereGeo = new THREE.SphereGeometry(1,40,28);
+function ellipsoid(parent, name, pos, scale, material) {
+  const m=new THREE.Mesh(sphereGeo,material);m.name=name;m.position.set(...pos);m.scale.set(...scale);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
+}
+function tube(parent, points, radius, material, segments=48) {
+  const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));
+  const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,segments,radius,10,false),material);mesh.castShadow=true;parent.add(mesh);return mesh;
+}
+function limb(parent,a,b,r1,r2,material) {
+  const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),delta=end.clone().sub(start);
+  const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(r1,Math.max(.01,delta.length()-r1*2),8,16),material);
+  mesh.position.copy(start).add(end).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());mesh.castShadow=true;parent.add(mesh);return mesh;
+}
+function buildCharacter(scene) {
+  const root=new THREE.Group();root.name="DayWrapMonk_RigRoot";scene.add(root);
+  const robe=mat(PALETTES["amber-cream"].robe), robeLight=mat(PALETTES["amber-cream"].robeLight),robeDark=mat(PALETTES["amber-cream"].robeDark);
+  const skin=mat(0xe9a77f,.68),skinLight=mat(0xf4c29e,.62),skinShade=mat(0xc77d5d,.82);
+  const ink=mat(0x553321,.5),eyeWhite=mat(0xfff5e9,.3),iris=mat(0x4b3024,.32),mouthMat=mat(0x69372e,.55);
+  const body=new THREE.Group();body.position.y=1.38;root.add(body);
+  const torso=ellipsoid(body,"torso",[0,.1,0],[.76,.86,.48],robe);
+  ellipsoid(body,"robe_lower",[0,-.43,.04],[.9,.48,.57],robe);
+  // Crossed seated legs and feet, deliberately broad and soft to match the reference silhouette.
+  const legs=new THREE.Group();legs.name="hipRig";root.add(legs);
+  const leftLeg=ellipsoid(legs,"left_crossed_leg",[-.48,.48,.06],[.78,.31,.48],robe);
+  leftLeg.rotation.z=-.12;
+  const rightLeg=ellipsoid(legs,"right_crossed_leg",[.48,.48,.08],[.78,.31,.48],robe);
+  rightLeg.rotation.z=.12;
+  ellipsoid(legs,"left_foot",[-.38,.57,.48],[.42,.14,.22],skinLight).rotation.z=-.08;
+  ellipsoid(legs,"right_foot",[.38,.57,.48],[.42,.14,.22],skinLight).rotation.z=.08;
+  // Robe overlapping panels.
+  tube(body,[[-.52,.78,.36],[-.3,.48,.51],[.02,.12,.53],[.48,-.26,.43],[.58,-.57,.28]],.105,robeLight,56);
+  tube(body,[[.52,.78,.36],[.28,.48,.53],[-.04,.12,.55],[-.46,-.27,.44],[-.56,-.56,.28]],.105,robeDark,56);
+  tube(body,[[-.56,-.46,.39],[-.3,-.58,.49],[0,-.61,.5],[.35,-.55,.43],[.56,-.43,.32]],.055,robeLight,40);
+  // Arms, cuffs and hands resting together in lap.
+  const arms=new THREE.Group();arms.name="shoulderRig";body.add(arms);
+  for(const side of [-1,1]){
+    const shoulder=[side*.58,.48,.04],elbow=[side*.72,-.02,.35],wrist=[side*.27,-.49,.65];
+    limb(arms,shoulder,elbow,.23,.23,robe);limb(arms,elbow,wrist,.19,.19,robeLight);
+    ellipsoid(arms,"hand_"+side,[side*.17,-.52,.68],[.25,.12,.17],skinLight);
+    for(let f=0;f<4;f++){const x=side*.17+(f-1.5)*.075;tube(arms,[[x,-.55,.79],[x+side*.012,-.59,.82],[x+side*.025,-.61,.77]],.022,skin,10);}
+  }
+  ellipsoid(body,"sash_knot",[0,-.34,.62],[.16,.12,.09],robeDark);
+  // Head pivot enables natural nods and turns.
+  const headPivot=new THREE.Group();headPivot.name="headRig";headPivot.position.set(0,2.22,0);root.add(headPivot);
+  const head=ellipsoid(headPivot,"head",[0,.22,0],[.82,.91,.69],skin);
+  ellipsoid(headPivot,"scalp",[0,.72,-.015],[.79,.48,.67],skinLight);
+  for(const s of [-1,1]){
+    ellipsoid(headPivot,"ear_"+s,[s*.79,.05,-.015],[.22,.34,.19],skin);
+    ellipsoid(headPivot,"ear_inner_"+s,[s*.82,.05,.135],[.105,.21,.045],skinShade);
+    ellipsoid(headPivot,"cheek_"+s,[s*.39,-.04,.55],[.22,.18,.12],skinLight);
+  }
+  ellipsoid(headPivot,"nose",[0,.02,.665],[.105,.09,.11],skinLight);
+  // Glasses: two rounded rings and bridge, placed on the face plane.
+  const frameMat=mat(0x603b27,.36,{metalness:.16});
+  for(const s of [-1,1]){
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(.34,.027,12,64),frameMat);
+    ring.position.set(s*.36,.18,.625);headPivot.add(ring);
+    const lens=new THREE.Mesh(new THREE.CircleGeometry(.305,48),new THREE.MeshBasicMaterial({color:0xf9e6cf,transparent:true,opacity:.12,side:THREE.DoubleSide}));
+    lens.position.set(s*.36,.18,.619);headPivot.add(lens);
+    tube(headPivot,[[s*.68,.24,.61],[s*.79,.31,.45],[s*.87,.29,.22]],.022,frameMat,16);
+  }
+  tube(headPivot,[[-.06,.18,.66],[0,.21,.69],[.06,.18,.66]],.025,frameMat,16);
+  // Eye controls: open eyes plus lids/closed-eye curves. Open-eye meshes are scaled by expression controller.
+  const eyes=[];
+  for(const s of [-1,1]){
+    const eye=ellipsoid(headPivot,"eye_"+s,[s*.36,.17,.59],[.205,.16,.075],eyeWhite);
+    const pupil=ellipsoid(headPivot,"pupil_"+s,[s*.36,.15,.66],[.072,.09,.025],iris);
+    ellipsoid(headPivot,"eye_glint_"+s,[s*.36-.022,.19,.683],[.024,.027,.012],mat(0xffffff,.15,{emissive:0x777777}));
+    const closed=tube(headPivot,[[s*.55,.12,.685],[s*.42,.075,.704],[s*.28,.12,.685]],.024,ink,18);
+    const brow=tube(headPivot,[[s*.55,.42,.60],[s*.38,.48,.65],[s*.22,.43,.61]],.035,ink,18);
+    eyes.push({eye,pupil,closed,brow});
+  }
+  const mouthGroup=new THREE.Group();mouthGroup.position.set(0,-.22,.665);headPivot.add(mouthGroup);
+  const mouth=ellipsoid(mouthGroup,"mouth_open",[0,0,0],[.16,.045,.025],mouthMat);
+  const smile=tube(headPivot,[[-.22,-.27,.65],[-.11,-.32,.69],[0,-.34,.70],[.11,-.32,.69],[.22,-.27,.65]],.022,ink,28);
+  const lowerLip=tube(headPivot,[[-.12,-.35,.67],[0,-.38,.69],[.12,-.35,.67]],.014,skinShade,16);
+  // Halo is a group attached behind the head pivot.
+  const halo=new THREE.Group();halo.name="headHalo";halo.position.set(0,.25,-.34);headPivot.add(halo);
+  const haloCore=new THREE.Mesh(new THREE.TorusGeometry(1.02,.025,12,128),new THREE.MeshBasicMaterial({color:PALETTES["amber-cream"].halo}));
+  halo.add(haloCore);
+  for(let i=0;i<3;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(1.02+i*.055,.012-i*.002,8,128),new THREE.MeshBasicMaterial({color:PALETTES["amber-cream"].halo,transparent:true,opacity:.22-i*.045}));halo.add(ring);}
+  const haloLight=new THREE.PointLight(PALETTES["amber-cream"].halo,1.2,4);haloLight.position.set(0,0,-.12);halo.add(haloLight);
+  // Ambient leaves, independently animated.
+  const leaves=[];
+  for(let i=0;i<4;i++){
+    const g=new THREE.Group();g.position.set((i%2?1:-1)*(.98+(i%2)*.18),.7+(i-1.5)*.58,-.12);g.rotation.z=(i%2?-.7:.7);root.add(g);
+    const leaf=new THREE.Mesh(new THREE.SphereGeometry(.24,20,12),mat(PALETTES["amber-cream"].leaf));
+    leaf.scale.set(.48,1,.07);g.add(leaf);
+    tube(g,[[0,-.22,.025],[0,0,.075],[0,.22,.025]],.009,robeDark,12);
+    leaves.push({group:g,phase:i*1.7});
+  }
+  return {root,body,torso,arms,headPivot,head,eyes,mouth,smile,lowerLip,halo,haloCore,haloLight,leaves,robe,robeLight,robeDark,skin,skinLight,skinShade,frameMat,eyeWhite,iris,ink,mouthMat,legs};
+}
+export function mountDayWrapMonk(canvas, fallback) {
+  if(!canvas||!canvas.parentElement)return null;
+  const host=canvas.parentElement;
+  let renderer;
+  try {
+    renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"low-power"});
+  } catch(error){console.warn("DayWrap 3D renderer unavailable",error);return null;}
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+  renderer.setSize(host.clientWidth||320,host.clientHeight||360,false);
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.12;
+  const scene=new THREE.Scene();
+  scene.fog=new THREE.Fog(0xf7edda,8,16);
+  const camera=new THREE.PerspectiveCamera(31,(host.clientWidth||320)/(host.clientHeight||360),.1,40);
+  camera.position.set(0,1.92,7.5);camera.lookAt(0,1.8,0);
+  scene.add(new THREE.HemisphereLight(0xfff2dd,0x8c6248,2.0));
+  const key=new THREE.DirectionalLight(0xffe1b5,3.0);key.position.set(-3,6,5);key.castShadow=true;scene.add(key);
+  const fill=new THREE.DirectionalLight(0xfff4df,1.25);fill.position.set(4,3,4);scene.add(fill);
+  const rim=new THREE.DirectionalLight(0xf4bd68,2.2);rim.position.set(0,4,-4);scene.add(rim);
+  const floor=new THREE.Mesh(new THREE.CircleGeometry(3,64),mat(0xe9d5b4));floor.rotation.x=-Math.PI/2;floor.position.y=.12;floor.position.z=-.2;floor.receiveShadow=true;scene.add(floor);
+  const model=buildCharacter(scene);
+  let theme="amber-cream",raf=0,last=0,visible=true,reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,speechLevel=0,gesture=0,emotion="calm",blink=0,nextBlink=2.5;
+  const clock=new THREE.Clock();
+  function applyTheme(id){
+    theme=PALETTES[id]?id:"amber-cream";const p=PALETTES[theme];
+    model.robe.color.setHex(p.robe);model.robeLight.color.setHex(p.robeLight);model.robeDark.color.setHex(p.robeDark);
+    model.haloCore.material.color.setHex(p.halo);model.haloLight.color.setHex(p.halo);model.haloLight.intensity=1.2;
+    model.leaves.forEach(x=>x.group.children[0].material.color.setHex(p.leaf));
+    scene.fog.color.setHex(p.bg);floor.material.color.setHex(p.bg);
+    host.dataset.theme=theme;document.body.dataset.monkTheme=theme;
+  }
+  function setEmotion(name){emotion=name;const happy=name==="happy"||name==="welcome";model.smile.scale.y=happy?1.5:name==="thoughtful"?.8:1;model.headPivot.rotation.z=name==="curious"?.09:0;}
+  function resize(){const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+  function render(){
+    raf=0;if(!visible||document.hidden)return;
+    const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+    if(!reduce){
+      model.body.position.y=1.38+Math.sin(t*1.35)*.018;
+      model.torso.scale.y=.86+Math.sin(t*1.35)*.012;
+      model.headPivot.rotation.y=Math.sin(t*.38)*.045;
+      model.headPivot.rotation.x=Math.sin(t*.57)*.018;
+      model.headPivot.rotation.z=Math.sin(t*.29)*.012+(emotion==="curious"?.055:0);
+      model.halo.rotation.z=Math.sin(t*.16)*.012;
+      model.halo.scale.setScalar(1+Math.sin(t*.8)*.008);
+      model.leaves.forEach(x=>{x.group.rotation.z+=Math.sin(t*.55+x.phase)*dt*.035;x.group.position.y+=Math.sin(t*.7+x.phase)*dt*.025;});
+      nextBlink-=dt;if(nextBlink<=0){blink=.16;nextBlink=2.1+Math.random()*3.4;}
+      if(blink>0){blink=Math.max(0,blink-dt);const close=1-Math.min(1,blink/.16);model.eyes.forEach(e=>{e.eye.scale.y=.16+.84*close;e.pupil.scale.y=.12+.88*close;e.closed.visible=close<.55;});}
+      if(gesture>0){gesture=Math.max(0,gesture-dt);model.arms.rotation.z=Math.sin((1-gesture/1.1)*Math.PI*2)*.12;}
+      model.mouth.scale.y=Math.max(.045,speechLevel*.20);
+    }
+    renderer.render(scene,camera);raf=requestAnimationFrame(render);
+  }
+  function start(){if(raf||!visible||document.hidden)return;clock.start();raf=requestAnimationFrame(render);}
+  function stop(){if(raf)cancelAnimationFrame(raf);raf=0;}
+  function setVisible(v){visible=!!v;if(visible)start();else stop();}
+  function speakLevel(v){speechLevel=Math.max(0,Math.min(1,Number(v)||0));}
+  const api={setTheme:applyTheme,setEmotion,gesture(){gesture=1.1;},setSpeechLevel:speakLevel,setVisible,dispose(){stop();renderer.dispose();}};
+  applyTheme(theme);if(fallback)fallback.style.opacity="0";
+  const observer=new ResizeObserver(resize);observer.observe(host);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();else start();});
+  start();return api;
+}
