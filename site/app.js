@@ -74,7 +74,7 @@ function heroDecorMarkup() {
     '<img class="hero-floating-leaf leaf-four" src="assets/hero/leaf-gold-right.png" alt="" />' +
     '<img class="hero-floating-leaf leaf-five" src="assets/hero/leaf-gold-left.png" alt="" />' +
     '</span>' +
-    '<span class="monk-robe-tint" aria-hidden="true"></span>';
+    '';
 }
 
 // Lightweight WebGL 1 fallback for browsers where the external Three.js renderer
@@ -97,13 +97,13 @@ function startNativePixelShaderFallback(canvas, mount) {
     float angleDelta(float a,float b){return mod(a-b+PI,2.0*PI)-PI;}
     void main(){
       vec2 pixelUv = floor(vUv*uResolution/2.0)*2.0/uResolution;
-      vec2 p = (pixelUv-vec2(.5,.75))*vec2(uResolution.x/uResolution.y,1.0);
+      vec2 p = (pixelUv-vec2(.5,.674))*vec2(uResolution.x/uResolution.y,1.0);
       float r=length(p);
       float a=atan(p.y,p.x);
-      float radius=.285+.002*sin(a*3.0+uTime*.28);
+      float radius=.26+.0010*sin(a*3.0+uTime*.28);
       float d=abs(r-radius);
-      float core=1.0-smoothstep(.009,.018,d);
-      float glow=exp(-pow(d/.045,2.0))*.12;
+      float core=1.0-smoothstep(.004,.010,d);
+      float glow=exp(-pow(d/.030,2.0))*.22;
       float glint=0.0;
       for(int i=0;i<3;i++){
         float phase=float(i)*2.0943951+uTime*.34;
@@ -112,7 +112,7 @@ function startNativePixelShaderFallback(canvas, mount) {
         glint=max(glint,exp(-pow(da/.03,2.0))*exp(-pow((r-radius)/.014,2.0))*pulse);
       }
       vec3 gold=mix(uColor,vec3(1.0,.965,.82),clamp(glint+core*.2,0.0,1.0));
-      float alpha=core*.40+glow+glint*.68;
+      float alpha=core*.90+glow*.22+glint*.90;
       gl_FragColor=vec4(gold,clamp(alpha,0.0,.82));
     }
   `;
@@ -242,10 +242,14 @@ const canvas = mount.querySelector("canvas");
           float sway=(1.0-head)*sin(uv.y*8.0)*.00035;
           uv.x += sway;
           vec4 tex=texture2D(uMap,uv);
-          float robeZone=smoothstep(.16,.25,vUv.y)*(1.0-smoothstep(.53,.64,vUv.y));
-          float goldPixels=smoothstep(.07,.20,tex.r-tex.b)*smoothstep(.025,.12,tex.g-tex.b);
-          float robeMask=robeZone*goldPixels*.24;
-          tex.rgb=mix(tex.rgb,mix(tex.rgb,uTint,.28),robeMask);
+          // The supplied reference is painted on opaque warm paper. Key only the
+          // near-paper colour range so the scene background and halo show through
+          // while the darker/saturated monk remains the same reference artwork.
+          float paperDistance=distance(tex.rgb,vec3(.956,.896,.753));
+          float paperAlpha=smoothstep(.075,.245,paperDistance);
+          tex.a*=paperAlpha;
+          if(tex.a<.012) discard;
+          // Preserve the reference artwork's original robe pixels in every theme.
           gl_FragColor=tex;
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
@@ -254,9 +258,9 @@ const canvas = mount.querySelector("canvas");
     const character = new THREE.Mesh(new THREE.PlaneGeometry(3.15, 2.98, 64, 64), characterMaterial);
     character.position.set(0, -.02, .12);
     character.renderOrder = 2;
-    // The original reference PNG remains the single visible character layer.
-    // WebGL is reserved for the independent pixel-shader halo and bright glints.
-    character.visible = false;
+    // Render the exact reference texture inside the scene so the halo is composited
+    // behind the head and shoulders; theme tint is masked across the full robe.
+    character.visible = false; // Keep the proven reference PNG as the always-visible character; shader paper-keying was making it disappear after WebGL initialization.
     scene.add(character);
 
     // Pixel-quantized GLSL halo sits over the original painted halo, with a restrained luminous edge.
@@ -272,13 +276,14 @@ const canvas = mount.querySelector("canvas");
           vec2 p=(vUv-.5)*2.0;
           float r=length(p);
           float a=atan(p.y,p.x);
-          float radius=.465 + .0025*sin(a*3.0+uTime*.28);
+          // World-space radius clears the skull; the monk texture is composited in front.
+        float radius=.32 + .0018*sin(a*3.0+uTime*.28);
           float distanceToRim=abs(r-radius);
           // A real halo is a continuous, narrow annular band, not a filled disc.
-          float core=1.0-smoothstep(.010,.019,distanceToRim);
-          float innerLip=1.0-smoothstep(.018,.030,abs(r-(radius-.014)));
-          float outerLip=1.0-smoothstep(.018,.030,abs(r-(radius+.014)));
-          float softGlow=exp(-pow(distanceToRim/.052,2.0))*.13;
+          float core=1.0-smoothstep(.004,.010,distanceToRim);
+          float innerLip=1.0-smoothstep(.014,.024,abs(r-(radius-.012)));
+          float outerLip=1.0-smoothstep(.014,.024,abs(r-(radius+.012)));
+          float softGlow=exp(-pow(distanceToRim/.030,2.0))*.22;
           // Three restrained travelling specular glints, with a tiny cross-shaped sparkle.
           float glint=0.0;
           for(int i=0;i<3;i++){
@@ -289,16 +294,16 @@ const canvas = mount.querySelector("canvas");
             float pulse=.42+.58*pow(.5+.5*sin(uTime*2.0+float(i)*2.1),8.0);
             glint=max(glint,angular*radial*pulse);
           }
-          float alpha=core*.76 + softGlow*.22 + glint*.82 + innerLip*.10 + outerLip*.10;
-          vec3 gold=mix(uColor,vec3(1.0,.965,.82),clamp(glint*.95+core*.18,0.0,1.0));
+          float alpha=core*.94 + softGlow*.22 + glint*.92 + innerLip*.16 + outerLip*.30;
+          vec3 gold=mix(uColor,vec3(1.0,.975,.86),clamp(glint*.92+core*.38+outerLip*.22,0.0,1.0));
           gl_FragColor=vec4(gold,clamp(alpha,0.0,.82));
         }`
     });
-    const halo = new THREE.Mesh(new THREE.PlaneGeometry(1.92, 1.92), haloMaterial);
-    // Compact head halo, centered behind the skull; canvas itself sits beneath the PNG.
+    const halo = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 2.8), haloMaterial);
+    // Circle is centered on the skull; the character texture is rendered in front.
     halo.position.set(0, .84, -.04);
     halo.renderOrder = 1;
-    scene.add(halo);
+    halo.visible = false; // One CSS annulus is the authoritative halo in both renderer paths.\n    scene.add(halo);
 
     // Separate pixel-quantized sparkle shader: crisp, bright square glints orbit the halo.
     const sparkleMaterial = new THREE.ShaderMaterial({
@@ -313,7 +318,7 @@ const canvas = mount.querySelector("canvas");
           vec2 uv=(pixel+.5)/112.0;
           vec2 p=uv-.5;
           float r=length(p);
-          float ringBand=1.0-smoothstep(.006,.022,abs(r-.425));
+          float ringBand=1.0-smoothstep(.006,.018,abs(r-.32));
           float seed=hash(pixel);
           float phase=hash(pixel+vec2(17.0,31.0))*6.28318;
           float pulse=.35+.65*pow(.5+.5*sin(uTime*2.0+phase),5.0);
@@ -325,10 +330,10 @@ const canvas = mount.querySelector("canvas");
           gl_FragColor=vec4(color,clamp(bright*.46,0.0,1.0));
         }`
     });
-    const sparkles = new THREE.Mesh(new THREE.PlaneGeometry(1.92, 1.92), sparkleMaterial);
+    const sparkles = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 2.8), sparkleMaterial);
     sparkles.position.set(0, .84, .015);
-    sparkles.renderOrder = 3;
-    scene.add(sparkles);
+    sparkles.renderOrder = 1.5;
+    sparkles.visible = false; // Avoid fragmented duplicate shader outlines; CSS sparkles share the head-anchored ring.\n    scene.add(sparkles);
 
     // The two botanical leaf sprites are cropped from the reference itself and rendered as 3D planes.
     const leafMats = [leafA, leafB].map(map => new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, side: THREE.DoubleSide, color: 0xffffff }));

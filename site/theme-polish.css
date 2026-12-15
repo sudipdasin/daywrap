@@ -1,0 +1,616 @@
+/* DayWrap hero composition + complete theme identity corrections.
+   Amber Cream remains the default; all themes retain the same monk artwork and stage dimensions. */
+
+/* Remove the accidental nested picture frames without changing the hero grid. */
+/* The single outer hero panel wraps the guide bar, telemetry stage,
+   reference monk, and voice cadence as one organized unit. Inner stage stays open. */
+.hero-stage-card {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(16px);
+  overflow: visible;
+}
+.hero-stage-card > .stage-top-bar,
+.hero-stage-card > .monk-orbit-stage,
+.hero-stage-card > .speech-cadence-box {
+  width: 100%;
+  min-width: 0;
+}
+.hero-stage-card > .monk-orbit-stage {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.monk-orbit-stage {
+  min-height: 320px;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+.monk-webgl-mount {
+  width: 100%;
+  max-width: 440px;
+  height: 320px;
+  position: relative;
+  overflow: visible;
+  isolation: isolate;
+  filter: none;
+}
+.monk-reference-fallback {
+  position: relative !important;
+  z-index: 1 !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: min(100%, 390px);
+  height: 100%;
+  max-height: 320px;
+  object-fit: contain;
+}
+.monk-webgl,
+.monk-webgl-mount .monk-webgl {
+  position: absolute !important;
+  inset: 0;
+  z-index: 2 !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 0 !important;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transition: opacity .25s ease;
+}
+.monk-webgl-mount.webgl-ready .monk-webgl {
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.monk-webgl-mount.webgl-ready .monk-reference-fallback {
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* One halo system only: the shader when available, a correctly anchored CSS ring otherwise. */
+.monk-webgl-mount::before,
+.monk-webgl-mount::after,
+.hero-pixel-halo {
+  display: none !important;
+  content: none !important;
+}
+.monk-halo-fallback { display: none; }
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback {
+  display: block;
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  aspect-ratio: auto !important;
+  transform: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  filter: none !important;
+  animation: none !important;
+  z-index: 3;
+  pointer-events: none;
+}
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 2%;
+  width: min(49%, 210px);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle,
+    transparent 53.5%,
+    color-mix(in srgb, var(--monk-halo, #e6ad48) 88%, white) 54.5%,
+    color-mix(in srgb, var(--monk-halo, #e6ad48) 94%, white) 56.2%,
+    color-mix(in srgb, var(--monk-halo, #e6ad48) 42%, transparent) 57.5%,
+    transparent 62%);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--monk-halo, #e6ad48) 90%, white));
+  box-shadow: 0 0 18px color-mix(in srgb, var(--monk-halo, #e6ad48) 52%, transparent);
+  animation: daywrap-fallback-ring 4.8s ease-in-out infinite;
+}
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 2%;
+  width: min(49%, 210px);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: conic-gradient(from 12deg,
+    transparent 0deg 34deg,
+    color-mix(in srgb, var(--monk-halo, #e6ad48) 82%, white) 35deg 36deg,
+    transparent 37deg 145deg,
+    color-mix(in srgb, var(--monk-halo, #e6ad48) 82%, white) 146deg 147deg,
+    transparent 148deg 264deg,
+    color-mix(in srgb, var(--monk-halo, #e6ad48) 82%, white) 265deg 266deg,
+    transparent 267deg 360deg);
+  mask: radial-gradient(circle, transparent 53%, #000 54.5% 56%, transparent 58%);
+  animation: daywrap-fallback-ring 4.8s ease-in-out infinite reverse;
+}
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback i {
+  position: absolute;
+  z-index: 1;
+  left: calc(50% - 2px);
+  top: 2%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fff9df;
+  box-shadow: 0 0 8px 3px var(--monk-halo, #e6ad48);
+  animation: daywrap-fallback-spark 2.6s ease-in-out infinite;
+}
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback i:nth-child(2) { left: 27%; top: 23%; animation-delay: -.9s; }
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback i:nth-child(3) { left: 72%; top: 18%; animation-delay: -1.7s; }
+@keyframes daywrap-fallback-ring { 0%,100% { opacity:.82; filter:brightness(1); } 50% { opacity:1; filter:brightness(1.24); } }
+@keyframes daywrap-fallback-spark { 0%,100% { opacity:.22; transform:scale(.65); } 48% { opacity:1; transform:scale(1.65); } }
+
+/* Theme 01 — Amber Cream: preserve the signature editorial parchment design. */
+html[data-theme="editorial-amber"] {
+  --font-display: Georgia, "Times New Roman", serif;
+  --font-body: Inter, system-ui, -apple-system, sans-serif;
+}
+html[data-theme="editorial-amber"] .section-block { background: transparent; }
+html[data-theme="editorial-amber"] .theme-preview-card,
+html[data-theme="editorial-amber"] .demo-workbench,
+html[data-theme="editorial-amber"] .download-box { border-radius: 24px; }
+
+/* Theme 02 — Terracotta: warm, contemporary studio with stronger typography and crisp geometry. */
+html[data-theme="cyber-zen"] {
+  --font-display: "Trebuchet MS", Inter, system-ui, sans-serif;
+  --font-body: Inter, system-ui, -apple-system, sans-serif;
+}
+html[data-theme="cyber-zen"] .site-header {
+  background: color-mix(in srgb, #fff8f2 94%, transparent);
+  border-bottom: 2px solid var(--accent);
+}
+html[data-theme="cyber-zen"] .section-head { text-align: left; margin-left: 0; }
+html[data-theme="cyber-zen"] .section-head h2 { letter-spacing: -.035em; }
+html[data-theme="cyber-zen"] .theme-preview-card,
+html[data-theme="cyber-zen"] .demo-workbench,
+html[data-theme="cyber-zen"] .download-box,
+html[data-theme="cyber-zen"] .feature-card,
+html[data-theme="cyber-zen"] .release-card {
+  border-radius: 12px;
+  box-shadow: 0 8px 22px rgba(103, 55, 35, .08);
+}
+html[data-theme="cyber-zen"] .btn { border-radius: 8px; }
+html[data-theme="cyber-zen"] .section-block:nth-of-type(even) { background: color-mix(in srgb, var(--surface-elevated) 55%, transparent); }
+
+/* Theme 03 — Cobalt: airy glass-like surfaces, cool contrast and rounded controls. */
+html[data-theme="cobalt-glass"] {
+  --font-display: "Avenir Next", Inter, system-ui, sans-serif;
+  --font-body: Inter, system-ui, -apple-system, sans-serif;
+}
+html[data-theme="cobalt-glass"] .site-header {
+  background: color-mix(in srgb, #fafdff 82%, transparent);
+  backdrop-filter: blur(22px);
+}
+html[data-theme="cobalt-glass"] .theme-preview-card,
+html[data-theme="cobalt-glass"] .demo-workbench,
+html[data-theme="cobalt-glass"] .download-box,
+html[data-theme="cobalt-glass"] .feature-card,
+html[data-theme="cobalt-glass"] .release-card {
+  border-radius: 28px;
+  box-shadow: 0 18px 44px rgba(45, 86, 126, .13);
+}
+html[data-theme="cobalt-glass"] .btn,
+html[data-theme="cobalt-glass"] .theme-chip { border-radius: 999px; }
+html[data-theme="cobalt-glass"] .section-head { max-width: 760px; }
+html[data-theme="cobalt-glass"] .hero-quote-card { border-left-width: 1px; border-left-style: solid; border-top: 3px solid var(--accent); }
+
+/* Theme 04 — Sage Sanctuary: botanical, quiet, soft-edged and spacious. */
+html[data-theme="sage-sanctuary"] {
+  --font-display: "Palatino Linotype", Palatino, Georgia, serif;
+  --font-body: "Trebuchet MS", Inter, system-ui, sans-serif;
+}
+html[data-theme="sage-sanctuary"] .site-header { background: color-mix(in srgb, #fafcf6 90%, transparent); }
+html[data-theme="sage-sanctuary"] .section-block { padding-top: 58px; padding-bottom: 58px; }
+html[data-theme="sage-sanctuary"] .theme-preview-card,
+html[data-theme="sage-sanctuary"] .demo-workbench,
+html[data-theme="sage-sanctuary"] .download-box,
+html[data-theme="sage-sanctuary"] .feature-card,
+html[data-theme="sage-sanctuary"] .release-card {
+  border-radius: 30px;
+  border-style: dashed;
+  box-shadow: 0 12px 30px rgba(57, 85, 58, .08);
+}
+html[data-theme="sage-sanctuary"] .btn,
+html[data-theme="sage-sanctuary"] .theme-chip { border-radius: 999px; }
+html[data-theme="sage-sanctuary"] .hero-quote-card { border-left-color: #668568; background: color-mix(in srgb, var(--surface) 82%, #e3eadb); }
+
+/* Responsive stage: retain the same artwork scale and avoid clipping the ring or floating leaves. */
+@media (max-width: 940px) {
+  .hero-stage-card { width: 100%; }
+  .monk-orbit-stage { min-height: 300px; }
+}
+@media (max-width: 600px) {
+  .monk-orbit-stage { min-height: 290px; }
+  .monk-webgl-mount { height: 300px; }
+}
+
+/* Final geometry calibration: circle the skull, not the whole hero, with one
+   continuous luminous outer edge. The reference artwork is rendered by the
+   Three.js scene in front of this shader, preventing halo/body intersections. */
+.monk-webgl-mount.webgl-ready:not([data-pixel-shader-fallback="1"]) .monk-reference-fallback { display:none !important; }
+.monk-webgl-mount.webgl-ready[data-pixel-shader-fallback="1"] .monk-reference-fallback { display:block !important; opacity:1 !important; visibility:visible !important; }
+.monk-webgl-mount.webgl-ready:not([data-pixel-shader-fallback="1"]) .monk-webgl { z-index:3 !important; }
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback::before,
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback::after { top:0; width:min(43%,190px); }
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback::before {
+  inset:auto !important;
+  border:0 !important;
+  box-shadow:none !important;
+  background:radial-gradient(circle,transparent 53%,color-mix(in srgb,var(--monk-halo,#e6ad48) 92%,white) 54%,color-mix(in srgb,var(--monk-halo,#e6ad48) 100%,white) 56%,color-mix(in srgb,var(--monk-halo,#e6ad48) 48%,transparent) 57.5%,transparent 62%);
+}
+
+/* Strong, page-wide identities: all shared components consume the active
+   theme tokens; each theme also changes shape, spacing and surface treatment. */
+html[data-theme="editorial-amber"] body {
+  background-image:radial-gradient(ellipse at 14% 8%,rgba(226,177,89,.23),transparent 42%),radial-gradient(ellipse at 88% 24%,rgba(188,132,56,.12),transparent 46%);
+}
+html[data-theme="editorial-amber"] .section-block:nth-of-type(even) { background:linear-gradient(180deg,rgba(255,250,238,.18),rgba(238,220,185,.22)); }
+html[data-theme="cyber-zen"] body { background-image:radial-gradient(ellipse at 8% 10%,rgba(198,111,74,.20),transparent 42%),linear-gradient(135deg,#f8eee7 0%,#f1e2d7 55%,#fbf5ee 100%); }
+html[data-theme="cyber-zen"] .section-block:nth-of-type(even) { background:linear-gradient(115deg,rgba(196,119,83,.10),rgba(245,223,207,.48)); }
+html[data-theme="cyber-zen"] .hero-title, html[data-theme="cyber-zen"] .section-head h2 { letter-spacing:-.045em; }
+html[data-theme="cyber-zen"] .feature-card, html[data-theme="cyber-zen"] .theme-preview-card, html[data-theme="cyber-zen"] .release-card, html[data-theme="cyber-zen"] .demo-workbench, html[data-theme="cyber-zen"] .download-box, html[data-theme="cyber-zen"] .speech-cadence-box, html[data-theme="cyber-zen"] .hero-quote-card { border-radius:12px; }
+html[data-theme="cyber-zen"] .feature-card { border-top:3px solid var(--accent); }
+html[data-theme="cobalt-glass"] body { background-image:radial-gradient(ellipse at 10% 6%,rgba(96,151,202,.22),transparent 42%),radial-gradient(ellipse at 90% 30%,rgba(151,190,224,.24),transparent 48%),linear-gradient(145deg,#f5f9fd,#e8f0f8); }
+html[data-theme="cobalt-glass"] .section-block:nth-of-type(even) { background:linear-gradient(120deg,rgba(116,162,203,.12),rgba(245,250,255,.65)); }
+html[data-theme="cobalt-glass"] .feature-card, html[data-theme="cobalt-glass"] .theme-preview-card, html[data-theme="cobalt-glass"] .release-card, html[data-theme="cobalt-glass"] .demo-workbench, html[data-theme="cobalt-glass"] .download-box, html[data-theme="cobalt-glass"] .speech-cadence-box, html[data-theme="cobalt-glass"] .hero-quote-card { border-radius:26px; box-shadow:0 16px 40px rgba(45,84,122,.11); }
+html[data-theme="cobalt-glass"] .btn { border-radius:999px; }
+html[data-theme="sage-sanctuary"] body { background-image:radial-gradient(ellipse at 12% 8%,rgba(133,163,113,.20),transparent 42%),radial-gradient(ellipse at 88% 26%,rgba(194,199,151,.22),transparent 48%),linear-gradient(150deg,#f4f7ef,#e9efe3); }
+html[data-theme="sage-sanctuary"] .section-block:nth-of-type(even) { background:linear-gradient(120deg,rgba(138,165,117,.10),rgba(241,246,233,.68)); }
+html[data-theme="sage-sanctuary"] .feature-card, html[data-theme="sage-sanctuary"] .theme-preview-card, html[data-theme="sage-sanctuary"] .release-card, html[data-theme="sage-sanctuary"] .demo-workbench, html[data-theme="sage-sanctuary"] .download-box, html[data-theme="sage-sanctuary"] .speech-cadence-box, html[data-theme="sage-sanctuary"] .hero-quote-card { border-radius:28px; border-color:color-mix(in srgb,var(--accent) 28%,white); }
+html[data-theme="sage-sanctuary"] .section-block { padding-top:56px; padding-bottom:56px; }
+
+/* Align CSS-only and native-WebGL fallbacks to the same measured skull center. */
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback::before,
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback::after {
+  top:9%;
+  width:min(34%,150px);
+}
+
+/* Explicit page base colours keep every theme distinct even where a browser
+   retains the original body background layer during the theme transition. */
+html[data-theme="editorial-amber"] body { background-color:#f6efe0; }
+html[data-theme="cyber-zen"] body { background-color:#f3e9df; }
+html[data-theme="cobalt-glass"] body { background-color:#edf2f7; }
+html[data-theme="sage-sanctuary"] body { background-color:#edf1e8; }
+
+/* The legacy fallback span was itself a 170px positioned circle. Make it a
+   full-mount overlay so its child ring is centered on the same head anchor. */
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback::before,
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback::after {
+  inset:auto !important;
+}
+
+/* The source illustration has a warm opaque paper field. Darken blending lets
+   the active page paper show through while the darker monk naturally occludes
+   the halo, so the ring sits behind the head instead of crossing the face/robe. */
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback { z-index:1 !important; }
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback::before,
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback::after {
+  top:3% !important;
+  width:min(41%,180px) !important;
+  inset:auto !important;
+}
+.monk-webgl-mount.webgl-unavailable .monk-reference-fallback {
+  position:relative !important;
+  z-index:2 !important;
+  mix-blend-mode:darken;
+}
+
+/* The native WebGL-only fallback draws just the ring. Keep that canvas behind
+   the blended reference image too, so the character masks the lower arc. */
+.monk-webgl-mount.webgl-ready[data-pixel-shader-fallback="1"] .monk-webgl {
+  z-index:1 !important;
+}
+.monk-webgl-mount.webgl-ready[data-pixel-shader-fallback="1"] .monk-reference-fallback {
+  z-index:2 !important;
+  mix-blend-mode:darken;
+}
+
+
+/* Stable character composition: the original artwork remains visible before,
+during and after WebGL startup. The canvas supplies only the halo and leaves. */
+.monk-webgl-mount .monk-reference-fallback {
+  display:block !important;
+  position:relative !important;
+  z-index:2 !important;
+  opacity:1 !important;
+  visibility:visible !important;
+  mix-blend-mode:darken !important;
+}
+.monk-webgl-mount .monk-webgl {
+  z-index:1 !important;
+}
+.monk-webgl-mount.webgl-ready:not([data-pixel-shader-fallback="1"]) .monk-webgl {
+  z-index:1 !important;
+}
+/* Face-sized ring: ~22% of the illustration width, centered on the skull. */
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback::before,
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback::after {
+  width:min(23%,104px) !important;
+  top:21% !important;
+}
+
+
+/* Final stable hero compositor — one head-anchored halo, one permanent monk.
+   The source artwork is opaque paper, so darken blending lets the luminous
+   annulus show through the paper while the darker head masks its inner arc. */
+.monk-webgl-mount .monk-reference-fallback,
+.monk-webgl-mount.webgl-ready:not([data-pixel-shader-fallback="1"]) .monk-reference-fallback {
+  display:block !important;
+  position:relative !important;
+  z-index:3 !important;
+  width:min(100%,390px) !important;
+  height:100% !important;
+  max-height:320px !important;
+  object-fit:contain !important;
+  opacity:1 !important;
+  visibility:visible !important;
+  mix-blend-mode:darken !important;
+}
+.monk-webgl-mount .monk-webgl {
+  z-index:0 !important;
+  opacity:1 !important;
+}
+.monk-webgl-mount.webgl-ready:not([data-pixel-shader-fallback="1"]) .monk-webgl {
+  z-index:0 !important;
+}
+/* The same CSS annulus runs whether WebGL succeeds, falls back, or is blocked. */
+.monk-webgl-mount .monk-halo-fallback {
+  display:block !important;
+  position:absolute !important;
+  inset:0 !important;
+  width:100% !important;
+  height:100% !important;
+  z-index:2 !important;
+  pointer-events:none !important;
+  background:none !important;
+  border:0 !important;
+  box-shadow:none !important;
+  filter:none !important;
+  transform:none !important;
+}
+.monk-webgl-mount .monk-halo-fallback::before {
+  content:"" !important;
+  position:absolute !important;
+  left:50% !important;
+  top:0% !important;
+  width:min(40%,176px) !important;
+  aspect-ratio:1 !important;
+  transform:translateX(-50%) !important;
+  border:0 !important;
+  border-radius:50% !important;
+  /* Neutral face-side rim prevents the theme hue from reading as a second
+     coloured ring across the forehead; only the outer aura carries the theme. */
+  background:radial-gradient(circle,
+    transparent 49.2%,
+    rgba(255,250,232,.92) 50.0%,
+    rgba(255,248,224,.98) 51.6%,
+    color-mix(in srgb,var(--monk-halo,#e6ad48) 72%,white) 53.0%,
+    color-mix(in srgb,var(--monk-halo,#e6ad48) 24%,transparent) 55.5%,
+    transparent 61%) !important;
+  box-shadow:0 0 9px 2px color-mix(in srgb,var(--monk-halo,#e6ad48) 66%,transparent),
+             0 0 22px 5px color-mix(in srgb,var(--monk-halo,#e6ad48) 35%,transparent) !important;
+  animation:daywrap-fallback-ring 4.8s ease-in-out infinite !important;
+}
+.monk-webgl-mount .monk-halo-fallback::after {
+  content:none !important;
+}
+.monk-webgl-mount .monk-halo-fallback i {
+  display:block !important;
+  position:absolute !important;
+  z-index:1 !important;
+  left:50% !important;
+  top:0% !important;
+  width:5px !important;
+  height:5px !important;
+  border-radius:50% !important;
+  background:#fffdf0 !important;
+  box-shadow:0 0 7px 2px var(--monk-halo,#e6ad48),0 0 13px 4px color-mix(in srgb,var(--monk-halo,#e6ad48) 48%,transparent) !important;
+}
+.monk-webgl-mount .monk-halo-fallback i:nth-child(1) { left:50% !important; top:0% !important; }
+.monk-webgl-mount .monk-halo-fallback i:nth-child(2) { left:27% !important; top:5% !important; }
+.monk-webgl-mount .monk-halo-fallback i:nth-child(3) { left:73% !important; top:5% !important; }
+
+/* The unavailable-state legacy selector is more specific; override its
+   earlier experimental 23% ring so the same skull-sized annulus is used. */
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback::before {
+  width:min(40%,176px) !important;
+  top:0% !important;
+}
+.monk-webgl-mount .monk-halo-fallback::before {
+  left:52.5% !important;
+}
+
+.monk-webgl-mount .monk-halo-fallback i:nth-child(2) { left:37% !important; top:8% !important; }
+.monk-webgl-mount .monk-halo-fallback i:nth-child(3) { left:68% !important; top:8% !important; }
+
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback::before {
+  left:52.5% !important;
+}
+
+
+/* Gentle halo lift: richer bloom and a clearer luminous edge, without changing
+   the circular geometry, skull anchor, or adding a second ring. */
+.monk-webgl-mount .monk-halo-fallback::before {
+  filter: drop-shadow(0 0 5px color-mix(in srgb,var(--monk-halo,#e6ad48) 82%,white))
+          drop-shadow(0 0 11px color-mix(in srgb,var(--monk-halo,#e6ad48) 48%,transparent));
+  box-shadow: 0 0 12px 3px color-mix(in srgb,var(--monk-halo,#e6ad48) 76%,transparent),
+              0 0 28px 7px color-mix(in srgb,var(--monk-halo,#e6ad48) 46%,transparent),
+              0 0 46px 11px color-mix(in srgb,var(--monk-halo,#e6ad48) 20%,transparent) !important;
+}
+.monk-webgl-mount .monk-halo-fallback i {
+  box-shadow: 0 0 9px 3px var(--monk-halo,#e6ad48),
+              0 0 17px 6px color-mix(in srgb,var(--monk-halo,#e6ad48) 58%,transparent),
+              0 0 25px 8px color-mix(in srgb,var(--monk-halo,#e6ad48) 24%,transparent) !important;
+}
+
+
+/* Hero headline refinement: brand first, clear editorial promise second. */
+.hero-title {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  max-width: 13ch;
+  font-size: clamp(38px, 5.1vw, 62px);
+  line-height: .99;
+  letter-spacing: -.052em;
+  text-wrap: balance;
+}
+.hero-title-brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 9px;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: .38em;
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -.025em;
+}
+.hero-title-version {
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: .72em;
+  font-weight: 650;
+  letter-spacing: .02em;
+}
+.hero-title-tagline {
+  display: block;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-weight: 650;
+}
+.hero-title-break { display: none; }
+@media (max-width: 600px) {
+  .hero-title { max-width: 12ch; font-size: clamp(36px, 10vw, 48px); }
+  .hero-title-break { display: initial; }
+}
+html[data-theme="cyber-zen"] .hero-title-tagline { font-weight: 750; letter-spacing: -.06em; }
+html[data-theme="cobalt-glass"] .hero-title-tagline { letter-spacing: -.045em; }
+html[data-theme="sage-sanctuary"] .hero-title-tagline { font-weight: 600; }
+
+
+/* FINAL FIX — remove the paper-key blending that created dirty colour patches
+   across themes. Keep the supplied monk artwork clean and colour-stable; all
+   theme colour belongs to the page and halo tokens, never to image blending. */
+.monk-webgl-mount .monk-reference-fallback,
+.monk-webgl-mount.webgl-ready .monk-reference-fallback {
+  mix-blend-mode: normal !important;
+  filter: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: block !important;
+}
+.monk-webgl-mount .monk-webgl {
+  z-index: 0 !important;
+  mix-blend-mode: normal !important;
+  filter: none !important;
+}
+.monk-webgl-mount .monk-halo-fallback {
+  z-index: 1 !important;
+}
+
+/* Restore a restrained, readable headline: no oversized slogan stack and no
+   version pill competing with the product name. */
+.hero-title {
+  display: block !important;
+  max-width: 12ch !important;
+  margin: 0 0 18px !important;
+  font-size: clamp(42px, 5.2vw, 64px) !important;
+  line-height: 1.02 !important;
+  letter-spacing: -.045em !important;
+  text-wrap: balance;
+}
+.hero-title-brand {
+  display: block !important;
+  margin: 0 0 8px;
+  color: var(--accent) !important;
+  font-family: var(--font-body) !important;
+  font-size: .38em !important;
+  font-weight: 800 !important;
+  line-height: 1.1 !important;
+  letter-spacing: -.025em !important;
+}
+.hero-title-version { display: none !important; }
+.hero-title-tagline {
+  display: block !important;
+  max-width: 11ch;
+  font-family: var(--font-display) !important;
+  font-size: 1em !important;
+  font-weight: 650 !important;
+  line-height: 1.04 !important;
+  letter-spacing: -.045em !important;
+  color: var(--text) !important;
+}
+html[data-theme="cyber-zen"] .hero-title-tagline,
+html[data-theme="cobalt-glass"] .hero-title-tagline,
+html[data-theme="sage-sanctuary"] .hero-title-tagline {
+  font-weight: 650 !important;
+  letter-spacing: -.045em !important;
+}
+@media (max-width: 600px) {
+  .hero-title { max-width: 10.5ch !important; font-size: clamp(39px, 10vw, 48px) !important; }
+}
+
+
+/* Preserve the original monk artwork identically across themes.
+   The old clipped hue overlay caused visible torso colour patches. */
+.monk-webgl-mount .monk-robe-tint { display:none !important; }
+.monk-webgl-mount .monk-reference-fallback,
+.monk-webgl-mount.webgl-ready .monk-reference-fallback,
+.monk-webgl-mount.webgl-unavailable .monk-reference-fallback {
+  filter:none !important;
+  mix-blend-mode:normal !important;
+  opacity:1 !important;
+  visibility:visible !important;
+}
+
+/* Compact, single-line release heading. */
+#hero-headline.hero-title {
+  display:block !important; width:100% !important; max-width:none !important;
+  margin:0 0 14px !important; padding:0 !important;
+  white-space:nowrap !important; overflow:visible !important;
+  font-family:var(--font-body) !important;
+  font-size:clamp(13px, 2.15vw, 22px) !important;
+  font-weight:700 !important; line-height:1.25 !important;
+  letter-spacing:-.035em !important; text-wrap:nowrap !important;
+}
+#hero-headline .hero-title-brand,
+#hero-headline .hero-title-tagline {
+  display:inline !important; margin:0 !important; padding:0 !important;
+  color:var(--text) !important; font:inherit !important; letter-spacing:inherit !important;
+}
+#hero-headline .hero-title-brand::after { content:" "; }
+@media (max-width:600px) {
+  #hero-headline.hero-title { font-size:clamp(10px, 2.9vw, 16px) !important; }
+}
