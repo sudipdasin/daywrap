@@ -1533,6 +1533,8 @@ kbd, code {
   background:var(--monk-robe, #d99a36);
   mix-blend-mode:hue;
   clip-path:polygon(34% 49%, 42% 46%, 50% 49%, 58% 46%, 66% 49%, 76% 61%, 74% 77%, 67% 91%, 58% 97%, 42% 97%, 33% 91%, 26% 77%, 24% 61%);
+  -webkit-mask-image:radial-gradient(ellipse 9% 5% at 50% 77%, transparent 96%, #000 100%);
+  mask-image:radial-gradient(ellipse 9% 5% at 50% 77%, transparent 96%, #000 100%);
   transition:opacity .35s ease, background-color .35s ease;
 }
 
