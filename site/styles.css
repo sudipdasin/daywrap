@@ -1236,3 +1236,28 @@ kbd, code {
 .monk-webgl-mount.webgl-ready .monk-reference-fallback { display:block !important; visibility:visible !important; opacity:1 !important; position:relative !important; z-index:2 !important; }
 .monk-webgl-mount .monk-webgl,
 .monk-webgl-mount.webgl-ready .monk-webgl { opacity:0 !important; visibility:hidden !important; }
+
+
+/* Private, lightweight feedback experience */
+.feedback-dock { padding:28px 20px; background:var(--surface, #fffaf0); border-top:1px solid color-mix(in srgb,var(--accent,#b77b25) 20%,transparent); }
+.feedback-dock-inner { max-width:1180px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:20px; }
+.feedback-dock-inner strong,.feedback-dock-inner span { display:block; }
+.feedback-dock-inner strong { color:var(--text,#493b2a); font-size:15px; }
+.feedback-dock-inner span { color:var(--muted,#857663); font-size:13px; margin-top:4px; }
+.feedback-open-btn,.feedback-submit { border:0; border-radius:999px; padding:12px 20px; background:var(--accent,#b77b25); color:#fff; font:inherit; font-weight:700; cursor:pointer; }
+.feedback-dialog { border:1px solid #eadcc4; border-radius:22px; padding:0; width:min(92vw,520px); max-height:90vh; box-shadow:0 24px 90px #3d2b1733; color:#493b2a; background:#fffaf1; }
+.feedback-dialog::backdrop { background:#34271980; backdrop-filter:blur(4px); }
+.feedback-form { padding:30px; display:grid; gap:10px; overflow:auto; max-height:90vh; position:relative; }
+.feedback-form h2 { margin:0; font-family:Georgia,serif; font-size:30px; }
+.feedback-form .eyebrow { margin:0; color:#a66c1d; font-size:10px; letter-spacing:.14em; font-weight:800; }
+.feedback-intro { margin:0 0 8px; color:#7f715f; line-height:1.5; }
+.feedback-form label { font-size:12px; font-weight:700; margin-top:5px; }
+.feedback-form input:not([type=checkbox]),.feedback-form select,.feedback-form textarea { width:100%; border:1px solid #e7d9c2; border-radius:10px; background:#fffdf8; color:#493b2a; padding:11px 12px; font:inherit; box-sizing:border-box; }
+.feedback-form textarea { resize:vertical; }
+.feedback-form .feedback-consent { display:flex; align-items:flex-start; gap:9px; font-weight:500; line-height:1.4; color:#766956; }
+.feedback-consent input { margin-top:2px; }
+.feedback-submit { margin-top:6px; width:100%; }
+.feedback-close { position:absolute; right:18px; top:14px; border:0; background:transparent; color:#796a55; font-size:28px; cursor:pointer; }
+.feedback-status { min-height:18px; margin:0; color:#887862; font-size:11px; text-align:center; }
+.feedback-honeypot { position:absolute!important; left:-10000px!important; width:1px!important; height:1px!important; }
+@media(max-width:600px) { .feedback-dock-inner { align-items:flex-start; flex-direction:column; } .feedback-open-btn { width:100%; } .feedback-form { padding:25px 20px; } }
