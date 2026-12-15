@@ -1552,7 +1552,7 @@ kbd, code {
 .monk-webgl-mount.webgl-unavailable .monk-webgl { display:none; }
 .monk-webgl-mount.webgl-ready .monk-webgl { display:block; }
 .monk-webgl-mount .monk-halo-fallback {
-  position:absolute; z-index:1; left:50%; top:calc(50% - 76px);
+  position:absolute; z-index:3; left:50%; top:calc(50% - 76px);
   width:170px; height:170px; transform:translate(-50%,-50%);
   border-radius:50%; pointer-events:none; background:transparent;
   border:2px solid color-mix(in srgb,var(--monk-halo,#e6ad48) 86%,#fff8df);
@@ -1577,7 +1577,8 @@ kbd, code {
 .monk-webgl-mount.webgl-ready .monk-halo-fallback,
 .monk-webgl-mount.webgl-ready .monk-fallback-leaves { display:none; }
 .monk-webgl-mount.webgl-unavailable .monk-halo-fallback,
-.monk-webgl-mount.webgl-unavailable .monk-fallback-leaves { display:block; }
+.monk-webgl-mount.webgl-unavailable .monk-fallback-leaves { display:block !important; visibility:visible !important; }
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback { z-index:3 !important; }
 .monk-fallback-leaves { position:absolute; inset:0; z-index:5; pointer-events:none; }
 .hero-floating-leaf { position:absolute; width:34px; height:42px; object-fit:contain; filter:drop-shadow(0 2px 4px rgba(102,75,29,.2)); }
 .hero-floating-leaf.leaf-one { left:8%; top:18%; animation:daywrap-leaf-drift-a 9s ease-in-out infinite; }
