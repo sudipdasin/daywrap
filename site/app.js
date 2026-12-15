@@ -98,17 +98,17 @@ function startNativePixelShaderFallback(canvas, mount) {
       float angle = atan(p.y,p.x);
       float wobble = .006*sin(angle*8.0+uTime*.55)+.003*sin(angle*13.0-uTime*.34);
       float ring = exp(-pow((r-(.335+wobble))*62.0,2.0));
-      float edge = smoothstep(.23,.28,r) * (1.0-smoothstep(.395,.425,r));
+      float edge = smoothstep(.285,.305,r) * (1.0-smoothstep(.365,.385,r));
       vec2 cell = floor(vUv * vec2(76.0,76.0));
       float seed = hash(cell);
-      float band = 1.0-smoothstep(.018,.072,abs(r-.335));
+      float band = 1.0-smoothstep(.004,.018,abs(r-.335));
       float phase = hash(cell+vec2(19.0,37.0))*6.28318;
       float twinkle = .28+.72*pow(.5+.5*sin(uTime*2.1+phase),6.0);
-      float squareGlint = step(.972,seed)*band*twinkle;
-      float flash = step(.994,hash(cell+floor(uTime*1.4)))*band;
+      float squareGlint = step(.997,seed)*band*twinkle;
+      float flash = step(.999,hash(cell+floor(uTime*1.4)))*band;
       float sparkle = max(squareGlint,flash);
-      float pixelDust = step(.78,hash(floor(vUv*uResolution/4.0)))*ring*.24;
-      float alpha = (ring*1.02+pixelDust*1.5+sparkle*1.28)*edge;
+      float pixelDust = 0.0;
+      float alpha = (ring*.22+sparkle*.42)*edge;
       vec3 luminous = mix(uColor,vec3(1.0,.97,.82),clamp(sparkle*1.25,0.0,1.0));
       gl_FragColor = vec4(luminous,clamp(alpha,0.0,1.0));
     }
@@ -267,13 +267,13 @@ async function mountSittingMonk() {
         void main(){
           vec2 uv=floor(vUv*150.0)/150.0; vec2 p=uv-.5;
           float r=length(p); float a=atan(p.y,p.x);
-          float wobble=.008*sin(a*7.0+uTime*.55)+.004*sin(a*13.0-uTime*.31);
-          float ring=exp(-pow((r-(.425+wobble))*42.0,2.0));
-          float cells=step(.68,hash(floor(uv*150.0)))*exp(-pow((r-.425)*19.0,2.0));
-          float glints=step(.978,hash(floor(uv*92.0)+floor(uTime*1.8)))*exp(-pow((r-.425)*28.0,2.0));
+          float wobble=.002*sin(a*5.0+uTime*.32);
+          float ring=exp(-pow((r-(.425+wobble))*150.0,2.0));
+          float cells=0.0;
+          float glints=step(.998,hash(floor(uv*112.0)+floor(uTime*1.1)))*exp(-pow((r-.425)*100.0,2.0));
           float pulse=.90+.10*sin(uTime*1.15+a*1.7);
-          float alpha=(ring*.98+cells*.52+glints*1.08)*pulse*smoothstep(.25,.34,r)*(1.0-smoothstep(.48,.51,r));
-          vec3 luminous=mix(uColor,vec3(1.0,.94,.76),clamp(glints*.72+cells*.14,0.0,1.0));
+          float alpha=(ring*.16+glints*.48)*pulse*smoothstep(.37,.395,r)*(1.0-smoothstep(.455,.475,r));
+          vec3 luminous=mix(uColor,vec3(1.0,.94,.76),clamp(glints*.92,0.0,1.0));
           gl_FragColor=vec4(luminous,clamp(alpha,0.0,1.0));
         }`
     });
@@ -296,16 +296,16 @@ async function mountSittingMonk() {
           vec2 uv=(pixel+.5)/112.0;
           vec2 p=uv-.5;
           float r=length(p);
-          float ringBand=1.0-smoothstep(.035,.105,abs(r-.425));
+          float ringBand=1.0-smoothstep(.006,.022,abs(r-.425));
           float seed=hash(pixel);
           float phase=hash(pixel+vec2(17.0,31.0))*6.28318;
           float pulse=.35+.65*pow(.5+.5*sin(uTime*2.0+phase),5.0);
-          float square=step(.91,seed)*ringBand;
-          float occasional=step(.986,hash(pixel+floor(uTime*1.35)));
+          float square=step(.997,seed)*ringBand;
+          float occasional=step(.999,hash(pixel+floor(uTime*1.0)));
           float bright=max(square*pulse,occasional*ringBand);
           float core=step(.985,seed)*ringBand;
           vec3 color=mix(uColor,vec3(1.0),clamp(core+occasional*.85,0.0,1.0));
-          gl_FragColor=vec4(color,clamp(bright*1.18,0.0,1.0));
+          gl_FragColor=vec4(color,clamp(bright*.46,0.0,1.0));
         }`
     });
     const sparkles = new THREE.Mesh(new THREE.PlaneGeometry(3.02, 3.02), sparkleMaterial);
@@ -381,8 +381,6 @@ async function mountSittingMonk() {
     if (!fallbackCanvas || !startNativePixelShaderFallback(fallbackCanvas,mount)) {
       mount.classList.add("webgl-unavailable");
       mount.innerHTML = '<img class="monk-reference-fallback" src="assets/hero/reference-monk.png" alt="Original DayWrap reference monk seated cross-legged in a golden robe on a woven mat" />' +
-        '<span class="hero-pixel-halo" aria-hidden="true"></span>' +
-        '<span class="hero-halo-sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>' +
         heroDecorMarkup();
     }
     console.warn("DayWrap Three.js renderer used the native GLSL fallback:", err);

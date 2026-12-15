@@ -1540,3 +1540,31 @@ kbd, code {
 
 /* The clipped robe overlay performs the colour change; preserve natural skin and face tones. */
 .monk-webgl-mount .monk-reference-fallback { filter:none !important; }
+
+
+/* Halo correction: one restrained halo treatment only. Remove legacy layered
+   CSS rings and sparkle decorations that produced the heavy dark amber circle. */
+.monk-webgl-mount::before,
+.monk-webgl-mount::after,
+.monk-webgl-mount .hero-pixel-halo,
+.monk-webgl-mount .hero-halo-sparkles {
+  content:none !important;
+  display:none !important;
+  background:none !important;
+  box-shadow:none !important;
+  filter:none !important;
+}
+.monk-webgl-mount .monk-webgl {
+  opacity:1 !important;
+  visibility:visible !important;
+}
+.monk-webgl-mount.webgl-unavailable .monk-webgl {
+  display:none !important;
+}
+.monk-webgl-mount.webgl-ready .monk-webgl {
+  display:block !important;
+}
+.monk-webgl-mount.webgl-unavailable {
+  background:radial-gradient(ellipse 31% 30% at 50% 30%, color-mix(in srgb,var(--monk-halo,#e6ad48) 9%,transparent), transparent 100%);
+}
+/* The face is framed by a soft light bloom, never a thick outlined circle. */
