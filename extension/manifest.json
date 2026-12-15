@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "DayWrap — Daily Browser Recap",
-  "version": "0.2.0",
-  "description": "A joyful, private daily browser recap with themes, insights and shareable cards.",
+  "version": "0.3.0",
+  "description": "A private daily browser recap with a locally rendered, animated 3D monk companion, themes and shareable cards.",
   "permissions": [
     "tabs",
     "idle",
