@@ -101,3 +101,11 @@ This is a first procedural 3D blocking model, not yet the final production chara
 - Expanded the preview harness with view-angle and gaze sliders so front and three-quarter silhouettes can be compared without changing source code.
 - Fixed the idle blink loop so meditation/sleepy expressions remain closed rather than being unintentionally opened by a random blink.
 - A push-triggered workflow run was not present for the latest preview commit. Browser-rendered QA remains unverified; the preview still needs to be run locally in a browser.
+
+
+## Implementation checkpoint — continuous mouth-shape interpolation
+
+- Expanded the mouth API to `setMouthShape(open, wide, round)` so the mouth can vary in aperture, horizontal spread and rounded-vowel shape rather than only scaling vertically.
+- `bindSpeech(audioElement, track)` now interpolates between adjacent audio-time samples instead of holding the previous mouth-open value. Each sample may provide `{ time, open, wide, round }`; missing width/round values default to neutral.
+- The preview harness exposes independent Open, Wide and Round controls for direct inspection of these mouth shapes.
+- This is a timed viseme-control foundation. It still requires a real phoneme/viseme track from a speech pipeline and facial geometry/morph targets for production-quality lip-sync; it does not infer phonemes from audio by itself.
