@@ -388,7 +388,7 @@ body {
   position: relative;
   min-height: 295px;
   border-radius: 18px;
-  background: radial-gradient(circle at 50% 54%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 68%);
+  background: linear-gradient(145deg, color-mix(in srgb,var(--surface-solid) 94%,transparent), var(--surface-elevated));
   border: 1px solid var(--border);
   display: grid;
   place-items: center;
@@ -1568,3 +1568,73 @@ kbd, code {
   background:radial-gradient(ellipse 31% 30% at 50% 30%, color-mix(in srgb,var(--monk-halo,#e6ad48) 9%,transparent), transparent 100%);
 }
 /* The face is framed by a soft light bloom, never a thick outlined circle. */
+
+
+/* True head halo: compact transparent annular rim with a polished gold core.
+   Keep the fallback geometrically identical to the WebGL version. */
+.monk-webgl-mount { isolation:isolate; }
+.monk-webgl-mount .monk-reference-fallback {
+  position:relative;
+  z-index:2;
+}
+.monk-webgl-mount .monk-webgl {
+  position:absolute;
+  inset:0;
+  z-index:1;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+}
+.monk-webgl-mount .monk-halo-fallback {
+  position:absolute;
+  z-index:1;
+  left:50%;
+  top:calc(50% - 76px);
+  width:170px;
+  height:170px;
+  transform:translate(-50%,-50%);
+  border:2px solid color-mix(in srgb,var(--monk-halo,#e6ad48) 76%,#fff4d2);
+  border-radius:50%;
+  background:transparent;
+  box-shadow:
+    0 0 2px 1px rgba(255,246,218,.72),
+    0 0 7px 2px color-mix(in srgb,var(--monk-halo,#e6ad48) 48%,transparent),
+    inset 0 0 3px rgba(255,248,222,.32);
+  opacity:.78;
+  animation:daywrap-halo-polish 4.8s ease-in-out infinite;
+  pointer-events:none;
+}
+.monk-webgl-mount.webgl-ready .monk-halo-fallback { display:none; }
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback { display:block; }
+.monk-webgl-mount .monk-robe-tint { z-index:3; }
+@keyframes daywrap-halo-polish {
+  0%,100% { opacity:.68; filter:brightness(.96); }
+  48% { opacity:.9; filter:brightness(1.13); }
+  53% { opacity:.78; filter:brightness(1.04); }
+}
+@media (max-width:700px) {
+  .monk-webgl-mount .monk-halo-fallback {
+    width:158px; height:158px; top:calc(50% - 72px);
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .monk-webgl-mount .monk-halo-fallback { animation:none; }
+}
+
+
+/* Render the transparent shader layer above the painted PNG so the annular
+   rim is visible around the skull; the PNG itself stays unchanged. */
+.monk-webgl-mount .monk-webgl { z-index:4; }
+.monk-webgl-mount .monk-halo-fallback { z-index:3; }
+.monk-webgl-mount.webgl-ready .monk-halo-fallback { display:none; }
+
+
+/* Remove the source artwork's connected pale watercolor paper wash at runtime;
+   the original monk, robe, glasses, hands and woven mat remain the foreground. */
+.monk-webgl-mount .monk-reference-fallback {
+  background:transparent;
+  mix-blend-mode:normal;
+}
+.monk-orbit-stage {
+  background:linear-gradient(145deg, color-mix(in srgb,var(--surface-solid) 94%,transparent), var(--surface-elevated)) !important;
+}
