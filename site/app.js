@@ -67,9 +67,7 @@ function applyTheme(themeKey) {
 function heroDecorMarkup() {
   // DOM/CSS decorations are deliberately independent of WebGL so they remain visible
   // when a browser blocks external modules or cannot create a graphics context.
-  return '<span class="hero-pixel-halo" aria-hidden="true"></span>' +
-    '<span class="hero-halo-sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>' +
-    '<img class="hero-floating-leaf leaf-one" src="assets/hero/leaf-gold-left.png" alt="" aria-hidden="true">' +
+  return '<img class="hero-floating-leaf leaf-one" src="assets/hero/leaf-gold-left.png" alt="" aria-hidden="true">' +
     '<img class="hero-floating-leaf leaf-two" src="assets/hero/leaf-gold-right.png" alt="" aria-hidden="true">' +
     '<img class="hero-floating-leaf leaf-three" src="assets/hero/leaf-gold-left.png" alt="" aria-hidden="true">' +
     '<img class="hero-floating-leaf leaf-four" src="assets/hero/leaf-gold-right.png" alt="" aria-hidden="true">';
@@ -142,6 +140,9 @@ async function mountSittingMonk() {
     const character = new THREE.Mesh(new THREE.PlaneGeometry(3.15, 2.98, 64, 64), characterMaterial);
     character.position.set(0, -.02, .12);
     character.renderOrder = 2;
+    // The original reference PNG remains the single visible character layer.
+    // WebGL is reserved for the independent pixel-shader halo and bright glints.
+    character.visible = false;
     scene.add(character);
 
     // Pixel-quantized GLSL halo sits over the original painted halo, with a restrained luminous edge.
@@ -156,12 +157,13 @@ async function mountSittingMonk() {
           vec2 uv=floor(vUv*150.0)/150.0; vec2 p=uv-.5;
           float r=length(p); float a=atan(p.y,p.x);
           float wobble=.008*sin(a*7.0+uTime*.55)+.004*sin(a*13.0-uTime*.31);
-          float ring=exp(-pow((r-(.425+wobble))*34.0,2.0));
-          float cells=step(.76,hash(floor(uv*150.0)))*exp(-pow((r-.425)*15.0,2.0));
-          float glints=step(.986,hash(floor(uv*92.0)+floor(uTime*1.8)))*exp(-pow((r-.425)*24.0,2.0));
-          float pulse=.82+.18*sin(uTime*1.15+a*1.7);
-          float alpha=(ring*.34+cells*.22+glints*.72)*pulse*smoothstep(.28,.37,r)*(1.0-smoothstep(.47,.50,r));
-          gl_FragColor=vec4(uColor,alpha);
+          float ring=exp(-pow((r-(.425+wobble))*42.0,2.0));
+          float cells=step(.68,hash(floor(uv*150.0)))*exp(-pow((r-.425)*19.0,2.0));
+          float glints=step(.978,hash(floor(uv*92.0)+floor(uTime*1.8)))*exp(-pow((r-.425)*28.0,2.0));
+          float pulse=.90+.10*sin(uTime*1.15+a*1.7);
+          float alpha=(ring*.72+cells*.34+glints*.92)*pulse*smoothstep(.25,.34,r)*(1.0-smoothstep(.48,.51,r));
+          vec3 luminous=mix(uColor,vec3(1.0,.94,.76),clamp(glints*.72+cells*.14,0.0,1.0));
+          gl_FragColor=vec4(luminous,clamp(alpha,0.0,1.0));
         }`
     });
     const halo = new THREE.Mesh(new THREE.PlaneGeometry(3.02, 3.02), haloMaterial);
@@ -169,6 +171,36 @@ async function mountSittingMonk() {
     halo.position.set(0, .84, -.04);
     halo.renderOrder = 1;
     scene.add(halo);
+
+    // Separate pixel-quantized sparkle shader: crisp, bright square glints orbit the halo.
+    const sparkleMaterial = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uTime: { value: 0 }, uColor: { value: new THREE.Color("#fff2c7") } },
+      vertexShader: `varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+      fragmentShader: `
+        uniform float uTime; uniform vec3 uColor; varying vec2 vUv;
+        float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+        void main(){
+          vec2 pixel=floor(vUv*112.0);
+          vec2 uv=(pixel+.5)/112.0;
+          vec2 p=uv-.5;
+          float r=length(p);
+          float ringBand=1.0-smoothstep(.035,.105,abs(r-.425));
+          float seed=hash(pixel);
+          float phase=hash(pixel+vec2(17.0,31.0))*6.28318;
+          float pulse=.35+.65*pow(.5+.5*sin(uTime*2.0+phase),5.0);
+          float square=step(.91,seed)*ringBand;
+          float occasional=step(.986,hash(pixel+floor(uTime*1.35)));
+          float bright=max(square*pulse,occasional*ringBand);
+          float core=step(.985,seed)*ringBand;
+          vec3 color=mix(uColor,vec3(1.0),clamp(core+occasional*.85,0.0,1.0));
+          gl_FragColor=vec4(color,clamp(bright*1.18,0.0,1.0));
+        }`
+    });
+    const sparkles = new THREE.Mesh(new THREE.PlaneGeometry(3.02, 3.02), sparkleMaterial);
+    sparkles.position.set(0, .84, .015);
+    sparkles.renderOrder = 3;
+    scene.add(sparkles);
 
     // The two botanical leaf sprites are cropped from the reference itself and rendered as 3D planes.
     const leafMats = [leafA, leafB].map(map => new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, side: THREE.DoubleSide, color: 0xffffff }));
@@ -189,7 +221,7 @@ async function mountSittingMonk() {
       const robeColor = css.getPropertyValue("--monk-robe").trim() || "#d99a36";
       const haloColor = css.getPropertyValue("--monk-halo").trim() || "#e6ad48";
       characterMaterial.uniforms.uTint.value.set(robeColor);
-      haloMaterial.uniforms.uColor.value.set(haloColor);
+      haloMaterial.uniforms.uColor.value.set(haloColor);\n      sparkleMaterial.uniforms.uColor.value.set("#fff2c7");
     };
     recolor();
     const themeObserver = new MutationObserver(recolor);
@@ -209,7 +241,7 @@ async function mountSittingMonk() {
       const t = clock.getElapsedTime();
       {
         characterMaterial.uniforms.uTime.value = t;
-        haloMaterial.uniforms.uTime.value = t;
+        haloMaterial.uniforms.uTime.value = t;\n        sparkleMaterial.uniforms.uTime.value = t;
         halo.scale.setScalar(1 + Math.sin(t * .72) * .012);
         leaves.forEach((leaf, i) => {
           const d = leaf.userData;
@@ -533,6 +565,96 @@ function triggerDownloadBlob(filename, content, mime) {
 }
 
 // --------------------------------------------------------------------------
+// Anonymous public counters (first-party browser token; no IP or browsing data)
+// --------------------------------------------------------------------------
+const PUBLIC_METRICS_KEY = "daywrap_public_visitor_id_v1";
+const PUBLIC_DOWNLOAD_ASSET = "daywrap-v10.0-io-fixed.zip";
+
+function getPublicVisitorId() {
+  try {
+    let id = localStorage.getItem(PUBLIC_METRICS_KEY);
+    if (!id || !/^[a-f0-9-]{32,36}$/i.test(id)) {
+      id = crypto.randomUUID();
+      localStorage.setItem(PUBLIC_METRICS_KEY, id);
+    }
+    return id;
+  } catch (_) {
+    return crypto.randomUUID();
+  }
+}
+
+function renderPublicMetrics(counts) {
+  const visitorPanel = document.getElementById("public-visitor-count");
+  const visitorValue = document.getElementById("public-visitor-count-value");
+  const downloadPanel = document.getElementById("public-download-count");
+  const downloadValue = document.getElementById("public-download-count-value");
+  if (visitorPanel && visitorValue && Number.isFinite(Number(counts.visitorCount))) {
+    visitorValue.textContent = Number(counts.visitorCount).toLocaleString();
+    visitorPanel.hidden = false;
+  }
+  if (downloadPanel && downloadValue && Number.isFinite(Number(counts.downloadCount))) {
+    const total = Number(counts.downloadCount);
+    downloadValue.textContent = total.toLocaleString();
+    downloadPanel.hidden = total <= 10;
+  }
+}
+
+async function sendPublicMetric(event, asset) {
+  try {
+    const response = await fetch("/api/metrics", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ event, asset, visitorId: getPublicVisitorId() }),
+      keepalive: true
+    });
+    if (!response.ok) return false;
+    renderPublicMetrics(await response.json());
+    return true;
+  } catch (_) { return false; }
+}
+
+async function loadPublicMetrics() {
+  if (await sendPublicMetric("visit")) return;
+  try {
+    const response = await fetch("/api/metrics", { cache: "no-store" });
+    if (response.ok) renderPublicMetrics(await response.json());
+  } catch (_) {}
+}
+
+function wireTrackedDownloads() {
+  document.querySelectorAll('a[download][href*="daywrap-v10.0-io-fixed.zip"]').forEach(link => {
+    link.addEventListener("click", async event => {
+      if (link.dataset.metricsDownloadBusy === "1") { event.preventDefault(); return; }
+      event.preventDefault();
+      link.dataset.metricsDownloadBusy = "1";
+      const originalLabel = link.getAttribute("aria-label");
+      link.setAttribute("aria-busy", "true");
+      try {
+        const response = await fetch(link.href, { cache: "no-store" });
+        if (!response.ok) throw new Error("Download unavailable");
+        const file = await response.blob();
+        await sendPublicMetric("download", PUBLIC_DOWNLOAD_ASSET);
+        const objectUrl = URL.createObjectURL(file);
+        const trigger = document.createElement("a");
+        trigger.href = objectUrl;
+        trigger.download = link.getAttribute("download") || PUBLIC_DOWNLOAD_ASSET;
+        document.body.appendChild(trigger);
+        trigger.click();
+        trigger.remove();
+        setTimeout(() => URL.revokeObjectURL(objectUrl), 30000);
+      } catch (_) {
+        // Preserve a working download if the metrics endpoint or fetch path is unavailable.
+        window.location.assign(link.href);
+      } finally {
+        delete link.dataset.metricsDownloadBusy;
+        link.removeAttribute("aria-busy");
+        if (originalLabel) link.setAttribute("aria-label", originalLabel);
+      }
+    });
+  });
+}
+
+// --------------------------------------------------------------------------
 // Wire Events on DOM Ready
 // --------------------------------------------------------------------------
 document.addEventListener("DOMContentLoaded", () => {
@@ -542,7 +664,7 @@ document.addEventListener("DOMContentLoaded", () => {
   start60FpsLoop();
   startCadenceTimer();
   syncSandboxUI();
-  restoreDemoVault();
+  restoreDemoVault();\n  loadPublicMetrics();\n  wireTrackedDownloads();
 
   // Theme switchers & keyboard shortcuts 1-4
   document.querySelectorAll("[data-set-theme]").forEach((btn) => {
