@@ -109,3 +109,11 @@ This is a first procedural 3D blocking model, not yet the final production chara
 - `bindSpeech(audioElement, track)` now interpolates between adjacent audio-time samples instead of holding the previous mouth-open value. Each sample may provide `{ time, open, wide, round }`; missing width/round values default to neutral.
 - The preview harness exposes independent Open, Wide and Round controls for direct inspection of these mouth shapes.
 - This is a timed viseme-control foundation. It still requires a real phoneme/viseme track from a speech pipeline and facial geometry/morph targets for production-quality lip-sync; it does not infer phonemes from audio by itself.
+
+
+## Implementation checkpoint — preview repair and frame-driven mouth interpolation
+
+- Fixed a literal escaped newline in the standalone preview script that prevented the View and Gaze control handlers from parsing as JavaScript.
+- Changed the timed mouth-shape track to be sampled from the audio playback clock on render frames, while retaining timeupdate/seek/play/pause/ended listeners for synchronization and cleanup. This avoids the coarse cadence of timeupdate events being the only source of mouth updates.
+- Re-fetched the preview and model files from the branch to confirm the escaped newline is gone and the frame updater and cleanup hook are present.
+- No GitHub Actions push workflow run was returned for the latest commit. A real browser render and visual inspection are still outstanding; no visual QA pass is claimed.
