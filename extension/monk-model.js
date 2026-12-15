@@ -142,7 +142,7 @@ export function mountDayWrapMonk(canvas, fallback) {
     scene.fog.color.setHex(p.bg);floor.material.color.setHex(p.bg);
     host.dataset.theme=theme;document.body.dataset.monkTheme=theme;
   }
-  function setEmotion(name){emotion=name;const happy=name==="happy"||name==="welcome";model.smile.scale.y=happy?1.5:name==="thoughtful"?.8:1;model.headPivot.rotation.z=name==="curious"?.09:0;model.eyes.forEach(e=>{const closed=name==="sleepy"||name==="meditating";e.eye.scale.y=e.eyeOpenY*(closed?.12:1);e.pupil.scale.y=e.pupilOpenY*(closed?.12:1);e.closed.visible=closed;});}
+  function setEmotion(name){emotion=name;blink=0;const happy=name==="happy"||name==="welcome";model.smile.scale.y=happy?1.5:name==="thoughtful"?.8:1;model.headPivot.rotation.z=name==="curious"?.09:0;model.eyes.forEach(e=>{const closed=name==="sleepy"||name==="meditating";e.eye.scale.y=e.eyeOpenY*(closed?.12:1);e.pupil.scale.y=e.pupilOpenY*(closed?.12:1);e.closed.visible=closed;});}
   function setGaze(x=0,y=0){const gx=Math.max(-1,Math.min(1,Number(x)||0))*.055,gy=Math.max(-1,Math.min(1,Number(y)||0))*.035;model.eyes.forEach(e=>{e.pupil.position.x=e.pupilX+gx;e.pupil.position.y=e.pupilY+gy;});}
   function setView(angle=0){model.root.rotation.y=Math.max(-1.1,Math.min(1.1,Number(angle)||0));}
   function resize(){const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
@@ -158,7 +158,7 @@ export function mountDayWrapMonk(canvas, fallback) {
       model.halo.rotation.z=Math.sin(t*.16)*.012;
       model.halo.scale.setScalar(1+Math.sin(t*.8)*.008);
       model.leaves.forEach(x=>{x.group.rotation.z+=Math.sin(t*.55+x.phase)*dt*.035;x.group.position.y+=Math.sin(t*.7+x.phase)*dt*.025;});
-      nextBlink-=dt;if(nextBlink<=0){blink=.16;nextBlink=2.1+Math.random()*3.4;}
+      const restingEyes=emotion==="sleepy"||emotion==="meditating";if(restingEyes){blink=0;model.eyes.forEach(e=>{e.eye.scale.y=e.eyeOpenY*.12;e.pupil.scale.y=e.pupilOpenY*.12;e.closed.visible=true;});}else{nextBlink-=dt;if(nextBlink<=0){blink=.16;nextBlink=2.1+Math.random()*3.4;}}
       if(blink>0){blink=Math.max(0,blink-dt);const close=1-Math.min(1,blink/.16);const openFactor=.08+.92*close;model.eyes.forEach(e=>{e.eye.scale.y=e.eyeOpenY*openFactor;e.pupil.scale.y=e.pupilOpenY*openFactor;e.closed.visible=close<.55;});}
       if(gesture>0)gesture=Math.max(0,gesture-dt);
        const gestureProgress=gesture>0?Math.sin((1-gesture/1.1)*Math.PI):0;
