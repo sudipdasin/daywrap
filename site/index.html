@@ -549,34 +549,36 @@
     </section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer" id="site-footer">
     <div class="container footer-inner">
-      <div>
-        <strong>DayWrap v10.0</strong> · 100% Local-First Living Browser Guide &amp; Telemetry Studio
+      <div class="footer-brand">
+        <a class="footer-brand-mark" href="#" aria-label="DayWrap home">DayWrap<span>·</span></a>
+        <p>100% local-first daily browser companion.</p>
+        <small>Your browsing activity stays on your device.</small>
       </div>
-      <div class="footer-links">
+      <nav class="footer-nav" aria-label="Footer navigation">
         <a href="#live-demo">Live Sandbox</a>
-        <a href="#themes-showcase">4 Themes</a>
+        <a href="#themes-showcase">Themes</a>
+        <a href="#features">Features</a>
         <a href="#releases">Changelog</a>
-        <a href="downloads/daywrap-v10.0-io-fixed.zip" download="daywrap-v10.0-io-fixed.zip">Download ZIP</a>
+        <a href="#download">Download</a>
+      </nav>
+      <div class="footer-community">
+        <strong>Help shape DayWrap</strong>
+        <span>Share an idea, report a bug or tell us what feels better.</span>
+        <button class="feedback-open-btn" type="button" id="open-feedback">Send Feedback <span aria-hidden="true">↗</span></button>
       </div>
-
+      <div class="footer-bottom">
+        <span>© <span id="footer-year">2026</span> DayWrap. Made for calmer browsing.</span>
+        <span class="footer-privacy-note">Private by design · No browsing history collected by this site.</span>
+        <div class="public-visitor-count" id="public-visitor-count" title="Approximate unique browsers, counted anonymously on this site." hidden>
+          <span class="count-indicator" aria-hidden="true"></span>
+          <strong id="public-visitor-count-value">0</strong>
+          <span>public visitors</span>
+        </div>
+      </div>
     </div>
   </footer>
-
-  <section class="feedback-dock" aria-label="Share feedback">
-    <div class="feedback-dock-inner">
-      <div><strong>Help us make DayWrap better</strong><span>Your thoughts shape what comes next.</span></div>
-      <button class="feedback-open-btn" type="button" id="open-feedback">Send Feedback <span aria-hidden="true">↗</span></button>
-    </div>
-  </section>
-  <div class="public-visitor-count-row">
-    <div class="public-visitor-count" id="public-visitor-count" title="Approximate unique browsers, counted anonymously on this site." hidden>
-      <span class="count-indicator" aria-hidden="true"></span>
-      <strong id="public-visitor-count-value">0</strong>
-      <span>public visitors</span>
-    </div>
-  </div>
   <dialog class="feedback-dialog" id="feedback-dialog" aria-labelledby="feedback-title">
     <form id="feedback-form" class="feedback-form">
       <button type="button" class="feedback-close" id="close-feedback" aria-label="Close feedback form">×</button>
