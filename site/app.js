@@ -664,7 +664,9 @@ document.addEventListener("DOMContentLoaded", () => {
   start60FpsLoop();
   startCadenceTimer();
   syncSandboxUI();
-  restoreDemoVault();\n  loadPublicMetrics();\n  wireTrackedDownloads();
+  restoreDemoVault();
+  loadPublicMetrics();
+  wireTrackedDownloads();
 
   // Theme switchers & keyboard shortcuts 1-4
   document.querySelectorAll("[data-set-theme]").forEach((btn) => {
