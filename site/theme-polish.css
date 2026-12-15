@@ -427,3 +427,6 @@ during and after WebGL startup. The canvas supplies only the halo and leaves. */
 .monk-webgl-mount .monk-halo-fallback::before {
   left:52.5% !important;
 }
+
+.monk-webgl-mount .monk-halo-fallback i:nth-child(2) { left:37% !important; top:8% !important; }
+.monk-webgl-mount .monk-halo-fallback i:nth-child(3) { left:68% !important; top:8% !important; }
