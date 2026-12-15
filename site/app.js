@@ -97,13 +97,13 @@ function startNativePixelShaderFallback(canvas, mount) {
     float angleDelta(float a,float b){return mod(a-b+PI,2.0*PI)-PI;}
     void main(){
       vec2 pixelUv = floor(vUv*uResolution/2.0)*2.0/uResolution;
-      vec2 p = (pixelUv-vec2(.5,.75))*vec2(uResolution.x/uResolution.y,1.0);
+      vec2 p = (pixelUv-vec2(.5,.70))*vec2(uResolution.x/uResolution.y,1.0);
       float r=length(p);
       float a=atan(p.y,p.x);
-      float radius=.285+.002*sin(a*3.0+uTime*.28);
+      float radius=.37+.002*sin(a*3.0+uTime*.28);
       float d=abs(r-radius);
-      float core=1.0-smoothstep(.009,.018,d);
-      float glow=exp(-pow(d/.045,2.0))*.12;
+      float core=1.0-smoothstep(.006,.014,d);
+      float glow=exp(-pow(d/.046,2.0))*.18;
       float glint=0.0;
       for(int i=0;i<3;i++){
         float phase=float(i)*2.0943951+uTime*.34;
@@ -112,7 +112,7 @@ function startNativePixelShaderFallback(canvas, mount) {
         glint=max(glint,exp(-pow(da/.03,2.0))*exp(-pow((r-radius)/.014,2.0))*pulse);
       }
       vec3 gold=mix(uColor,vec3(1.0,.965,.82),clamp(glint+core*.2,0.0,1.0));
-      float alpha=core*.40+glow+glint*.68;
+      float alpha=core*.90+glow*.22+glint*.90;
       gl_FragColor=vec4(gold,clamp(alpha,0.0,.82));
     }
   `;
@@ -242,10 +242,11 @@ const canvas = mount.querySelector("canvas");
           float sway=(1.0-head)*sin(uv.y*8.0)*.00035;
           uv.x += sway;
           vec4 tex=texture2D(uMap,uv);
-          float robeZone=smoothstep(.16,.25,vUv.y)*(1.0-smoothstep(.53,.64,vUv.y));
+          // Cover the complete garment: sleeves, torso and folded lower robe, not just the chest.
+          float robeZone=smoothstep(.035,.12,vUv.y)*(1.0-smoothstep(.47,.56,vUv.y));
           float goldPixels=smoothstep(.07,.20,tex.r-tex.b)*smoothstep(.025,.12,tex.g-tex.b);
           float robeMask=robeZone*goldPixels*.24;
-          tex.rgb=mix(tex.rgb,mix(tex.rgb,uTint,.28),robeMask);
+          tex.rgb=mix(tex.rgb,mix(tex.rgb,uTint,.58),robeMask*.82);
           gl_FragColor=tex;
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
@@ -256,7 +257,7 @@ const canvas = mount.querySelector("canvas");
     character.renderOrder = 2;
     // The original reference PNG remains the single visible character layer.
     // WebGL is reserved for the independent pixel-shader halo and bright glints.
-    character.visible = false;
+    character.visible = true;
     scene.add(character);
 
     // Pixel-quantized GLSL halo sits over the original painted halo, with a restrained luminous edge.
@@ -272,13 +273,14 @@ const canvas = mount.querySelector("canvas");
           vec2 p=(vUv-.5)*2.0;
           float r=length(p);
           float a=atan(p.y,p.x);
-          float radius=.465 + .0025*sin(a*3.0+uTime*.28);
+          // World-space radius clears the skull; the monk texture is composited in front.
+        float radius=.64 + .0025*sin(a*3.0+uTime*.28);
           float distanceToRim=abs(r-radius);
           // A real halo is a continuous, narrow annular band, not a filled disc.
-          float core=1.0-smoothstep(.010,.019,distanceToRim);
-          float innerLip=1.0-smoothstep(.018,.030,abs(r-(radius-.014)));
-          float outerLip=1.0-smoothstep(.018,.030,abs(r-(radius+.014)));
-          float softGlow=exp(-pow(distanceToRim/.052,2.0))*.13;
+          float core=1.0-smoothstep(.006,.014,distanceToRim);
+          float innerLip=1.0-smoothstep(.014,.024,abs(r-(radius-.012)));
+          float outerLip=1.0-smoothstep(.014,.024,abs(r-(radius+.012)));
+          float softGlow=exp(-pow(distanceToRim/.046,2.0))*.18;
           // Three restrained travelling specular glints, with a tiny cross-shaped sparkle.
           float glint=0.0;
           for(int i=0;i<3;i++){
@@ -289,14 +291,14 @@ const canvas = mount.querySelector("canvas");
             float pulse=.42+.58*pow(.5+.5*sin(uTime*2.0+float(i)*2.1),8.0);
             glint=max(glint,angular*radial*pulse);
           }
-          float alpha=core*.76 + softGlow*.22 + glint*.82 + innerLip*.10 + outerLip*.10;
-          vec3 gold=mix(uColor,vec3(1.0,.965,.82),clamp(glint*.95+core*.18,0.0,1.0));
+          float alpha=core*.94 + softGlow*.22 + glint*.92 + innerLip*.16 + outerLip*.30;
+          vec3 gold=mix(uColor,vec3(1.0,.975,.86),clamp(glint*.92+core*.38+outerLip*.22,0.0,1.0));
           gl_FragColor=vec4(gold,clamp(alpha,0.0,.82));
         }`
     });
-    const halo = new THREE.Mesh(new THREE.PlaneGeometry(1.92, 1.92), haloMaterial);
-    // Compact head halo, centered behind the skull; canvas itself sits beneath the PNG.
-    halo.position.set(0, .84, -.04);
+    const halo = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2), haloMaterial);
+    // Circle is centered on the skull; the character texture is rendered in front.
+    halo.position.set(0, .72, -.04);
     halo.renderOrder = 1;
     scene.add(halo);
 
@@ -313,7 +315,7 @@ const canvas = mount.querySelector("canvas");
           vec2 uv=(pixel+.5)/112.0;
           vec2 p=uv-.5;
           float r=length(p);
-          float ringBand=1.0-smoothstep(.006,.022,abs(r-.425));
+          float ringBand=1.0-smoothstep(.006,.022,abs(r-.64));
           float seed=hash(pixel);
           float phase=hash(pixel+vec2(17.0,31.0))*6.28318;
           float pulse=.35+.65*pow(.5+.5*sin(uTime*2.0+phase),5.0);
@@ -325,8 +327,8 @@ const canvas = mount.querySelector("canvas");
           gl_FragColor=vec4(color,clamp(bright*.46,0.0,1.0));
         }`
     });
-    const sparkles = new THREE.Mesh(new THREE.PlaneGeometry(1.92, 1.92), sparkleMaterial);
-    sparkles.position.set(0, .84, .015);
+    const sparkles = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2), sparkleMaterial);
+    sparkles.position.set(0, .72, .015);
     sparkles.renderOrder = 3;
     scene.add(sparkles);
 
