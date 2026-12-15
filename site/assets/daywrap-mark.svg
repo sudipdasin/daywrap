@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="DayWrap monk">
+<rect width="64" height="64" rx="16" fill="#F6EFE0"/>
+<path d="M9 56c2-13 11-20 23-20s21 7 23 20" fill="#D99B26" stroke="#9A5B00" stroke-width="2"/>
+<circle cx="32" cy="23" r="15" fill="#FDE7B0" stroke="#D18A28" stroke-width="1.5"/>
+<path d="M18 19c1-10 8-14 14-14s13 4 14 14" fill="#E7B85B"/>
+<circle cx="26" cy="24" r="5.2" fill="none" stroke="#49372B" stroke-width="2.2"/><circle cx="38" cy="24" r="5.2" fill="none" stroke="#49372B" stroke-width="2.2"/>
+<path d="M31.2 24h1.6M28 32q4 3 8 0" fill="none" stroke="#49372B" stroke-width="1.6" stroke-linecap="round"/>
+</svg>
