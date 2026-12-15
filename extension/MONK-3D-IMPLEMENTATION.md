@@ -117,3 +117,11 @@ This is a first procedural 3D blocking model, not yet the final production chara
 - Changed the timed mouth-shape track to be sampled from the audio playback clock on render frames, while retaining timeupdate/seek/play/pause/ended listeners for synchronization and cleanup. This avoids the coarse cadence of timeupdate events being the only source of mouth updates.
 - Re-fetched the preview and model files from the branch to confirm the escaped newline is gone and the frame updater and cleanup hook are present.
 - No GitHub Actions push workflow run was returned for the latest commit. A real browser render and visual inspection are still outstanding; no visual QA pass is claimed.
+
+
+## Halo refinement checkpoint
+
+- Replaced the separated low-opacity halo rings with one continuous broad additive bloom, a bright uninterrupted inner circumference, and a fine themed outer edge.
+- Added ten small, restrained halo glints with independent phase/opacity/scale animation; all remain attached to the head halo and inherit its rotation.
+- Theme changes now recolor the bloom, edge and halo light consistently while keeping the bright warm highlight neutral for contrast.
+- The halo pulse remains subtle. This is a procedural WebGL implementation; visual appearance still requires browser screenshot inspection across all four themes.
