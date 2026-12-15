@@ -250,3 +250,10 @@ html[data-theme="sage-sanctuary"] body { background-image:radial-gradient(ellips
 html[data-theme="sage-sanctuary"] .section-block:nth-of-type(even) { background:linear-gradient(120deg,rgba(138,165,117,.10),rgba(241,246,233,.68)); }
 html[data-theme="sage-sanctuary"] .feature-card, html[data-theme="sage-sanctuary"] .theme-preview-card, html[data-theme="sage-sanctuary"] .release-card, html[data-theme="sage-sanctuary"] .demo-workbench, html[data-theme="sage-sanctuary"] .download-box, html[data-theme="sage-sanctuary"] .speech-cadence-box, html[data-theme="sage-sanctuary"] .hero-quote-card { border-radius:28px; border-color:color-mix(in srgb,var(--accent) 28%,white); }
 html[data-theme="sage-sanctuary"] .section-block { padding-top:56px; padding-bottom:56px; }
+
+/* Align CSS-only and native-WebGL fallbacks to the same measured skull center. */
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback::before,
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback::after {
+  top:9%;
+  width:min(34%,150px);
+}
