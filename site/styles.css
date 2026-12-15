@@ -1640,12 +1640,10 @@ kbd, code {
 }
 
 
-/* Smooth vector silhouette mask removes the baked watercolor disc while
-   preserving the original monk artwork and woven mat. */
+
+/* The image is now transparently cleaned around the head and figure by a
+   lightweight canvas pass; preserve the full source artwork proportions. */
 .monk-webgl-mount .monk-reference-fallback {
-  clip-path:url(#daywrap-monk-cutout);
-  -webkit-clip-path:url(#daywrap-monk-cutout);
-}
-.monk-webgl-mount .monk-cutout-defs {
-  position:absolute; width:0; height:0; overflow:hidden; pointer-events:none;
+  clip-path:none !important;
+  -webkit-clip-path:none !important;
 }
