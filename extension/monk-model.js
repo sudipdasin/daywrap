@@ -42,21 +42,28 @@ function buildCharacter(scene) {
   tube(body,[[-.56,-.46,.39],[-.3,-.58,.49],[0,-.61,.5],[.35,-.55,.43],[.56,-.43,.32]],.055,robeLight,40);
   // Arms, cuffs and hands resting together in lap.
   const arms=new THREE.Group();arms.name="shoulderRig";body.add(arms);
-  const armPivots=[];
+  const armPivots=[],handRigs=[];
   for(const side of [-1,1]){
     const pivot=new THREE.Group();pivot.name=side===1?"rightShoulderPivot":"leftShoulderPivot";
     pivot.position.set(side*.58,.48,.04);arms.add(pivot);armPivots.push({side,pivot,rest:0});
     const elbow=[side*.14,-.50,.31],wrist=[-side*.31,-.97,.61];
     limb(pivot,[0,0,0],elbow,.23,.23,robe);
     limb(pivot,elbow,wrist,.19,.19,robeLight);
-    const hand=new THREE.Group();hand.name="hand_"+side;hand.position.set(-side*.34,-1.02,.64);pivot.add(hand);
+    const wristRig=new THREE.Group();wristRig.name="wrist_"+side;wristRig.position.set(-side*.34,-1.02,.64);pivot.add(wristRig);
+    const hand=new THREE.Group();hand.name="hand_"+side;wristRig.add(hand);
     ellipsoid(hand,"palm",[0,0,0],[.22,.115,.16],skinLight);
+    const fingers=[];
     for(let finger=0;finger<4;finger++){
       const x=(finger-1.5)*.082;
       const length=.105+(1-Math.abs(finger-1.5)/2)*.035;
-      tube(hand,[[x,-.035,.105],[x*.98,-length,.145],[x*.92,-length-.035,.105]],.022,skin,12);
+      const joint=new THREE.Group();joint.name="finger_"+finger;joint.position.set(x,-.035,.105);hand.add(joint);
+      tube(joint,[[0,0,0],[0,-length*.58,.04],[0,-length,.015]],.022,skin,12);
+      ellipsoid(joint,"finger_tip",[0,-length,.015],[.022,.027,.022],skinLight);
+      fingers.push(joint);
     }
-    tube(hand,[[side*.15,.015,.055],[side*.23,-.045,.12],[side*.22,-.12,.10]],.027,skinLight,12);
+    const thumb=new THREE.Group();thumb.name="thumb";thumb.position.set(side*.15,.015,.055);hand.add(thumb);
+    tube(thumb,[[0,0,0],[side*.08,-.03,.055],[side*.07,-.105,.045]],.027,skinLight,12);
+    handRigs.push({side,wristRig,fingers,thumb});
   }
   ellipsoid(body,"sash_knot",[0,-.34,.62],[.16,.12,.09],robeDark);
   // Head pivot enables natural nods and turns.
@@ -120,7 +127,7 @@ function buildCharacter(scene) {
     tube(g,[[0,-.22,.025],[0,0,.075],[0,.22,.025]],.009,robeDark,12);
     leaves.push({group:g,phase:i*1.7});
   }
-  return {root,body,torso,arms,armPivots,headPivot,head,eyes,mouth,smile,lowerLip,halo,haloCore,haloBloom,haloEdge,haloSparkles,haloLight,leaves,robe,robeLight,robeDark,skin,skinLight,skinShade,frameMat,eyeWhite,iris,ink,mouthMat,legs};
+  return {root,body,torso,arms,armPivots,handRigs,headPivot,head,eyes,mouth,smile,lowerLip,halo,haloCore,haloBloom,haloEdge,haloSparkles,haloLight,leaves,robe,robeLight,robeDark,skin,skinLight,skinShade,frameMat,eyeWhite,iris,ink,mouthMat,legs};
 }
 export function mountDayWrapMonk(canvas, fallback) {
   if(!canvas||!canvas.parentElement)return null;
@@ -144,7 +151,7 @@ export function mountDayWrapMonk(canvas, fallback) {
   const rim=new THREE.DirectionalLight(0xf4bd68,2.2);rim.position.set(0,4,-4);scene.add(rim);
   const floor=new THREE.Mesh(new THREE.CircleGeometry(3,64),mat(0xe9d5b4));floor.rotation.x=-Math.PI/2;floor.position.y=.12;floor.position.z=-.2;floor.receiveShadow=true;scene.add(floor);
   const model=buildCharacter(scene);
-  let theme="amber-cream",raf=0,last=0,visible=true,reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,speechLevel=0,mouthWide=0,mouthRound=0,gesture=0,emotion="calm",blink=0,nextBlink=2.5;
+  let theme="amber-cream",raf=0,last=0,visible=true,reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,speechLevel=0,mouthWide=0,mouthRound=0,gestureState=null,emotion="calm",blink=0,nextBlink=2.5;
   const clock=new THREE.Clock();
   function applyTheme(id){
     theme=PALETTES[id]?id:"amber-cream";const p=PALETTES[theme];
@@ -188,9 +195,33 @@ export function mountDayWrapMonk(canvas, fallback) {
       model.leaves.forEach(x=>{x.group.rotation.z+=Math.sin(t*.55+x.phase)*dt*.035;x.group.position.y+=Math.sin(t*.7+x.phase)*dt*.025;});
       const restingEyes=emotion==="sleepy"||emotion==="meditating";if(restingEyes){blink=0;model.eyes.forEach(e=>{e.eye.scale.y=e.eyeOpenY*.12;e.pupil.scale.y=e.pupilOpenY*.12;e.closed.visible=true;});}else{nextBlink-=dt;if(nextBlink<=0){blink=.16;nextBlink=2.1+Math.random()*3.4;}}
       if(blink>0){blink=Math.max(0,blink-dt);const close=1-Math.min(1,blink/.16);const openFactor=.08+.92*close;model.eyes.forEach(e=>{e.eye.scale.y=e.eyeOpenY*openFactor;e.pupil.scale.y=e.pupilOpenY*openFactor;e.closed.visible=close<.55;});}
-      if(gesture>0)gesture=Math.max(0,gesture-dt);
-       const gestureProgress=gesture>0?Math.sin((1-gesture/1.1)*Math.PI):0;
-       model.armPivots.forEach(({side,pivot})=>{const target=side===1?gestureProgress*1.55:gestureProgress*.18;pivot.rotation.z+=(target-pivot.rotation.z)*Math.min(1,dt*9);pivot.rotation.x+=( (side===1?gestureProgress*.16:0)-pivot.rotation.x)*Math.min(1,dt*7);});
+      let gestureProgress=0,wavePhase=0;
+      if(gestureState){
+        gestureState.elapsed+=dt;
+        const p=Math.min(1,gestureState.elapsed/gestureState.duration);
+        gestureProgress=Math.sin(p*Math.PI);
+        wavePhase=gestureState.type==="wave"?Math.sin(gestureState.elapsed*12)*gestureProgress:0;
+        if(p>=1)gestureState=null;
+      }
+      model.armPivots.forEach(({side,pivot})=>{
+        const active=side===1?gestureProgress:gestureProgress*.12;
+        const target=side===1?active*(gestureState?.type==="wave"?1.38:1.48):active*.16;
+        pivot.rotation.z+=(target-pivot.rotation.z)*Math.min(1,dt*8);
+        pivot.rotation.x+=((side===1?active*.12:0)-pivot.rotation.x)*Math.min(1,dt*7);
+      });
+      model.handRigs.forEach(({side,wristRig,fingers,thumb})=>{
+        const raised=side===1?gestureProgress:gestureProgress*.15;
+        const wave=side===1?wavePhase:0;
+        wristRig.rotation.z+=(wave*.34-raised*.12-wristRig.rotation.z)*Math.min(1,dt*10);
+        wristRig.rotation.x+=(-raised*.12-wristRig.rotation.x)*Math.min(1,dt*8);
+        fingers.forEach((finger,i)=>{
+          const spread=(i-1.5)*.055*raised;
+          const curl=raised*(gestureState?.type==="wave"?.08:.025);
+          finger.rotation.z+=(spread-finger.rotation.z)*Math.min(1,dt*9);
+          finger.rotation.x+=(curl-finger.rotation.x)*Math.min(1,dt*9);
+        });
+        thumb.rotation.z+=((side===1?raised*.16:0)-thumb.rotation.z)*Math.min(1,dt*8);
+      });
     }
     // Speech animation is functional even when ambient motion is reduced.
     speechUpdate?.();
@@ -214,7 +245,7 @@ export function mountDayWrapMonk(canvas, fallback) {
     boundSpeech?.();boundSpeech=unbind;return unbind;
   }
   const onVisibility=()=>{if(document.hidden)stop();else start();};
-  const api={setTheme:applyTheme,setEmotion,setGaze,setView,gesture(){gesture=1.1;},setSpeechLevel:speakLevel,setMouthShape,bindSpeech,setVisible,dispose(){stop();boundSpeech?.();observer.disconnect();document.removeEventListener("visibilitychange",onVisibility);renderer.dispose();}};
+  const api={setTheme:applyTheme,setEmotion,setGaze,setView,gesture(type="welcome"){gestureState={type:type==="wave"?"wave":"welcome",elapsed:0,duration:type==="wave"?1.8:1.35};},setSpeechLevel:speakLevel,setMouthShape,bindSpeech,setVisible,dispose(){stop();boundSpeech?.();observer.disconnect();document.removeEventListener("visibilitychange",onVisibility);renderer.dispose();}};
   applyTheme(theme);if(fallback)fallback.style.opacity="0";
   const observer=new ResizeObserver(resize);observer.observe(host);
   document.addEventListener("visibilitychange",onVisibility);
