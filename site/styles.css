@@ -1348,3 +1348,10 @@ kbd, code {
   .public-download-count { margin-top:1px; }
   .public-visitor-count { margin-left:0; }
 }
+
+/* Once WebGL is active, the halo and sparkles are drawn only by their GLSL passes. */
+.monk-webgl-mount.webgl-ready::before,
+.monk-webgl-mount.webgl-ready::after {
+  content:none !important;
+  display:none !important;
+}
