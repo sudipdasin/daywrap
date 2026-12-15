@@ -800,6 +800,8 @@ function wireTrackedDownloads() {
 // Wire Events on DOM Ready
 // --------------------------------------------------------------------------
 document.addEventListener("DOMContentLoaded", () => {
+  const footerYear = document.getElementById("footer-year");
+  if (footerYear) footerYear.textContent = String(new Date().getFullYear());
   const savedTheme = localStorage.getItem("daywrap_site_theme_v2") || "editorial-amber";
   applyTheme(savedTheme);
   mountSittingMonk();
