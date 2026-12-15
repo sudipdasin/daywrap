@@ -388,7 +388,7 @@ body {
   position: relative;
   min-height: 295px;
   border-radius: 18px;
-  background: radial-gradient(circle at 50% 54%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 68%);
+  background: linear-gradient(145deg, color-mix(in srgb,var(--surface-solid) 94%,transparent), var(--surface-elevated));
   border: 1px solid var(--border);
   display: grid;
   place-items: center;
@@ -1627,3 +1627,14 @@ kbd, code {
 .monk-webgl-mount .monk-webgl { z-index:4; }
 .monk-webgl-mount .monk-halo-fallback { z-index:3; }
 .monk-webgl-mount.webgl-ready .monk-halo-fallback { display:none; }
+
+
+/* Remove the source artwork's connected pale watercolor paper wash at runtime;
+   the original monk, robe, glasses, hands and woven mat remain the foreground. */
+.monk-webgl-mount .monk-reference-fallback {
+  background:transparent;
+  mix-blend-mode:normal;
+}
+.monk-orbit-stage {
+  background:linear-gradient(145deg, color-mix(in srgb,var(--surface-solid) 94%,transparent), var(--surface-elevated)) !important;
+}
