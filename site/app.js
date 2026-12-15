@@ -64,9 +64,9 @@ function applyTheme(themeKey) {
 // --------------------------------------------------------------------------
 // Reference-accurate monk artwork renderer (WebGL 2.5D plane, pixel halo, 3D leaf sprites)
 // --------------------------------------------------------------------------
-function cleanMonkBackdrop(image) {
-  const apply = () => {
-    if (!image.naturalWidth || image.dataset.backdropCleaned === "1") return;
+function removePaperWashFromMonk(image) {
+  const process = () => {
+    if (!image.naturalWidth || image.dataset.paperCleaned === "1") return;
     try {
       const canvas = document.createElement("canvas");
       canvas.width = image.naturalWidth;
@@ -75,31 +75,59 @@ function cleanMonkBackdrop(image) {
       ctx.drawImage(image, 0, 0);
       const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
       const { data, width, height } = frame;
+      const total = width * height;
+      const seen = new Uint8Array(total);
+      const queue = new Int32Array(total);
+      let read = 0, write = 0;
+      const isPaper = (index) => {
+        const p = index * 4;
+        const r = data[p], g = data[p + 1], b = data[p + 2];
+        const hi = Math.max(r, g, b), lo = Math.min(r, g, b);
+        const saturation = hi ? (hi - lo) / hi : 0;
+        return hi > 190 && saturation < .38 && r >= g - 28 && g >= b - 38;
+      };
+      const seed = (index) => {
+        if (!seen[index] && isPaper(index)) {
+          seen[index] = 1;
+          queue[write++] = index;
+        }
+      };
+      for (let x = 0; x < width; x++) {
+        seed(x); seed((height - 1) * width + x);
+      }
       for (let y = 0; y < height; y++) {
-        for (let x = 0; x < width; x++) {
-          const u = x / width, v = y / height, p = (y * width + x) * 4;
-          // Protect the complete head/ears, joined hands and lower woven mat.
-          const head = ((u - .5) / .245) ** 2 + ((v - .255) / .245) ** 2 <= 1;
-          const hands = ((u - .5) / .19) ** 2 + ((v - .765) / .105) ** 2 <= 1;
-          if (head || hands || v > .835) continue;
-          const r = data[p], g = data[p + 1], b = data[p + 2];
-          const hi = Math.max(r, g, b), lo = Math.min(r, g, b);
-          const saturation = hi ? (hi - lo) / hi : 0;
-          // The paper/watercolour is bright and low-chroma; the ochre robe is saturated.
-          if (hi > 184 && saturation < .78 && r >= g - 70 && g >= b - 90) {
-            data[p + 3] = 0;
-          }
+        seed(y * width); seed(y * width + width - 1);
+      }
+      while (read < write) {
+        const index = queue[read++];
+        const x = index % width;
+        const y = (index / width) | 0;
+        if (x > 0) seed(index - 1);
+        if (x + 1 < width) seed(index + 1);
+        if (y > 0) seed(index - width);
+        if (y + 1 < height) seed(index + width);
+      }
+      for (let i = 0; i < total; i++) {
+        const p = i * 4;
+        if (seen[i]) data[p + 3] = 0;
+        else {
+          const x = i % width, y = (i / width) | 0;
+          const nearPaper =
+            (x > 0 && seen[i - 1]) || (x + 1 < width && seen[i + 1]) ||
+            (y > 0 && seen[i - width]) || (y + 1 < height && seen[i + width]);
+          if (nearPaper && data[p] > 210 && data[p + 1] > 180) data[p + 3] = Math.min(data[p + 3], 150);
         }
       }
       ctx.putImageData(frame, 0, 0);
       image.src = canvas.toDataURL("image/png");
-      image.dataset.backdropCleaned = "1";
+      image.dataset.paperCleaned = "1";
+      image.classList.add("paper-wash-removed");
     } catch (error) {
-      console.warn("DayWrap monk backdrop cleanup skipped:", error);
+      console.warn("DayWrap monk paper-wash cleanup skipped:", error);
     }
   };
-  if (image.complete && image.naturalWidth) apply();
-  else image.addEventListener("load", apply, { once: true });
+  if (image.complete && image.naturalWidth) process();
+  else image.addEventListener("load", process, { once: true });
 }
 
 function heroDecorMarkup() {
@@ -224,7 +252,7 @@ async function mountSittingMonk() {
   if (!mount || mount.dataset.webglReady === "1") return;
   mount.dataset.webglReady = "1";
   mount.innerHTML = '<img class="monk-reference-fallback" src="assets/hero/reference-monk.png" alt="Original DayWrap reference monk seated cross-legged in a golden robe on a woven mat" />' + '<canvas class="monk-webgl" aria-hidden="true"></canvas>' + heroDecorMarkup();
-  cleanMonkBackdrop(mount.querySelector(".monk-reference-fallback"));
+  removePaperWashFromMonk(mount.querySelector(".monk-reference-fallback"));
   const canvas = mount.querySelector("canvas");
   try {
     const THREE = await import("https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js");
@@ -427,13 +455,12 @@ async function mountSittingMonk() {
   } catch (err) {
     mount.dataset.webglReady = "0";
     mount.innerHTML = '<img class="monk-reference-fallback" src="assets/hero/reference-monk.png" alt="Original DayWrap reference monk seated cross-legged in a golden robe on a woven mat" />' + '<canvas class="monk-webgl" aria-hidden="true"></canvas>' + heroDecorMarkup();
-    cleanMonkBackdrop(mount.querySelector(".monk-reference-fallback"));
+    removePaperWashFromMonk(mount.querySelector(".monk-reference-fallback"));
     const fallbackCanvas = mount.querySelector("canvas");
     if (!fallbackCanvas || !startNativePixelShaderFallback(fallbackCanvas,mount)) {
       mount.classList.add("webgl-unavailable");
       mount.innerHTML = '<img class="monk-reference-fallback" src="assets/hero/reference-monk.png" alt="Original DayWrap reference monk seated cross-legged in a golden robe on a woven mat" />' +
         heroDecorMarkup();
-      cleanMonkBackdrop(mount.querySelector(".monk-reference-fallback"));
     }
     console.warn("DayWrap Three.js renderer used the native GLSL fallback:", err);
   }
