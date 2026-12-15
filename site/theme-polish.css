@@ -550,8 +550,16 @@ html[data-theme="sage-sanctuary"] .hero-title-tagline { font-weight: 600; }
   text-wrap: balance;
 }
 .hero-title-brand {
-  display: none !important;
+  display: block !important;
+  margin: 0 0 8px;
+  color: var(--accent) !important;
+  font-family: var(--font-body) !important;
+  font-size: .38em !important;
+  font-weight: 800 !important;
+  line-height: 1.1 !important;
+  letter-spacing: -.025em !important;
 }
+.hero-title-version { display: none !important; }
 .hero-title-tagline {
   display: block !important;
   max-width: 11ch;
