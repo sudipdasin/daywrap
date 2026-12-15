@@ -1,0 +1,220 @@
+/* DayWrap hero composition + complete theme identity corrections.
+   Amber Cream remains the default; all themes retain the same monk artwork and stage dimensions. */
+
+/* Remove the accidental nested picture frames without changing the hero grid. */
+.hero-stage-card {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  overflow: visible;
+}
+.monk-orbit-stage {
+  min-height: 320px;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+.monk-webgl-mount {
+  width: 100%;
+  max-width: 440px;
+  height: 320px;
+  position: relative;
+  overflow: visible;
+  isolation: isolate;
+  filter: none;
+}
+.monk-reference-fallback {
+  position: relative !important;
+  z-index: 1 !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: min(100%, 390px);
+  height: 100%;
+  max-height: 320px;
+  object-fit: contain;
+}
+.monk-webgl,
+.monk-webgl-mount .monk-webgl {
+  position: absolute !important;
+  inset: 0;
+  z-index: 2 !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 0 !important;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transition: opacity .25s ease;
+}
+.monk-webgl-mount.webgl-ready .monk-webgl {
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.monk-webgl-mount.webgl-ready .monk-reference-fallback {
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* One halo system only: the shader when available, a correctly anchored CSS ring otherwise. */
+.monk-webgl-mount::before,
+.monk-webgl-mount::after,
+.hero-pixel-halo {
+  display: none !important;
+  content: none !important;
+}
+.monk-halo-fallback { display: none; }
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback {
+  display: block;
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  pointer-events: none;
+}
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 2%;
+  width: min(49%, 210px);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle,
+    transparent 53.5%,
+    color-mix(in srgb, var(--monk-halo, #e6ad48) 88%, white) 54.5%,
+    color-mix(in srgb, var(--monk-halo, #e6ad48) 94%, white) 56.2%,
+    color-mix(in srgb, var(--monk-halo, #e6ad48) 42%, transparent) 57.5%,
+    transparent 62%);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--monk-halo, #e6ad48) 90%, white));
+  box-shadow: 0 0 18px color-mix(in srgb, var(--monk-halo, #e6ad48) 52%, transparent);
+  animation: daywrap-fallback-ring 4.8s ease-in-out infinite;
+}
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 2%;
+  width: min(49%, 210px);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: conic-gradient(from 12deg,
+    transparent 0deg 34deg,
+    color-mix(in srgb, var(--monk-halo, #e6ad48) 82%, white) 35deg 36deg,
+    transparent 37deg 145deg,
+    color-mix(in srgb, var(--monk-halo, #e6ad48) 82%, white) 146deg 147deg,
+    transparent 148deg 264deg,
+    color-mix(in srgb, var(--monk-halo, #e6ad48) 82%, white) 265deg 266deg,
+    transparent 267deg 360deg);
+  mask: radial-gradient(circle, transparent 53%, #000 54.5% 56%, transparent 58%);
+  animation: daywrap-fallback-ring 4.8s ease-in-out infinite reverse;
+}
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback i {
+  position: absolute;
+  z-index: 1;
+  left: calc(50% - 2px);
+  top: 2%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fff9df;
+  box-shadow: 0 0 8px 3px var(--monk-halo, #e6ad48);
+  animation: daywrap-fallback-spark 2.6s ease-in-out infinite;
+}
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback i:nth-child(2) { left: 27%; top: 23%; animation-delay: -.9s; }
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback i:nth-child(3) { left: 72%; top: 18%; animation-delay: -1.7s; }
+@keyframes daywrap-fallback-ring { 0%,100% { opacity:.82; filter:brightness(1); } 50% { opacity:1; filter:brightness(1.24); } }
+@keyframes daywrap-fallback-spark { 0%,100% { opacity:.22; transform:scale(.65); } 48% { opacity:1; transform:scale(1.65); } }
+
+/* Theme 01 — Amber Cream: preserve the signature editorial parchment design. */
+html[data-theme="editorial-amber"] {
+  --font-display: Georgia, "Times New Roman", serif;
+  --font-body: Inter, system-ui, -apple-system, sans-serif;
+}
+html[data-theme="editorial-amber"] .section-block { background: transparent; }
+html[data-theme="editorial-amber"] .theme-preview-card,
+html[data-theme="editorial-amber"] .demo-workbench,
+html[data-theme="editorial-amber"] .download-box { border-radius: 24px; }
+
+/* Theme 02 — Terracotta: warm, contemporary studio with stronger typography and crisp geometry. */
+html[data-theme="cyber-zen"] {
+  --font-display: "Trebuchet MS", Inter, system-ui, sans-serif;
+  --font-body: Inter, system-ui, -apple-system, sans-serif;
+}
+html[data-theme="cyber-zen"] .site-header {
+  background: color-mix(in srgb, #fff8f2 94%, transparent);
+  border-bottom: 2px solid var(--accent);
+}
+html[data-theme="cyber-zen"] .section-head { text-align: left; margin-left: 0; }
+html[data-theme="cyber-zen"] .section-head h2 { letter-spacing: -.035em; }
+html[data-theme="cyber-zen"] .theme-preview-card,
+html[data-theme="cyber-zen"] .demo-workbench,
+html[data-theme="cyber-zen"] .download-box,
+html[data-theme="cyber-zen"] .feature-card,
+html[data-theme="cyber-zen"] .release-card {
+  border-radius: 12px;
+  box-shadow: 0 8px 22px rgba(103, 55, 35, .08);
+}
+html[data-theme="cyber-zen"] .btn { border-radius: 8px; }
+html[data-theme="cyber-zen"] .section-block:nth-of-type(even) { background: color-mix(in srgb, var(--surface-elevated) 55%, transparent); }
+
+/* Theme 03 — Cobalt: airy glass-like surfaces, cool contrast and rounded controls. */
+html[data-theme="cobalt-glass"] {
+  --font-display: "Avenir Next", Inter, system-ui, sans-serif;
+  --font-body: Inter, system-ui, -apple-system, sans-serif;
+}
+html[data-theme="cobalt-glass"] .site-header {
+  background: color-mix(in srgb, #fafdff 82%, transparent);
+  backdrop-filter: blur(22px);
+}
+html[data-theme="cobalt-glass"] .theme-preview-card,
+html[data-theme="cobalt-glass"] .demo-workbench,
+html[data-theme="cobalt-glass"] .download-box,
+html[data-theme="cobalt-glass"] .feature-card,
+html[data-theme="cobalt-glass"] .release-card {
+  border-radius: 28px;
+  box-shadow: 0 18px 44px rgba(45, 86, 126, .13);
+}
+html[data-theme="cobalt-glass"] .btn,
+html[data-theme="cobalt-glass"] .theme-chip { border-radius: 999px; }
+html[data-theme="cobalt-glass"] .section-head { max-width: 760px; }
+html[data-theme="cobalt-glass"] .hero-quote-card { border-left-width: 1px; border-left-style: solid; border-top: 3px solid var(--accent); }
+
+/* Theme 04 — Sage Sanctuary: botanical, quiet, soft-edged and spacious. */
+html[data-theme="sage-sanctuary"] {
+  --font-display: "Palatino Linotype", Palatino, Georgia, serif;
+  --font-body: "Trebuchet MS", Inter, system-ui, sans-serif;
+}
+html[data-theme="sage-sanctuary"] .site-header { background: color-mix(in srgb, #fafcf6 90%, transparent); }
+html[data-theme="sage-sanctuary"] .section-block { padding-top: 58px; padding-bottom: 58px; }
+html[data-theme="sage-sanctuary"] .theme-preview-card,
+html[data-theme="sage-sanctuary"] .demo-workbench,
+html[data-theme="sage-sanctuary"] .download-box,
+html[data-theme="sage-sanctuary"] .feature-card,
+html[data-theme="sage-sanctuary"] .release-card {
+  border-radius: 30px;
+  border-style: dashed;
+  box-shadow: 0 12px 30px rgba(57, 85, 58, .08);
+}
+html[data-theme="sage-sanctuary"] .btn,
+html[data-theme="sage-sanctuary"] .theme-chip { border-radius: 999px; }
+html[data-theme="sage-sanctuary"] .hero-quote-card { border-left-color: #668568; background: color-mix(in srgb, var(--surface) 82%, #e3eadb); }
+
+/* Responsive stage: retain the same artwork scale and avoid clipping the ring or floating leaves. */
+@media (max-width: 940px) {
+  .hero-stage-card { width: 100%; }
+  .monk-orbit-stage { min-height: 300px; }
+}
+@media (max-width: 600px) {
+  .monk-orbit-stage { min-height: 290px; }
+  .monk-webgl-mount { height: 300px; }
+}
