@@ -1355,3 +1355,23 @@ kbd, code {
   content:none !important;
   display:none !important;
 }
+
+
+/* Graceful visual fallback for browsers that disable WebGL entirely.
+   Supported browsers use the GLSL halo and sparkle shader passes above. */
+.monk-webgl-mount.webgl-unavailable .hero-pixel-halo {
+  z-index:3;
+  opacity:.98;
+  background:radial-gradient(circle,transparent 49%,color-mix(in srgb,var(--monk-halo,#e6ad48) 72%,transparent) 53%,color-mix(in srgb,var(--monk-halo,#e6ad48) 28%,transparent) 59%,transparent 68%);
+  box-shadow:0 0 30px color-mix(in srgb,var(--monk-halo,#e6ad48) 58%,transparent),inset 0 0 22px color-mix(in srgb,var(--monk-halo,#e6ad48) 32%,transparent);
+  animation:daywrap-halo-pulse 3.2s ease-in-out infinite;
+}
+.monk-webgl-mount.webgl-unavailable .hero-halo-sparkles { z-index:4; }
+.monk-webgl-mount.webgl-unavailable .hero-halo-sparkles i {
+  width:6px;
+  height:6px;
+  border-radius:1px;
+  background:#fff8df;
+  box-shadow:0 0 0 1px var(--monk-halo,#e6ad48),0 0 13px 5px color-mix(in srgb,var(--monk-halo,#e6ad48) 88%,transparent);
+}
+.monk-webgl-mount.webgl-unavailable .hero-halo-sparkles i:nth-child(2n) { width:4px; height:4px; }
