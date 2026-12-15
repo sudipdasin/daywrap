@@ -1221,3 +1221,9 @@ kbd, code {
 .monk-webgl-mount.webgl-ready .monk-webgl { opacity:1; }
 .monk-webgl-mount.webgl-ready .monk-reference-fallback { opacity:0; }
 @media (prefers-reduced-motion: reduce) { .monk-webgl-mount .monk-webgl { transition:none; } }
+
+/* Hotfix: never fade out the reference monk when WebGL reports ready. The WebGL canvas is decorative only; the reference artwork remains the permanent character layer. */
+.monk-webgl-mount .monk-reference-fallback,
+.monk-webgl-mount.webgl-ready .monk-reference-fallback { display:block !important; visibility:visible !important; opacity:1 !important; position:relative !important; z-index:2 !important; }
+.monk-webgl-mount .monk-webgl,
+.monk-webgl-mount.webgl-ready .monk-webgl { opacity:0 !important; visibility:hidden !important; }
