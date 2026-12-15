@@ -26,7 +26,7 @@ bindMesh(programs.monk,mesh);bindTexture(programs.monk,"uMap",textures.monk);gl.
 const specs=[{tex:textures.left,x:-.73,y:-.42,s:.16,a:-.42,tilt:.55,p:0},{tex:textures.right,x:.73,y:-.25,s:.15,a:.64,tilt:-.48,p:1.7},{tex:textures.left,x:-.78,y:.28,s:.105,a:.95,tilt:.7,p:3.1},{tex:textures.right,x:.78,y:.47,s:.12,a:-.9,tilt:-.6,p:4.4}];
 for(const q of specs){bindMesh(programs.leaf,leafMesh);gl.uniform2f(gl.getUniformLocation(programs.leaf,"uOffset"),q.x,q.y+Math.sin(t*.52+q.p)*.035*move);gl.uniform1f(gl.getUniformLocation(programs.leaf,"uScale"),q.s);gl.uniform1f(gl.getUniformLocation(programs.leaf,"uAngle"),q.a+Math.sin(t*.36+q.p)*.16*move);gl.uniform1f(gl.getUniformLocation(programs.leaf,"uTilt"),q.tilt+Math.sin(t*.4+q.p)*.12*move);bindTexture(programs.leaf,"uMap",q.tex);gl.drawElements(gl.TRIANGLES,leafMesh.count,gl.UNSIGNED_SHORT,0);}
 }
-function frame(now){if(document.hidden||!gl){raf=0;return;}if(now-last>30){resize();draw(now);last=now;}raf=requestAnimationFrame(frame);}
+function frame(now){if(document.hidden||!gl){raf=0;return;}if(now-last>16){resize();draw(now);last=now;}raf=requestAnimationFrame(frame);}
 function start(){if(!gl||raf||document.hidden)return;if(!motion){draw(0);return;}raf=requestAnimationFrame(frame);}
 function stop(){if(raf)cancelAnimationFrame(raf);raf=0;}
 function applyTheme(id){theme=palettes[id]?id:"amber-cream";document.body.dataset.monkTheme=theme;stage.dataset.theme=theme;}
