@@ -1381,10 +1381,10 @@ kbd, code {
 .monk-webgl-mount.webgl-unavailable .hero-pixel-halo {
   top:-6%;
   width:min(48%,210px);
-  background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--monk-halo,#e6ad48) 98%,white) 0deg 2.8deg,transparent 2.8deg 5.6deg);
-  -webkit-mask:radial-gradient(circle,transparent 46%,#000 49%,#000 55%,transparent 59%);
-  mask:radial-gradient(circle,transparent 46%,#000 49%,#000 55%,transparent 59%);
-  box-shadow:0 0 42px 9px color-mix(in srgb,var(--monk-halo,#e6ad48) 78%,transparent),inset 0 0 20px color-mix(in srgb,var(--monk-halo,#e6ad48) 35%,transparent);
+  border:3px dashed color-mix(in srgb,var(--monk-halo,#e6ad48) 86%,white);
+  background:transparent;
+  box-shadow:0 0 30px 7px color-mix(in srgb,var(--monk-halo,#e6ad48) 68%,transparent),inset 0 0 16px color-mix(in srgb,var(--monk-halo,#e6ad48) 24%,transparent);
+  filter:drop-shadow(0 0 7px color-mix(in srgb,var(--monk-halo,#e6ad48) 82%,transparent));
 }
 
 
