@@ -558,6 +558,34 @@
     </div>
   </footer>
 
+  <section class="feedback-dock" aria-label="Share feedback">
+    <div class="feedback-dock-inner">
+      <div><strong>Help us make DayWrap better</strong><span>Your thoughts shape what comes next.</span></div>
+      <button class="feedback-open-btn" type="button" id="open-feedback">Send Feedback <span aria-hidden="true">↗</span></button>
+    </div>
+  </section>
+  <dialog class="feedback-dialog" id="feedback-dialog" aria-labelledby="feedback-title">
+    <form id="feedback-form" class="feedback-form">
+      <button type="button" class="feedback-close" id="close-feedback" aria-label="Close feedback form">×</button>
+      <p class="eyebrow">A NOTE TO THE DAYWRAP TEAM</p>
+      <h2 id="feedback-title">We'd love your feedback.</h2>
+      <p class="feedback-intro">Tell us what feels good, what needs work, or what you'd love to see next.</p>
+      <label for="feedback-name">Your name</label>
+      <input id="feedback-name" name="name" maxlength="100" autocomplete="name" placeholder="Name (optional)">
+      <label for="feedback-email">Email address</label>
+      <input id="feedback-email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com">
+      <label for="feedback-category">What is this about?</label>
+      <select id="feedback-category" name="category"><option>General feedback</option><option>Bug report</option><option>Feature idea</option><option>Design and themes</option><option>Extension experience</option><option>Privacy and data</option></select>
+      <label for="feedback-rating">How is DayWrap so far?</label>
+      <select id="feedback-rating" name="rating"><option value="">Choose a rating (optional)</option><option value="5">★★★★★ — Love it</option><option value="4">★★★★ — Great</option><option value="3">★★★ — It's okay</option><option value="2">★★ — Needs work</option><option value="1">★ — Disappointed</option></select>
+      <label for="feedback-message">Your feedback</label>
+      <textarea id="feedback-message" name="message" rows="5" minlength="8" maxlength="4000" required placeholder="Share your thoughts…"></textarea>
+      <label class="feedback-consent"><input type="checkbox" name="consent" required> I agree to send this feedback and the contact details I provided to the DayWrap team.</label>
+      <input class="feedback-honeypot" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="feedback-submit" type="submit" id="feedback-submit">Send feedback</button>
+      <p class="feedback-status" id="feedback-status" role="status" aria-live="polite">Your feedback is sent privately to the DayWrap team. No browsing history is collected.</p>
+    </form>
+  </dialog>
   <script src="app.js"></script>
 </body>
 </html>
