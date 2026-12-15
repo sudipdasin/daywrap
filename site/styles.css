@@ -1638,12 +1638,3 @@ kbd, code {
 .monk-orbit-stage {
   background:linear-gradient(145deg, color-mix(in srgb,var(--surface-solid) 94%,transparent), var(--surface-elevated)) !important;
 }
-
-
-
-/* The image is now transparently cleaned around the head and figure by a
-   lightweight canvas pass; preserve the full source artwork proportions. */
-.monk-webgl-mount .monk-reference-fallback {
-  clip-path:none !important;
-  -webkit-clip-path:none !important;
-}
