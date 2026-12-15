@@ -245,7 +245,7 @@ const canvas = mount.querySelector("canvas");
           // Cover the complete garment: sleeves, torso and folded lower robe, not just the chest.
           float robeZone=smoothstep(.035,.12,vUv.y)*(1.0-smoothstep(.47,.56,vUv.y));
           float goldPixels=smoothstep(.07,.20,tex.r-tex.b)*smoothstep(.025,.12,tex.g-tex.b);
-          float robeMask=robeZone*goldPixels*.24;
+          float robeMask=robeZone*goldPixels*.88;
           tex.rgb=mix(tex.rgb,mix(tex.rgb,uTint,.58),robeMask*.82);
           gl_FragColor=tex;
           #include <tonemapping_fragment>
@@ -255,8 +255,8 @@ const canvas = mount.querySelector("canvas");
     const character = new THREE.Mesh(new THREE.PlaneGeometry(3.15, 2.98, 64, 64), characterMaterial);
     character.position.set(0, -.02, .12);
     character.renderOrder = 2;
-    // The original reference PNG remains the single visible character layer.
-    // WebGL is reserved for the independent pixel-shader halo and bright glints.
+    // Render the exact reference texture inside the scene so the halo is composited
+    // behind the head and shoulders; theme tint is masked across the full robe.
     character.visible = true;
     scene.add(character);
 
