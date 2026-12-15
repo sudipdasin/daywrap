@@ -579,3 +579,36 @@ html[data-theme="sage-sanctuary"] .hero-title-tagline {
 @media (max-width: 600px) {
   .hero-title { max-width: 10.5ch !important; font-size: clamp(39px, 10vw, 48px) !important; }
 }
+
+
+/* Preserve the original monk artwork identically across themes.
+   The old clipped hue overlay caused visible torso colour patches. */
+.monk-webgl-mount .monk-robe-tint { display:none !important; }
+.monk-webgl-mount .monk-reference-fallback,
+.monk-webgl-mount.webgl-ready .monk-reference-fallback,
+.monk-webgl-mount.webgl-unavailable .monk-reference-fallback {
+  filter:none !important;
+  mix-blend-mode:normal !important;
+  opacity:1 !important;
+  visibility:visible !important;
+}
+
+/* Compact, single-line release heading. */
+#hero-headline.hero-title {
+  display:block !important; width:100% !important; max-width:none !important;
+  margin:0 0 14px !important; padding:0 !important;
+  white-space:nowrap !important; overflow:visible !important;
+  font-family:var(--font-body) !important;
+  font-size:clamp(13px, 2.15vw, 22px) !important;
+  font-weight:700 !important; line-height:1.25 !important;
+  letter-spacing:-.035em !important; text-wrap:nowrap !important;
+}
+#hero-headline .hero-title-brand,
+#hero-headline .hero-title-tagline {
+  display:inline !important; margin:0 !important; padding:0 !important;
+  color:var(--text) !important; font:inherit !important; letter-spacing:inherit !important;
+}
+#hero-headline .hero-title-brand::after { content:" "; }
+@media (max-width:600px) {
+  #hero-headline.hero-title { font-size:clamp(10px, 2.9vw, 16px) !important; }
+}
