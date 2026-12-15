@@ -95,10 +95,22 @@ function buildCharacter(scene) {
   const lowerLip=tube(headPivot,[[-.12,-.35,.67],[0,-.38,.69],[.12,-.35,.67]],.014,skinShade,16);
   // Halo is a group attached behind the head pivot.
   const halo=new THREE.Group();halo.name="headHalo";halo.position.set(0,.25,-.34);headPivot.add(halo);
-  const haloCore=new THREE.Mesh(new THREE.TorusGeometry(1.02,.025,12,128),new THREE.MeshBasicMaterial({color:PALETTES["amber-cream"].halo}));
+  // A single continuous luminous disc edge: broad additive bloom beneath a crisp, bright circumference.
+  const haloBloom=new THREE.Mesh(new THREE.TorusGeometry(1.02,.075,16,192),new THREE.MeshBasicMaterial({color:PALETTES["amber-cream"].halo,transparent:true,opacity:.16,blending:THREE.AdditiveBlending,depthWrite:false}));
+  halo.add(haloBloom);
+  const haloCore=new THREE.Mesh(new THREE.TorusGeometry(1.02,.027,16,192),new THREE.MeshBasicMaterial({color:0xfff0c7,transparent:true,opacity:.98}));
   halo.add(haloCore);
-  for(let i=0;i<3;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(1.02+i*.055,.012-i*.002,8,128),new THREE.MeshBasicMaterial({color:PALETTES["amber-cream"].halo,transparent:true,opacity:.22-i*.045}));halo.add(ring);}
-  const haloLight=new THREE.PointLight(PALETTES["amber-cream"].halo,1.2,4);haloLight.position.set(0,0,-.12);halo.add(haloLight);
+  const haloEdge=new THREE.Mesh(new THREE.TorusGeometry(1.02,.009,10,192),new THREE.MeshBasicMaterial({color:PALETTES["amber-cream"].halo}));
+  halo.add(haloEdge);
+  const haloSparkles=[];
+  for(let i=0;i<10;i++){
+    const angle=(i/10)*Math.PI*2;
+    const sparkle=new THREE.Mesh(new THREE.OctahedronGeometry(i%3===0?.027:.016,0),new THREE.MeshBasicMaterial({color:0xfff4d5,transparent:true,opacity:.78,blending:THREE.AdditiveBlending,depthWrite:false}));
+    sparkle.position.set(Math.cos(angle)*1.02,Math.sin(angle)*1.02,.018);
+    sparkle.rotation.set(.3+i*.17,.2+i*.31,angle);
+    halo.add(sparkle);haloSparkles.push({mesh:sparkle,phase:i*1.91,baseOpacity:.48+(i%3)*.16});
+  }
+  const haloLight=new THREE.PointLight(PALETTES["amber-cream"].halo,1.35,4);haloLight.position.set(0,0,-.12);halo.add(haloLight);
   // Ambient leaves, independently animated.
   const leaves=[];
   for(let i=0;i<4;i++){
@@ -108,7 +120,7 @@ function buildCharacter(scene) {
     tube(g,[[0,-.22,.025],[0,0,.075],[0,.22,.025]],.009,robeDark,12);
     leaves.push({group:g,phase:i*1.7});
   }
-  return {root,body,torso,arms,armPivots,headPivot,head,eyes,mouth,smile,lowerLip,halo,haloCore,haloLight,leaves,robe,robeLight,robeDark,skin,skinLight,skinShade,frameMat,eyeWhite,iris,ink,mouthMat,legs};
+  return {root,body,torso,arms,armPivots,headPivot,head,eyes,mouth,smile,lowerLip,halo,haloCore,haloBloom,haloEdge,haloSparkles,haloLight,leaves,robe,robeLight,robeDark,skin,skinLight,skinShade,frameMat,eyeWhite,iris,ink,mouthMat,legs};
 }
 export function mountDayWrapMonk(canvas, fallback) {
   if(!canvas||!canvas.parentElement)return null;
@@ -137,7 +149,7 @@ export function mountDayWrapMonk(canvas, fallback) {
   function applyTheme(id){
     theme=PALETTES[id]?id:"amber-cream";const p=PALETTES[theme];
     model.robe.color.setHex(p.robe);model.robeLight.color.setHex(p.robeLight);model.robeDark.color.setHex(p.robeDark);
-    model.haloCore.material.color.setHex(p.halo);model.haloLight.color.setHex(p.halo);model.haloLight.intensity=1.2;
+    model.haloBloom.material.color.setHex(p.halo);model.haloCore.material.color.setHex(0xfff0c7);model.haloEdge.material.color.setHex(p.halo);model.haloSparkles.forEach(x=>x.mesh.material.color.setHex(0xfff4d5));model.haloLight.color.setHex(p.halo);model.haloLight.intensity=1.35;
     model.leaves.forEach(x=>x.group.children[0].material.color.setHex(p.leaf));
     scene.fog.color.setHex(p.bg);floor.material.color.setHex(p.bg);
     host.dataset.theme=theme;document.body.dataset.monkTheme=theme;
@@ -156,7 +168,7 @@ export function mountDayWrapMonk(canvas, fallback) {
       model.headPivot.rotation.x=Math.sin(t*.57)*.018;
       model.headPivot.rotation.z=Math.sin(t*.29)*.012+(emotion==="curious"?.055:emotion==="thoughtful"?-.025:0);
       model.halo.rotation.z=Math.sin(t*.16)*.012;
-      model.halo.scale.setScalar(1+Math.sin(t*.8)*.008);
+      const haloPulse=1+Math.sin(t*.8)*.006;model.halo.scale.setScalar(haloPulse);model.haloBloom.material.opacity=.13+(.035*(.5+.5*Math.sin(t*1.15)));model.haloSparkles.forEach(x=>{const pulse=.5+.5*Math.sin(t*2.1+x.phase);x.mesh.material.opacity=x.baseOpacity*(.18+.82*pulse);const size=.72+pulse*.55;x.mesh.scale.setScalar(size);x.mesh.rotation.z+=dt*(.22+pulse*.2);});
       model.leaves.forEach(x=>{x.group.rotation.z+=Math.sin(t*.55+x.phase)*dt*.035;x.group.position.y+=Math.sin(t*.7+x.phase)*dt*.025;});
       const restingEyes=emotion==="sleepy"||emotion==="meditating";if(restingEyes){blink=0;model.eyes.forEach(e=>{e.eye.scale.y=e.eyeOpenY*.12;e.pupil.scale.y=e.pupilOpenY*.12;e.closed.visible=true;});}else{nextBlink-=dt;if(nextBlink<=0){blink=.16;nextBlink=2.1+Math.random()*3.4;}}
       if(blink>0){blink=Math.max(0,blink-dt);const close=1-Math.min(1,blink/.16);const openFactor=.08+.92*close;model.eyes.forEach(e=>{e.eye.scale.y=e.eyeOpenY*openFactor;e.pupil.scale.y=e.pupilOpenY*openFactor;e.closed.visible=close<.55;});}
