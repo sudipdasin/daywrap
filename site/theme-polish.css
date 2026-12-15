@@ -406,12 +406,14 @@ during and after WebGL startup. The canvas supplies only the halo and leaves. */
   transform:translateX(-50%) !important;
   border:0 !important;
   border-radius:50% !important;
+  /* Neutral face-side rim prevents the theme hue from reading as a second
+     coloured ring across the forehead; only the outer aura carries the theme. */
   background:radial-gradient(circle,
     transparent 49.2%,
-    color-mix(in srgb,var(--monk-halo,#e6ad48) 84%,white) 50.0%,
-    color-mix(in srgb,var(--monk-halo,#e6ad48) 100%,white) 52.0%,
-    color-mix(in srgb,var(--monk-halo,#e6ad48) 88%,white) 53.0%,
-    color-mix(in srgb,var(--monk-halo,#e6ad48) 30%,transparent) 55.5%,
+    rgba(255,250,232,.92) 50.0%,
+    rgba(255,248,224,.98) 51.6%,
+    color-mix(in srgb,var(--monk-halo,#e6ad48) 72%,white) 53.0%,
+    color-mix(in srgb,var(--monk-halo,#e6ad48) 24%,transparent) 55.5%,
     transparent 61%) !important;
   box-shadow:0 0 9px 2px color-mix(in srgb,var(--monk-halo,#e6ad48) 66%,transparent),
              0 0 22px 5px color-mix(in srgb,var(--monk-halo,#e6ad48) 35%,transparent) !important;
