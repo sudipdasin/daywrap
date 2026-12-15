@@ -1542,99 +1542,193 @@ kbd, code {
 .monk-webgl-mount .monk-reference-fallback { filter:none !important; }
 
 
-/* Halo correction: one restrained halo treatment only. Remove legacy layered
-   CSS rings and sparkle decorations that produced the heavy dark amber circle. */
+
+/* Single halo system: remove the oversized radial disc and rotating broken ring. */
 .monk-webgl-mount::before,
-.monk-webgl-mount::after,
-.monk-webgl-mount .hero-pixel-halo,
-.monk-webgl-mount .hero-halo-sparkles {
-  content:none !important;
-  display:none !important;
-  background:none !important;
-  box-shadow:none !important;
-  filter:none !important;
-}
-.monk-webgl-mount .monk-webgl {
-  opacity:1 !important;
-  visibility:visible !important;
-}
-.monk-webgl-mount.webgl-unavailable .monk-webgl {
-  display:none !important;
-}
-.monk-webgl-mount.webgl-ready .monk-webgl {
-  display:block !important;
-}
-.monk-webgl-mount.webgl-unavailable {
-  background:radial-gradient(ellipse 31% 30% at 50% 30%, color-mix(in srgb,var(--monk-halo,#e6ad48) 9%,transparent), transparent 100%);
-}
-/* The face is framed by a soft light bloom, never a thick outlined circle. */
-
-
-/* True head halo: compact transparent annular rim with a polished gold core.
-   Keep the fallback geometrically identical to the WebGL version. */
-.monk-webgl-mount { isolation:isolate; }
-.monk-webgl-mount .monk-reference-fallback {
-  position:relative;
-  z-index:2;
-}
-.monk-webgl-mount .monk-webgl {
-  position:absolute;
-  inset:0;
-  z-index:1;
-  width:100%;
-  height:100%;
-  pointer-events:none;
-}
+.monk-webgl-mount::after { content:none !important; display:none !important; }
+.monk-webgl-mount { isolation:isolate; overflow:visible; }
+.monk-webgl-mount .monk-reference-fallback { position:relative; z-index:2; }
+.monk-webgl-mount .monk-webgl { position:absolute; inset:0; z-index:4; width:100%; height:100%; pointer-events:none; }
+.monk-webgl-mount.webgl-unavailable .monk-webgl { display:none; }
+.monk-webgl-mount.webgl-ready .monk-webgl { display:block; }
 .monk-webgl-mount .monk-halo-fallback {
+  position:absolute; z-index:3; left:50%; top:calc(50% - 76px);
+  width:170px; height:170px; transform:translate(-50%,-50%);
+  border-radius:50%; pointer-events:none; background:transparent;
+  border:2px solid color-mix(in srgb,var(--monk-halo,#e6ad48) 86%,#fff8df);
+  box-shadow:0 0 0 1px rgba(255,248,225,.62),0 0 5px 1px rgba(255,239,183,.72),
+    0 0 13px 2px color-mix(in srgb,var(--monk-halo,#e6ad48) 54%,transparent);
+  animation:daywrap-halo-breathe 5.2s ease-in-out infinite;
+}
+.monk-halo-fallback::before {
+  content:""; position:absolute; inset:4px; border:1px solid rgba(255,245,211,.76);
+  border-radius:50%; box-shadow:inset 0 0 3px rgba(255,255,235,.55);
+}
+.monk-halo-fallback i {
+  position:absolute; z-index:2; width:5px; height:5px; border-radius:50%;
+  background:#fff9dc; box-shadow:0 0 5px 2px #ffe8a0,0 0 11px 4px rgba(235,177,73,.55);
+  offset-path:ellipse(50% 50% at 50% 50%); animation:daywrap-halo-glint 5.6s linear infinite;
+}
+.monk-halo-fallback i:nth-child(1) { left:50%; top:-3px; }
+.monk-halo-fallback i:nth-child(2) { left:100%; top:50%; animation-delay:-1.85s; }
+.monk-halo-fallback i:nth-child(3) { left:50%; top:100%; animation-delay:-3.7s; }
+@keyframes daywrap-halo-breathe { 0%,100% { opacity:.78; filter:brightness(.96); } 50% { opacity:1; filter:brightness(1.18); } }
+@keyframes daywrap-halo-glint { 0%,100% { transform:scale(.65); opacity:.45; } 14%,25% { transform:scale(1.35); opacity:1; } 38% { transform:scale(.7); opacity:.5; } }
+.monk-webgl-mount.webgl-ready .monk-halo-fallback,
+.monk-webgl-mount.webgl-ready .monk-fallback-leaves { display:none; }
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback,
+.monk-webgl-mount.webgl-unavailable .monk-fallback-leaves { display:block !important; visibility:visible !important; }
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback { z-index:3 !important; }
+.monk-fallback-leaves { position:absolute; inset:0; z-index:5; pointer-events:none; }
+.hero-floating-leaf { position:absolute; width:34px; height:42px; object-fit:contain; filter:drop-shadow(0 2px 4px rgba(102,75,29,.2)); }
+.hero-floating-leaf.leaf-one { left:8%; top:18%; animation:daywrap-leaf-drift-a 9s ease-in-out infinite; }
+.hero-floating-leaf.leaf-two { right:7%; top:13%; width:32px; animation:daywrap-leaf-drift-b 10s ease-in-out -2s infinite; }
+.hero-floating-leaf.leaf-three { left:16%; top:61%; width:17px; height:22px; animation:daywrap-leaf-drift-c 11s ease-in-out -4s infinite; }
+.hero-floating-leaf.leaf-four { right:15%; top:56%; width:16px; height:21px; animation:daywrap-leaf-drift-a 9.5s ease-in-out -5s infinite reverse; }
+.hero-floating-leaf.leaf-five { left:72%; top:72%; width:14px; height:19px; animation:daywrap-leaf-drift-b 12s ease-in-out -7s infinite; }
+@keyframes daywrap-leaf-drift-a { 0%,100% { translate:0 0; rotate:-12deg; } 50% { translate:13px 19px; rotate:22deg; } }
+@keyframes daywrap-leaf-drift-b { 0%,100% { translate:0 0; rotate:12deg; } 50% { translate:-16px 23px; rotate:-28deg; } }
+@keyframes daywrap-leaf-drift-c { 0%,100% { translate:0 0; rotate:18deg; } 50% { translate:12px -14px; rotate:48deg; } }
+@media (max-width:700px) { .monk-webgl-mount .monk-halo-fallback { width:158px; height:158px; top:calc(50% - 72px); } }
+@media (prefers-reduced-motion:reduce) { .monk-webgl-mount .monk-halo-fallback,.hero-floating-leaf { animation:none; } }
+
+
+/* Unified responsive footer: every public footer element lives in one semantic landmark. */
+.site-footer {
+  margin-top: 0;
+  padding: clamp(26px,4vw,46px) 0 18px;
+  background: color-mix(in srgb,var(--surface,#fffaf0) 88%,var(--bg,#f8f2e7));
+  border-top: 1px solid var(--border,#e7dcc8);
+  color: var(--text,#493b2a);
+}
+.site-footer .footer-inner {
+  display:grid;
+  grid-template-columns:minmax(190px,1.1fr) minmax(180px,1fr) minmax(210px,1.1fr);
+  align-items:start;
+  gap:24px clamp(20px,3vw,42px);
+}
+.footer-brand-mark {
+  display:inline-flex;
+  align-items:baseline;
+  color:var(--text);
+  text-decoration:none;
+  font:700 25px/1 var(--font-display,Georgia,serif);
+  letter-spacing:-.04em;
+}
+.footer-brand-mark span { color:var(--accent); padding-left:2px; }
+.footer-brand p { margin:9px 0 4px; font-size:13px; color:var(--text); }
+.footer-brand small { color:var(--muted); font-size:11px; line-height:1.5; }
+.footer-nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 16px; }
+.footer-nav a { color:var(--muted); text-decoration:none; font-size:12px; transition:color .18s ease; }
+.footer-nav a:hover { color:var(--accent-2); text-decoration:underline; text-underline-offset:3px; }
+.footer-community { display:grid; justify-items:start; gap:7px; }
+.footer-community strong { font-size:13px; color:var(--text); }
+.footer-community > span { max-width:32ch; color:var(--muted); font-size:11.5px; line-height:1.5; }
+.footer-community .feedback-open-btn { margin-top:3px; }
+.site-footer .footer-bottom {
+  grid-column:1/-1;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:9px 18px;
+  padding-top:15px;
+  border-top:1px solid var(--border);
+  color:var(--muted);
+  font-size:10.5px;
+}
+.footer-privacy-note { flex:1 1 220px; text-align:center; }
+.site-footer .public-visitor-count { margin:0; }
+@media(max-width:760px) {
+  .site-footer .footer-inner { grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+  .footer-community { grid-column:1/-1; grid-template-columns:minmax(0,1fr) auto; align-items:center; }
+  .footer-community > span { grid-column:1; }
+  .footer-community .feedback-open-btn { grid-column:2; grid-row:1/3; }
+  .site-footer .footer-bottom { grid-column:1/-1; }
+}
+@media(max-width:480px) {
+  .site-footer { padding:24px 0 15px; }
+  .site-footer .footer-inner { grid-template-columns:1fr; gap:17px; }
+  .footer-nav { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .footer-community { grid-column:auto; grid-template-columns:1fr; }
+  .footer-community > span,.footer-community .feedback-open-btn { grid-column:auto; grid-row:auto; }
+  .footer-community .feedback-open-btn { width:100%; }
+  .site-footer .footer-bottom { grid-column:auto; align-items:flex-start; flex-direction:column; }
+  .footer-privacy-note { text-align:left; flex:auto; }
+}
+
+/* Halo: CSS is a real independent fallback, never dependent on shader-only markup.
+   The ring remains transparent in the centre and sits over the head, not the full hero. */
+.monk-webgl-mount .monk-halo-fallback {
+  display:block;
+  visibility:visible;
   position:absolute;
-  z-index:1;
+  z-index:3;
   left:50%;
   top:calc(50% - 76px);
-  width:170px;
-  height:170px;
+  width:clamp(132px,34%,174px);
+  aspect-ratio:1;
+  height:auto;
   transform:translate(-50%,-50%);
-  border:2px solid color-mix(in srgb,var(--monk-halo,#e6ad48) 76%,#fff4d2);
   border-radius:50%;
-  background:transparent;
-  box-shadow:
-    0 0 2px 1px rgba(255,246,218,.72),
-    0 0 7px 2px color-mix(in srgb,var(--monk-halo,#e6ad48) 48%,transparent),
-    inset 0 0 3px rgba(255,248,222,.32);
-  opacity:.78;
-  animation:daywrap-halo-polish 4.8s ease-in-out infinite;
   pointer-events:none;
-}
-.monk-webgl-mount.webgl-ready .monk-halo-fallback { display:none; }
-.monk-webgl-mount.webgl-unavailable .monk-halo-fallback { display:block; }
-.monk-webgl-mount .monk-robe-tint { z-index:3; }
-@keyframes daywrap-halo-polish {
-  0%,100% { opacity:.68; filter:brightness(.96); }
-  48% { opacity:.9; filter:brightness(1.13); }
-  53% { opacity:.78; filter:brightness(1.04); }
-}
-@media (max-width:700px) {
-  .monk-webgl-mount .monk-halo-fallback {
-    width:158px; height:158px; top:calc(50% - 72px);
-  }
-}
-@media (prefers-reduced-motion:reduce) {
-  .monk-webgl-mount .monk-halo-fallback { animation:none; }
-}
-
-
-/* Render the transparent shader layer above the painted PNG so the annular
-   rim is visible around the skull; the PNG itself stays unchanged. */
-.monk-webgl-mount .monk-webgl { z-index:4; }
-.monk-webgl-mount .monk-halo-fallback { z-index:3; }
-.monk-webgl-mount.webgl-ready .monk-halo-fallback { display:none; }
-
-
-/* Remove the source artwork's connected pale watercolor paper wash at runtime;
-   the original monk, robe, glasses, hands and woven mat remain the foreground. */
-.monk-webgl-mount .monk-reference-fallback {
   background:transparent;
-  mix-blend-mode:normal;
+  border:2px solid color-mix(in srgb,var(--monk-halo,#e6ad48) 88%,#fff9e8);
+  box-shadow:0 0 0 1px rgba(255,248,225,.78),0 0 5px 1px rgba(255,239,183,.8),
+    0 0 15px 2px color-mix(in srgb,var(--monk-halo,#e6ad48) 58%,transparent),
+    0 0 30px 3px color-mix(in srgb,var(--monk-halo,#e6ad48) 22%,transparent);
+  animation:daywrap-halo-breathe 4.8s ease-in-out infinite;
 }
-.monk-orbit-stage {
-  background:linear-gradient(145deg, color-mix(in srgb,var(--surface-solid) 94%,transparent), var(--surface-elevated)) !important;
+.monk-webgl-mount .monk-halo-fallback::before {
+  content:"";
+  position:absolute;
+  inset:4px;
+  border:1px solid rgba(255,247,220,.82);
+  border-radius:50%;
+  box-shadow:0 0 5px rgba(255,255,235,.5);
 }
+.monk-webgl-mount .monk-halo-fallback i {
+  position:absolute;
+  display:block;
+  width:5px;height:5px;
+  border-radius:50%;
+  background:#fffbe8;
+  box-shadow:0 0 5px 2px #ffe8a0,0 0 13px 4px rgba(235,177,73,.62);
+  animation:daywrap-halo-orbit 5.6s linear infinite;
+}
+.monk-webgl-mount .monk-halo-fallback i:nth-child(1) { left:50%;top:-4px; }
+.monk-webgl-mount .monk-halo-fallback i:nth-child(2) { right:-4px;top:50%;animation-delay:-1.86s; }
+.monk-webgl-mount .monk-halo-fallback i:nth-child(3) { left:50%;bottom:-4px;animation-delay:-3.72s; }
+@keyframes daywrap-halo-orbit {
+  0%,100% { transform:scale(.72);opacity:.48; }
+  18%,28% { transform:scale(1.42);opacity:1; }
+  48% { transform:scale(.78);opacity:.58; }
+}
+.monk-webgl-mount.webgl-ready .monk-halo-fallback { display:none; }
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback { display:block!important; }
+.monk-webgl-mount.webgl-unavailable .monk-webgl { display:none!important; }
+.monk-webgl-mount .monk-fallback-leaves { display:none; }
+.monk-webgl-mount.webgl-unavailable .monk-fallback-leaves { display:block!important; }
+.monk-webgl-mount .monk-fallback-leaves img { pointer-events:none; }
+@media(max-width:700px) {
+  .monk-webgl-mount .monk-halo-fallback { top:calc(50% - 70px);width:clamp(124px,39%,158px); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .monk-webgl-mount .monk-halo-fallback,.monk-webgl-mount .monk-halo-fallback i,
+  .monk-webgl-mount .hero-floating-leaf { animation:none!important; }
+}
+
+
+/* Keep a low-intensity CSS annulus beneath the shader at all times. This is
+   intentional redundancy: the same geometry stays visible if GPU rendering
+   silently fails after context creation (a common headless/driver failure). */
+.monk-webgl-mount .monk-halo-fallback,
+.monk-webgl-mount.webgl-ready .monk-halo-fallback {
+  display:block!important;
+  visibility:visible!important;
+  opacity:.72;
+  border-width:1.5px;
+  box-shadow:0 0 0 1px rgba(255,248,225,.58),0 0 5px 1px rgba(255,239,183,.56),
+    0 0 12px 2px color-mix(in srgb,var(--monk-halo,#e6ad48) 38%,transparent);
+}
+.monk-webgl-mount.webgl-ready .monk-halo-fallback i { opacity:.65; }
