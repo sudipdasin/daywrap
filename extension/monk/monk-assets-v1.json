@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "monkVersion": "1.0.0",
+  "monkLabel": "Monk No.1",
+  "libraryVersion": "1.0.0",
+  "releaseName": "DayWrap Monk — Original Footage Library No.1",
+  "description": "Expandable clip library made from the user's original Box videos. Add new clips and event mappings without changing the player engine.",
+  "defaults": {"idle":"calm-meditation","returnToIdle":true,"muted":true},
+  "events": {"popup_open":"welcoming-hand","focus_active":"gentle-breathing","focus_complete":"peaceful-eyes-closed","discovery":"curious-expression","notification":"raised-hand-expression","milestone":"open-palm-gesture","success":"soft-wink","speak":"speaking-expression","idle":"calm-meditation"},
+  "clips": [
+    {"id":"calm-meditation","displayName":"Calm Meditation","responseName":"Neutral Idle Response","file":"clips/calm-meditation.mp4","sourceVideo":"Animated_monk_performing_gentle_…_4f54248f.mp4","sourceBoxFileId":"2656870650876","sourceInSeconds":0,"durationSeconds":1.25,"fps":24,"loop":true,"priority":0,"tags":["idle","calm","default"]},
+    {"id":"gentle-breathing","displayName":"Gentle Breathing","responseName":"Focus Active Response","file":"clips/gentle-breathing.mp4","sourceVideo":"Animated_monk_performing_gentle_…_4f54248f.mp4","sourceBoxFileId":"2656870650876","sourceInSeconds":1,"durationSeconds":1.5,"fps":24,"loop":false,"priority":2,"tags":["focus","breathing","calm"]},
+    {"id":"welcoming-hand","displayName":"Welcoming Hand","responseName":"Welcome / Popup Open Response","file":"clips/welcoming-hand.mp4","sourceVideo":"Animated_monk_speaking_welcoming…_37a25357.mp4","sourceBoxFileId":"2656871010246","sourceInSeconds":0.75,"durationSeconds":1.25,"fps":24,"loop":false,"priority":3,"tags":["welcome","greeting","acknowledgement"]},
+    {"id":"speaking-expression","displayName":"Speaking Expression","responseName":"Spoken Guidance Response","file":"clips/speaking-expression.mp4","sourceVideo":"Animated_monk_speaking_welcoming…_37a25357.mp4","sourceBoxFileId":"2656871010246","sourceInSeconds":1.35,"durationSeconds":1.35,"fps":24,"loop":false,"priority":2,"tags":["speaking","guidance","narration"]},
+    {"id":"peaceful-eyes-closed","displayName":"Peaceful Eyes Closed","responseName":"Focus Complete / Settled Response","file":"clips/peaceful-eyes-closed.mp4","sourceVideo":"Animated_monk_speaking_welcoming…_37a25357.mp4","sourceBoxFileId":"2656871010246","sourceInSeconds":3,"durationSeconds":1,"fps":24,"loop":false,"priority":2,"tags":["complete","settled","peaceful"]},
+    {"id":"curious-expression","displayName":"Curious Expression","responseName":"Discovery / New Insight Response","file":"clips/curious-expression.mp4","sourceVideo":"Animated_monk_expressing_various…_60c58007.mp4","sourceBoxFileId":"2656858823897","sourceInSeconds":0.75,"durationSeconds":1,"fps":24,"loop":false,"priority":2,"tags":["curious","discovery","insight"]},
+    {"id":"raised-hand-expression","displayName":"Raised Hand Expression","responseName":"Attention / Notification Response","file":"clips/raised-hand-expression.mp4","sourceVideo":"Animated_monk_expressing_various…_60c58007.mp4","sourceBoxFileId":"2656858823897","sourceInSeconds":1,"durationSeconds":1.1,"fps":24,"loop":false,"priority":4,"tags":["alert","attention","notification"]},
+    {"id":"open-palm-gesture","displayName":"Open Palm Gesture","responseName":"Milestone / Encouragement Response","file":"clips/open-palm-gesture.mp4","sourceVideo":"3D_monk_animation_requirements_0dd55db5.mp4","sourceBoxFileId":"2656868559728","sourceInSeconds":1.5,"durationSeconds":1.25,"fps":24,"loop":false,"priority":3,"tags":["milestone","encouragement","positive"]},
+    {"id":"soft-wink","displayName":"Soft Wink","responseName":"Success / Playful Acknowledgement Response","file":"clips/soft-wink.mp4","sourceVideo":"3D_monk_animation_requirements_0dd55db5.mp4","sourceBoxFileId":"2656868559728","sourceInSeconds":3.35,"durationSeconds":0.65,"fps":24,"loop":false,"priority":1,"tags":["success","wink","acknowledgement"]}
+  ]
+}
