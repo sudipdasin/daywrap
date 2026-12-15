@@ -433,6 +433,7 @@ async function mountSittingMonk() {
       mount.classList.add("webgl-unavailable");
       mount.innerHTML = '<img class="monk-reference-fallback" src="assets/hero/reference-monk.png" alt="Original DayWrap reference monk seated cross-legged in a golden robe on a woven mat" />' +
         heroDecorMarkup();
+      cleanMonkBackdrop(mount.querySelector(".monk-reference-fallback"));
     }
     console.warn("DayWrap Three.js renderer used the native GLSL fallback:", err);
   }
