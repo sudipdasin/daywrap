@@ -92,3 +92,12 @@ This is a first procedural 3D blocking model, not yet the final production chara
 - Renderer teardown now disconnects its resize observer, removes the visibility listener and releases any bound speech listeners.
 - `extension/monk-preview.html` is a standalone local preview harness with theme, expression, gesture and mouth controls. Serve the `extension` directory over localhost (ES modules do not load reliably from `file://`) and open this page to inspect the scene.
 - Browser-rendered visual inspection is still pending. Do not mark the character approved until a real browser preview has been captured and checked at multiple themes and angles.
+
+
+## Implementation checkpoint — articulation and inspection controls
+
+- Replaced the single rigid arm group with separate left/right shoulder pivots, independently transformed upper/lower arm geometry and palm/finger groups. The welcome gesture now raises the right arm from its shoulder pivot and eases it back to rest; this is procedural articulation, not yet a weighted skeleton.
+- Added `setGaze(x, y)` for pupil targeting and `setView(angle)` for controlled three-quarter inspection.
+- Expanded the preview harness with view-angle and gaze sliders so front and three-quarter silhouettes can be compared without changing source code.
+- Fixed the idle blink loop so meditation/sleepy expressions remain closed rather than being unintentionally opened by a random blink.
+- A push-triggered workflow run was not present for the latest preview commit. Browser-rendered QA remains unverified; the preview still needs to be run locally in a browser.
