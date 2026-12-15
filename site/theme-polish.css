@@ -468,3 +468,51 @@ during and after WebGL startup. The canvas supplies only the halo and leaves. */
               0 0 17px 6px color-mix(in srgb,var(--monk-halo,#e6ad48) 58%,transparent),
               0 0 25px 8px color-mix(in srgb,var(--monk-halo,#e6ad48) 24%,transparent) !important;
 }
+
+
+/* Hero headline refinement: brand first, clear editorial promise second. */
+.hero-title {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  max-width: 13ch;
+  font-size: clamp(38px, 5.1vw, 62px);
+  line-height: .99;
+  letter-spacing: -.052em;
+  text-wrap: balance;
+}
+.hero-title-brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 9px;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: .38em;
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -.025em;
+}
+.hero-title-version {
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: .72em;
+  font-weight: 650;
+  letter-spacing: .02em;
+}
+.hero-title-tagline {
+  display: block;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-weight: 650;
+}
+.hero-title-break { display: none; }
+@media (max-width: 600px) {
+  .hero-title { max-width: 12ch; font-size: clamp(36px, 10vw, 48px); }
+  .hero-title-break { display: initial; }
+}
+html[data-theme="cyber-zen"] .hero-title-tagline { font-weight: 750; letter-spacing: -.06em; }
+html[data-theme="cobalt-glass"] .hero-title-tagline { letter-spacing: -.045em; }
+html[data-theme="sage-sanctuary"] .hero-title-tagline { font-weight: 600; }
