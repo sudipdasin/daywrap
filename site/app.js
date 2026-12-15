@@ -741,6 +741,33 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  // Private feedback form: send only details explicitly entered by the visitor.
+  const feedbackDialog = document.getElementById("feedback-dialog");
+  document.getElementById("open-feedback")?.addEventListener("click", () => feedbackDialog?.showModal());
+  document.getElementById("close-feedback")?.addEventListener("click", () => feedbackDialog?.close());
+  feedbackDialog?.addEventListener("click", (event) => { if (event.target === feedbackDialog) feedbackDialog.close(); });
+  document.getElementById("feedback-form")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const status = document.getElementById("feedback-status");
+    const submit = document.getElementById("feedback-submit");
+    const data = Object.fromEntries(new FormData(form).entries());
+    data.theme = document.documentElement.getAttribute("data-theme") || "amber-cream";
+    data.page = location.pathname;
+    submit.disabled = true;
+    status.textContent = "Sending your feedback…";
+    try {
+      const response = await fetch("/api/feedback", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(data) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Feedback could not be sent.");
+      status.textContent = "Thank you — your feedback has been sent privately.";
+      form.reset();
+      setTimeout(() => feedbackDialog?.close(), 1800);
+    } catch (error) {
+      status.textContent = error.message || "Something went wrong. Please try again.";
+    } finally { submit.disabled = false; }
+  });
+
   // Copy chrome://extensions helper
   document.getElementById("copy-install-cmd")?.addEventListener("click", async () => {
     const fb = document.getElementById("copy-feedback");
