@@ -125,3 +125,10 @@ This is a first procedural 3D blocking model, not yet the final production chara
 - Added ten small, restrained halo glints with independent phase/opacity/scale animation; all remain attached to the head halo and inherit its rotation.
 - Theme changes now recolor the bloom, edge and halo light consistently while keeping the bright warm highlight neutral for contrast.
 - The halo pulse remains subtle. This is a procedural WebGL implementation; visual appearance still requires browser screenshot inspection across all four themes.
+
+
+## Facial expression and reduced-motion speech checkpoint
+
+- Expanded the expression controller with distinct smile width/height, brow lift/tilt, eye openness and lower-lip visibility for happy/welcome, curious, thoughtful and resting expressions.
+- Moved timed mouth-shape sampling outside the ambient-motion branch. Speech animation therefore remains active when the user has enabled reduced motion; only ambient body/halo/leaf/gesture motion is suppressed.
+- This remains procedural expression geometry, not facial blendshapes or a production rig. Visual review is still required.
