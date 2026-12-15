@@ -1380,9 +1380,11 @@ kbd, code {
 /* Tighten the no-WebGL fallback ring around the monk's head, not the full figure. */
 .monk-webgl-mount.webgl-unavailable .hero-pixel-halo {
   top:-6%;
-  width:min(44%,190px);
-  background:radial-gradient(circle,transparent 46%,color-mix(in srgb,var(--monk-halo,#e6ad48) 88%,transparent) 52%,color-mix(in srgb,var(--monk-halo,#e6ad48) 48%,transparent) 58%,color-mix(in srgb,var(--monk-halo,#e6ad48) 14%,transparent) 65%,transparent 71%);
-  box-shadow:0 0 34px color-mix(in srgb,var(--monk-halo,#e6ad48) 70%,transparent),inset 0 0 18px color-mix(in srgb,var(--monk-halo,#e6ad48) 25%,transparent);
+  width:min(48%,210px);
+  background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--monk-halo,#e6ad48) 98%,white) 0deg 2.8deg,transparent 2.8deg 5.6deg);
+  -webkit-mask:radial-gradient(circle,transparent 46%,#000 49%,#000 55%,transparent 59%);
+  mask:radial-gradient(circle,transparent 46%,#000 49%,#000 55%,transparent 59%);
+  box-shadow:0 0 42px 9px color-mix(in srgb,var(--monk-halo,#e6ad48) 78%,transparent),inset 0 0 20px color-mix(in srgb,var(--monk-halo,#e6ad48) 35%,transparent);
 }
 
 
