@@ -314,3 +314,27 @@ html[data-theme="sage-sanctuary"] body { background-color:#edf1e8; }
   z-index:2 !important;
   mix-blend-mode:darken;
 }
+
+
+/* Stable character composition: the original artwork remains visible before,
+during and after WebGL startup. The canvas supplies only the halo and leaves. */
+.monk-webgl-mount .monk-reference-fallback {
+  display:block !important;
+  position:relative !important;
+  z-index:2 !important;
+  opacity:1 !important;
+  visibility:visible !important;
+  mix-blend-mode:darken !important;
+}
+.monk-webgl-mount .monk-webgl {
+  z-index:1 !important;
+}
+.monk-webgl-mount.webgl-ready:not([data-pixel-shader-fallback="1"]) .monk-webgl {
+  z-index:1 !important;
+}
+/* Face-sized ring: ~22% of the illustration width, centered on the skull. */
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback::before,
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback::after {
+  width:min(23%,104px) !important;
+  top:21% !important;
+}
