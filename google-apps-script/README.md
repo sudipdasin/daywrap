@@ -1,28 +1,20 @@
-# DayWrap feedback email setup (Gmail)
+# Shared feedback email service
 
-This uses Google Apps Script's MailApp service. It sends feedback only to **das.consultancy.in@gmail.com** from the Google account that owns and deploys the script. No custom domain or third-party email provider is needed.
+DayWrap now uses the centralized **DasConEmailFeedbackApp**, maintained in the private MasterCI repository at `services/DasConEmailFeedbackApp/`.
 
-## One-time owner setup
+Do not deploy the legacy DayWrap-specific script in this folder. It is retained only as historical implementation context. The canonical app serves all owner projects and sends every accepted feedback message exclusively to **das.consultancy.in@gmail.com**.
 
-1. Sign in to the Google account that owns **das.consultancy.in@gmail.com**.
-2. Open https://script.google.com/home/start and create a new project named `DayWrap Feedback`.
-3. Replace the starter code with the contents of `google-apps-script/Code.gs` in this repository.
-4. Choose **Deploy → New deployment → Web app**.
-5. Set **Execute as** to **Me** and **Who has access** to **Anyone**, then deploy.
-6. Google will ask you to authorize the script to send email. Review and approve the MailApp permission.
-7. Copy the Web app URL (the one ending in `/exec`).
+## Required server-side configuration
 
-## Connect it to DayWrap Pages
+After the owner deploys the shared Apps Script Web App, configure these two server-side values on the DayWrap Cloudflare Pages project:
 
-In Cloudflare Dashboard → Workers & Pages → **daywrap** → Settings → Variables and Secrets, add:
+- `DASCON_EMAIL_FEEDBACK_URL`: the shared Apps Script `/exec` URL.
+- `DASCON_EMAIL_API_KEY`: the same high-entropy key stored in the Apps Script project's Script Properties.
 
-- Variable name: `GOOGLE_APPS_SCRIPT_URL`
-- Value: the deployed Apps Script `/exec` URL
+Never expose the API key in browser code, public Git, query strings, logs, or chat. Do not configure an alternate recipient.
 
-Save and redeploy the latest Pages deployment. Keep this URL in a server-side Pages variable; do not put it in public site JavaScript.
+See the canonical private setup guide in MasterCI: `services/DasConEmailFeedbackApp/README.md`.
 
-## Verify
+## Activation status
 
-Open the production site, submit a test feedback message, and confirm it arrives at **das.consultancy.in@gmail.com**. The form should show success only after the Apps Script endpoint confirms the send.
-
-The Apps Script code hard-codes the one permitted recipient. Visitor-provided email is used only as Reply-To; it never changes the recipient. The form does not read browser history or extension data.
+The DayWrap Pages Function has been updated on branch `feat/shared-dascon-feedback-mailer` to call the shared contract. Email delivery remains unconfigured until the owner deploys the central Apps Script and sets the two Cloudflare server-side values. A successful form response must be verified by an actual email received at the fixed destination.
