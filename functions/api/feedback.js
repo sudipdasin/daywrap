@@ -20,6 +20,8 @@ export async function onRequestPost({ request, env }) {
   if (body.website) return json({ ok: true });
 
   const payload = {
+    project: "DayWrap",
+    repository: "sudipdasin/daywrap",
     name: String(body.name || "").trim().slice(0, 100),
     email: String(body.email || "").trim().slice(0, 254),
     category: String(body.category || "General feedback").trim().slice(0, 80),
@@ -27,25 +29,29 @@ export async function onRequestPost({ request, env }) {
     message: String(body.message || "").trim().slice(0, 4000),
     theme: String(body.theme || "unknown").trim().slice(0, 60),
     page: String(body.page || "/").trim().slice(0, 160),
-    consent: body.consent
+    consent: body.consent === "on",
+    website: ""
   };
   if (payload.message.length < 8) return json({ error: "Please add a little more detail." }, 400);
   if (payload.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) return json({ error: "Enter a valid email address." }, 400);
-  if (payload.consent !== "on") return json({ error: "Please confirm the feedback consent." }, 400);
-  if (!env.GOOGLE_APPS_SCRIPT_URL || !/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(env.GOOGLE_APPS_SCRIPT_URL)) {
+  if (!payload.consent) return json({ error: "Please confirm the feedback consent." }, 400);
+  if (!env.DASCON_EMAIL_FEEDBACK_URL || !/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(env.DASCON_EMAIL_FEEDBACK_URL)) {
+    return json({ error: "Feedback email is not connected yet. Please try again later." }, 503);
+  }
+  if (!env.DASCON_EMAIL_API_KEY || env.DASCON_EMAIL_API_KEY.length < 32) {
     return json({ error: "Feedback email is not connected yet. Please try again later." }, 503);
   }
 
   try {
-    const upstream = await fetch(env.GOOGLE_APPS_SCRIPT_URL, {
+    const upstream = await fetch(env.DASCON_EMAIL_FEEDBACK_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ ...payload, key: env.DASCON_EMAIL_API_KEY }),
       redirect: "follow"
     });
     const result = await upstream.json();
-    if (!upstream.ok || result.ok !== true) {
-      console.error("DayWrap feedback relay rejected", upstream.status, result.error || "unknown");
+    if (!upstream.ok || result.ok !== true || result.recipient !== OWNER_EMAIL) {
+      console.error("DayWrap feedback relay rejected", upstream.status, result.error || "unexpected response");
       return json({ error: result.error || "Email delivery failed. Please try again later." }, 502);
     }
     return json({ ok: true });
