@@ -84,7 +84,7 @@ function removePaperWashFromMonk(image) {
         const r = data[p], g = data[p + 1], b = data[p + 2];
         const hi = Math.max(r, g, b), lo = Math.min(r, g, b);
         const saturation = hi ? (hi - lo) / hi : 0;
-        return hi > 208 && saturation < .31 && r >= g - 4 && g >= b - 8;
+        return hi > 190 && saturation < .38 && r >= g - 28 && g >= b - 38;
       };
       const seed = (index) => {
         if (!seen[index] && isPaper(index)) {
