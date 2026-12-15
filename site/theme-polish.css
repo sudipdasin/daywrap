@@ -271,3 +271,17 @@ html[data-theme="sage-sanctuary"] .section-block { padding-top:56px; padding-bot
   top:9%;
   width:min(34%,150px);
 }
+
+/* Explicit page base colours keep every theme distinct even where a browser
+   retains the original body background layer during the theme transition. */
+html[data-theme="editorial-amber"] body { background-color:#f6efe0; }
+html[data-theme="cyber-zen"] body { background-color:#f3e9df; }
+html[data-theme="cobalt-glass"] body { background-color:#edf2f7; }
+html[data-theme="sage-sanctuary"] body { background-color:#edf1e8; }
+
+/* The legacy fallback span was itself a 170px positioned circle. Make it a
+   full-mount overlay so its child ring is centered on the same head anchor. */
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback::before,
+.monk-webgl-mount.webgl-unavailable .monk-halo-fallback::after {
+  inset:auto !important;
+}
