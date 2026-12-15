@@ -163,6 +163,7 @@ export function mountDayWrapMonk(canvas, fallback) {
       if(gesture>0)gesture=Math.max(0,gesture-dt);
        const gestureProgress=gesture>0?Math.sin((1-gesture/1.1)*Math.PI):0;
        model.armPivots.forEach(({side,pivot})=>{const target=side===1?gestureProgress*1.55:gestureProgress*.18;pivot.rotation.z+=(target-pivot.rotation.z)*Math.min(1,dt*9);pivot.rotation.x+=( (side===1?gestureProgress*.16:0)-pivot.rotation.x)*Math.min(1,dt*7);});
+      speechUpdate?.();
       model.mouth.scale.set(.16*(1+mouthWide*.28-mouthRound*.22),Math.max(.045,.045+speechLevel*.20),.025*(1+mouthRound*.2));
     }
     renderer.render(scene,camera);raf=requestAnimationFrame(render);
@@ -172,15 +173,15 @@ export function mountDayWrapMonk(canvas, fallback) {
   function setVisible(v){visible=!!v;if(visible)start();else stop();}
   function setMouthShape(open=0,wide=0,round=0){speechLevel=Math.max(0,Math.min(1,Number(open)||0));mouthWide=Math.max(0,Math.min(1,Number(wide)||0));mouthRound=Math.max(0,Math.min(1,Number(round)||0));}
   function speakLevel(v){setMouthShape(v,0,0);}
-  let boundSpeech=null;
+  let boundSpeech=null,speechUpdate=null;
   function bindSpeech(audioElement,visemeTrack=[]){
     if(!audioElement||!Array.isArray(visemeTrack))return ()=>{};
     const track=visemeTrack.slice().filter(x=>Number.isFinite(x.time)&&Number.isFinite(x.open)).map(x=>({time:Math.max(0,x.time),open:Math.max(0,Math.min(1,x.open)),wide:Math.max(0,Math.min(1,Number(x.wide)||0)),round:Math.max(0,Math.min(1,Number(x.round)||0))})).sort((a,b)=>a.time-b.time);
     const update=()=>{const t=audioElement.currentTime||0;if(!track.length){setMouthShape(0);return;}let a=track[0],b=track[track.length-1];for(let i=0;i<track.length-1;i++){if(t>=track[i].time&&t<=track[i+1].time){a=track[i];b=track[i+1];break;}if(t<track[0].time){a=b=track[0];break;}if(t>track[track.length-1].time){a=b=track[track.length-1];break;}}const span=b.time-a.time,k=span>0?Math.max(0,Math.min(1,(t-a.time)/span)):0;setMouthShape(a.open+(b.open-a.open)*k,a.wide+(b.wide-a.wide)*k,a.round+(b.round-a.round)*k);};
     const clear=()=>speakLevel(0);
-    audioElement.addEventListener("timeupdate",update);audioElement.addEventListener("seeked",update);
+    speechUpdate=update;audioElement.addEventListener("timeupdate",update);audioElement.addEventListener("seeked",update);
     audioElement.addEventListener("play",update);audioElement.addEventListener("pause",clear);audioElement.addEventListener("ended",clear);
-    const unbind=()=>{audioElement.removeEventListener("timeupdate",update);audioElement.removeEventListener("seeked",update);audioElement.removeEventListener("play",update);audioElement.removeEventListener("pause",clear);audioElement.removeEventListener("ended",clear);clear();};
+    const unbind=()=>{if(speechUpdate===update)speechUpdate=null;audioElement.removeEventListener("timeupdate",update);audioElement.removeEventListener("seeked",update);audioElement.removeEventListener("play",update);audioElement.removeEventListener("pause",clear);audioElement.removeEventListener("ended",clear);clear();};
     boundSpeech?.();boundSpeech=unbind;return unbind;
   }
   const onVisibility=()=>{if(document.hidden)stop();else start();};
