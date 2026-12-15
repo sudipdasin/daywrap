@@ -87,7 +87,7 @@ function buildCharacter(scene) {
     ellipsoid(headPivot,"eye_glint_"+s,[s*.36-.022,.19,.683],[.024,.027,.012],mat(0xffffff,.15,{emissive:0x777777}));
     const closed=tube(headPivot,[[s*.55,.12,.685],[s*.42,.075,.704],[s*.28,.12,.685]],.024,ink,18);
     const brow=tube(headPivot,[[s*.55,.42,.60],[s*.38,.48,.65],[s*.22,.43,.61]],.035,ink,18);
-    eyes.push({eye,pupil,closed,brow,eyeOpenY:.16,pupilOpenY:.09,pupilX:s*.36,pupilY:.15});
+    eyes.push({eye,pupil,closed,brow,eyeOpenY:.16,pupilOpenY:.09,pupilX:s*.36,pupilY:.15,browY:.42,browZ:0});
   }
   const mouthGroup=new THREE.Group();mouthGroup.position.set(0,-.22,.665);headPivot.add(mouthGroup);
   const mouth=ellipsoid(mouthGroup,"mouth_open",[0,0,0],[.16,.045,.025],mouthMat);
@@ -154,7 +154,23 @@ export function mountDayWrapMonk(canvas, fallback) {
     scene.fog.color.setHex(p.bg);floor.material.color.setHex(p.bg);
     host.dataset.theme=theme;document.body.dataset.monkTheme=theme;
   }
-  function setEmotion(name){emotion=name;blink=0;const happy=name==="happy"||name==="welcome";model.smile.scale.y=happy?1.5:name==="thoughtful"?.8:1;model.headPivot.rotation.z=name==="curious"?.09:0;model.eyes.forEach(e=>{const closed=name==="sleepy"||name==="meditating";e.eye.scale.y=e.eyeOpenY*(closed?.12:1);e.pupil.scale.y=e.pupilOpenY*(closed?.12:1);e.closed.visible=closed;});}
+  function setEmotion(name){
+    emotion=name;blink=0;
+    const happy=name==="happy"||name==="welcome";
+    const curious=name==="curious",thoughtful=name==="thoughtful";
+    const resting=name==="sleepy"||name==="meditating";
+    model.smile.scale.y=happy?1.55:thoughtful?.72:curious?1.12:1;
+    model.smile.scale.x=happy?1.08:thoughtful?.86:1;
+    model.lowerLip.visible=!resting;
+    model.headPivot.rotation.z=curious?.09:thoughtful?-.025:0;
+    model.eyes.forEach((e,i)=>{
+      e.eye.scale.y=e.eyeOpenY*(resting?.12:curious?1.16:thoughtful?.82:1);
+      e.pupil.scale.y=e.pupilOpenY*(resting?.12:1);
+      e.closed.visible=resting;
+      e.brow.position.y=e.browY+(curious?.045:thoughtful?-.025:happy?.018:0);
+      e.brow.rotation.z=(i===0?-1:1)*(curious?.10:thoughtful?-.07:happy?-.035:0);
+    });
+  }
   function setGaze(x=0,y=0){const gx=Math.max(-1,Math.min(1,Number(x)||0))*.055,gy=Math.max(-1,Math.min(1,Number(y)||0))*.035;model.eyes.forEach(e=>{e.pupil.position.x=e.pupilX+gx;e.pupil.position.y=e.pupilY+gy;});}
   function setView(angle=0){model.root.rotation.y=Math.max(-1.1,Math.min(1.1,Number(angle)||0));}
   function resize(){const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
@@ -175,9 +191,10 @@ export function mountDayWrapMonk(canvas, fallback) {
       if(gesture>0)gesture=Math.max(0,gesture-dt);
        const gestureProgress=gesture>0?Math.sin((1-gesture/1.1)*Math.PI):0;
        model.armPivots.forEach(({side,pivot})=>{const target=side===1?gestureProgress*1.55:gestureProgress*.18;pivot.rotation.z+=(target-pivot.rotation.z)*Math.min(1,dt*9);pivot.rotation.x+=( (side===1?gestureProgress*.16:0)-pivot.rotation.x)*Math.min(1,dt*7);});
-      speechUpdate?.();
-      model.mouth.scale.set(.16*(1+mouthWide*.28-mouthRound*.22),Math.max(.045,.045+speechLevel*.20),.025*(1+mouthRound*.2));
     }
+    // Speech animation is functional even when ambient motion is reduced.
+    speechUpdate?.();
+    model.mouth.scale.set(.16*(1+mouthWide*.28-mouthRound*.22),Math.max(.045,.045+speechLevel*.20),.025*(1+mouthRound*.2));
     renderer.render(scene,camera);raf=requestAnimationFrame(render);
   }
   function start(){if(raf||!visible||document.hidden)return;clock.start();raf=requestAnimationFrame(render);}
