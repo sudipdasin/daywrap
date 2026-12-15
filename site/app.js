@@ -100,7 +100,7 @@ function startNativePixelShaderFallback(canvas, mount) {
       vec2 p = (pixelUv-vec2(.5,.674))*vec2(uResolution.x/uResolution.y,1.0);
       float r=length(p);
       float a=atan(p.y,p.x);
-      float radius=.105+.0010*sin(a*3.0+uTime*.28);
+      float radius=.26+.0010*sin(a*3.0+uTime*.28);
       float d=abs(r-radius);
       float core=1.0-smoothstep(.004,.010,d);
       float glow=exp(-pow(d/.030,2.0))*.22;
@@ -303,11 +303,11 @@ const canvas = mount.querySelector("canvas");
           gl_FragColor=vec4(gold,clamp(alpha,0.0,.82));
         }`
     });
-    const halo = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), haloMaterial);
+    const halo = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 2.8), haloMaterial);
     // Circle is centered on the skull; the character texture is rendered in front.
-    halo.position.set(0, .62, -.04);
+    halo.position.set(0, .84, -.04);
     halo.renderOrder = 1;
-    scene.add(halo);
+    halo.visible = false; // One CSS annulus is the authoritative halo in both renderer paths.\n    scene.add(halo);
 
     // Separate pixel-quantized sparkle shader: crisp, bright square glints orbit the halo.
     const sparkleMaterial = new THREE.ShaderMaterial({
@@ -334,10 +334,10 @@ const canvas = mount.querySelector("canvas");
           gl_FragColor=vec4(color,clamp(bright*.46,0.0,1.0));
         }`
     });
-    const sparkles = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), sparkleMaterial);
-    sparkles.position.set(0, .62, .015);
+    const sparkles = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 2.8), sparkleMaterial);
+    sparkles.position.set(0, .84, .015);
     sparkles.renderOrder = 1.5;
-    scene.add(sparkles);
+    sparkles.visible = false; // Avoid fragmented duplicate shader outlines; CSS sparkles share the head-anchored ring.\n    scene.add(sparkles);
 
     // The two botanical leaf sprites are cropped from the reference itself and rendered as 3D planes.
     const leafMats = [leafA, leafB].map(map => new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, side: THREE.DoubleSide, color: 0xffffff }));
