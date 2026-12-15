@@ -72,8 +72,8 @@ function buildCharacter(scene) {
   // Eye controls: open eyes plus lids/closed-eye curves. Open-eye meshes are scaled by expression controller.
   const eyes=[];
   for(const s of [-1,1]){
-    const eye=ellipsoid(headPivot,"eye_"+s,[s*.36,.17,.59],[.205,.16,.075],eyeWhite);
-    const pupil=ellipsoid(headPivot,"pupil_"+s,[s*.36,.15,.66],[.072,.09,.025],iris);
+    const eye=ellipsoid(headPivot,"eye_"+s,[s*.36,.17,.59],[.205,.16,.075],eyeWhite);eye.scale.y=.026;
+    const pupil=ellipsoid(headPivot,"pupil_"+s,[s*.36,.15,.66],[.072,.09,.025],iris);pupil.scale.y=.011;
     ellipsoid(headPivot,"eye_glint_"+s,[s*.36-.022,.19,.683],[.024,.027,.012],mat(0xffffff,.15,{emissive:0x777777}));
     const closed=tube(headPivot,[[s*.55,.12,.685],[s*.42,.075,.704],[s*.28,.12,.685]],.024,ink,18);
     const brow=tube(headPivot,[[s*.55,.42,.60],[s*.38,.48,.65],[s*.22,.43,.61]],.035,ink,18);
