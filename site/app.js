@@ -87,27 +87,27 @@ function startNativePixelShaderFallback(canvas, mount) {
     uniform float uTime;
     uniform vec3 uColor;
     varying vec2 vUv;
-    float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7))) * 43758.5453); }
+    const float PI = 3.14159265359;
+    float angleDelta(float a,float b){return mod(a-b+PI,2.0*PI)-PI;}
     void main(){
-      vec2 pixelUv = floor(vUv * uResolution / 2.5) * 2.5 / uResolution;
-      vec2 p = (pixelUv - vec2(.5,.75)) * vec2(uResolution.x/uResolution.y,1.0);
-      float r = length(p);
-      float angle = atan(p.y,p.x);
-      float wobble = .006*sin(angle*8.0+uTime*.55)+.003*sin(angle*13.0-uTime*.34);
-      float ring = exp(-pow((r-(.335+wobble))*62.0,2.0));
-      float edge = smoothstep(.285,.305,r) * (1.0-smoothstep(.365,.385,r));
-      vec2 cell = floor(vUv * vec2(76.0,76.0));
-      float seed = hash(cell);
-      float band = 1.0-smoothstep(.004,.018,abs(r-.335));
-      float phase = hash(cell+vec2(19.0,37.0))*6.28318;
-      float twinkle = .28+.72*pow(.5+.5*sin(uTime*2.1+phase),6.0);
-      float squareGlint = step(.997,seed)*band*twinkle;
-      float flash = step(.999,hash(cell+floor(uTime*1.4)))*band;
-      float sparkle = max(squareGlint,flash);
-      float pixelDust = 0.0;
-      float alpha = (ring*.22+sparkle*.42)*edge;
-      vec3 luminous = mix(uColor,vec3(1.0,.97,.82),clamp(sparkle*1.25,0.0,1.0));
-      gl_FragColor = vec4(luminous,clamp(alpha,0.0,1.0));
+      vec2 pixelUv = floor(vUv*uResolution/2.0)*2.0/uResolution;
+      vec2 p = (pixelUv-vec2(.5,.75))*vec2(uResolution.x/uResolution.y,1.0);
+      float r=length(p);
+      float a=atan(p.y,p.x);
+      float radius=.285+.002*sin(a*3.0+uTime*.28);
+      float d=abs(r-radius);
+      float core=1.0-smoothstep(.009,.018,d);
+      float glow=exp(-pow(d/.045,2.0))*.12;
+      float glint=0.0;
+      for(int i=0;i<3;i++){
+        float phase=float(i)*2.0943951+uTime*.34;
+        float da=abs(angleDelta(a,phase));
+        float pulse=.42+.58*pow(.5+.5*sin(uTime*2.0+float(i)*2.1),8.0);
+        glint=max(glint,exp(-pow(da/.03,2.0))*exp(-pow((r-radius)/.014,2.0))*pulse);
+      }
+      vec3 gold=mix(uColor,vec3(1.0,.965,.82),clamp(glint+core*.2,0.0,1.0));
+      float alpha=core*.40+glow+glint*.68;
+      gl_FragColor=vec4(gold,clamp(alpha,0.0,.82));
     }
   `;
   const compile = (type, source) => {
