@@ -1,0 +1,71 @@
+name: Publish DayWrap v10.0 website and extension
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/publish-daywrap-v10.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daywrap-v10-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify release packages
+        run: |
+          test -s zip/daywrap-v10.0-website.zip
+          test -s zip/daywrap-v10.0-extension.zip
+          unzip -tq zip/daywrap-v10.0-website.zip
+          unzip -tq zip/daywrap-v10.0-extension.zip
+
+      - name: Replace Pages site with v10.0 website
+        run: |
+          rm -rf /tmp/daywrap-site
+          mkdir -p /tmp/daywrap-site
+          unzip -q zip/daywrap-v10.0-website.zip -d /tmp/daywrap-site
+          if [ -f /tmp/daywrap-site/index.html ]; then
+            SOURCE=/tmp/daywrap-site
+          else
+            INDEX=$(find /tmp/daywrap-site -mindepth 2 -maxdepth 4 -type f -name index.html -print -quit)
+            test -n "$INDEX"
+            SOURCE=$(dirname "$INDEX")
+          fi
+          test -f "$SOURCE/index.html"
+          rsync -a --delete "$SOURCE/" site/
+          test -f site/index.html
+
+      - name: Commit website deployment files
+        run: |
+          if ! git diff --quiet -- site/; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add site/
+            git commit -m "Deploy DayWrap v10.0 public website"
+            git push origin HEAD:main
+          else
+            echo "Site already matches the v10.0 package."
+          fi
+
+      - name: Publish GitHub release with extension as primary asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v10.0 >/dev/null 2>&1; then
+            gh release upload v10.0 zip/daywrap-v10.0-extension.zip zip/daywrap-v10.0-website.zip --clobber
+            gh release edit v10.0 --title "DayWrap v10.0" --notes "DayWrap v10.0 release. Primary download: browser extension. Also includes the public website source package." --latest
+          else
+            gh release create v10.0 zip/daywrap-v10.0-extension.zip#DayWrap-v10.0-Extension.zip zip/daywrap-v10.0-website.zip#DayWrap-v10.0-Website.zip --title "DayWrap v10.0" --notes "DayWrap v10.0 release. Primary download: browser extension. Also includes the public website source package." --latest
+          fi
