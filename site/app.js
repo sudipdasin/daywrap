@@ -397,9 +397,12 @@ const canvas = mount.querySelector("canvas");
     mount.classList.add("webgl-ready");
   } catch (err) {
     mount.dataset.webglReady = "0";
+    mount.classList.remove("webgl-ready");
+    mount.classList.add("webgl-unavailable");
     mount.innerHTML = '<img class="monk-reference-fallback" src="assets/hero/reference-monk.png" alt="Original DayWrap reference monk seated cross-legged in a golden robe on a woven mat" />' + '<canvas class="monk-webgl" aria-hidden="true"></canvas>' + heroDecorMarkup();
 const fallbackCanvas = mount.querySelector("canvas");
     if (!fallbackCanvas || !startNativePixelShaderFallback(fallbackCanvas,mount)) {
+      mount.classList.remove("webgl-ready");
       mount.classList.add("webgl-unavailable");
       mount.innerHTML = '<img class="monk-reference-fallback" src="assets/hero/reference-monk.png" alt="Original DayWrap reference monk seated cross-legged in a golden robe on a woven mat" />' +
         heroDecorMarkup();
