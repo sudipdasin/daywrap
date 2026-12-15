@@ -18,7 +18,7 @@ function doPost(e) {
     const theme = String(body.theme || "unknown").trim().slice(0, 60);
     const page = String(body.page || "/").trim().slice(0, 160);
     if (message.length < 8) return json({ ok: false, error: "Feedback is too short." });
-    if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return json({ ok: false, error: "Invalid email address." });
     }
     if (body.consent !== "on") return json({ ok: false, error: "Consent is required." });
@@ -40,7 +40,7 @@ function doPost(e) {
         "Page: " + page,
         "Received: " + new Date().toISOString(), "",
         "Feedback:", message
-      ].join("\\n");
+      ].join("\n");
       MailApp.sendEmail({
         to: OWNER_EMAIL,
         subject: subject,
