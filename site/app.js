@@ -64,11 +64,48 @@ function applyTheme(themeKey) {
 // --------------------------------------------------------------------------
 // Reference-accurate monk artwork renderer (WebGL 2.5D plane, pixel halo, 3D leaf sprites)
 // --------------------------------------------------------------------------
+function cleanMonkBackdrop(image) {
+  const apply = () => {
+    if (!image.naturalWidth || image.dataset.backdropCleaned === "1") return;
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = image.naturalWidth;
+      canvas.height = image.naturalHeight;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(image, 0, 0);
+      const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const { data, width, height } = frame;
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const u = x / width, v = y / height, p = (y * width + x) * 4;
+          // Protect the complete head/ears, joined hands and lower woven mat.
+          const head = ((u - .5) / .245) ** 2 + ((v - .255) / .245) ** 2 <= 1;
+          const hands = ((u - .5) / .19) ** 2 + ((v - .765) / .105) ** 2 <= 1;
+          if (head || hands || v > .835) continue;
+          const r = data[p], g = data[p + 1], b = data[p + 2];
+          const hi = Math.max(r, g, b), lo = Math.min(r, g, b);
+          const saturation = hi ? (hi - lo) / hi : 0;
+          // The paper/watercolour is bright and low-chroma; the ochre robe is saturated.
+          if (hi > 184 && saturation < .78 && r >= g - 70 && g >= b - 90) {
+            data[p + 3] = 0;
+          }
+        }
+      }
+      ctx.putImageData(frame, 0, 0);
+      image.src = canvas.toDataURL("image/png");
+      image.dataset.backdropCleaned = "1";
+    } catch (error) {
+      console.warn("DayWrap monk backdrop cleanup skipped:", error);
+    }
+  };
+  if (image.complete && image.naturalWidth) apply();
+  else image.addEventListener("load", apply, { once: true });
+}
+
 function heroDecorMarkup() {
   // DOM/CSS decorations are deliberately independent of WebGL so they remain visible
   // when a browser blocks external modules or cannot create a graphics context.
-  return '<svg class="monk-cutout-defs" aria-hidden="true" focusable="false"><defs><clipPath id="daywrap-monk-cutout" clipPathUnits="objectBoundingBox"><path d="M .50 .012 C .39 .012 .32 .06 .30 .14 C .28 .22 .30 .30 .34 .34 C .32 .36 .28 .38 .29 .42 C .32 .44 .34 .46 .33 .49 C .31 .53 .30 .59 .30 .64 C .28 .72 .27 .78 .29 .83 C .31 .88 .36 .90 .42 .89 C .44 .92 .45 .96 .46 .99 L .54 .99 C .55 .96 .56 .92 .58 .89 C .64 .90 .69 .88 .71 .83 C .73 .78 .72 .72 .70 .64 C .70 .59 .69 .53 .67 .49 C .66 .46 .68 .44 .71 .42 C .72 .38 .68 .36 .66 .34 C .70 .30 .72 .22 .70 .14 C .68 .06 .61 .012 .50 .012 Z"/></clipPath></defs></svg>' +
-    '<span class="monk-halo-fallback" aria-hidden="true"></span>' +
+  return '<span class="monk-halo-fallback" aria-hidden="true"></span>' +
     '<span class="monk-robe-tint" aria-hidden="true"></span>';
 }
 
@@ -187,6 +224,7 @@ async function mountSittingMonk() {
   if (!mount || mount.dataset.webglReady === "1") return;
   mount.dataset.webglReady = "1";
   mount.innerHTML = '<img class="monk-reference-fallback" src="assets/hero/reference-monk.png" alt="Original DayWrap reference monk seated cross-legged in a golden robe on a woven mat" />' + '<canvas class="monk-webgl" aria-hidden="true"></canvas>' + heroDecorMarkup();
+  cleanMonkBackdrop(mount.querySelector(".monk-reference-fallback"));
   const canvas = mount.querySelector("canvas");
   try {
     const THREE = await import("https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js");
@@ -389,6 +427,7 @@ async function mountSittingMonk() {
   } catch (err) {
     mount.dataset.webglReady = "0";
     mount.innerHTML = '<img class="monk-reference-fallback" src="assets/hero/reference-monk.png" alt="Original DayWrap reference monk seated cross-legged in a golden robe on a woven mat" />' + '<canvas class="monk-webgl" aria-hidden="true"></canvas>' + heroDecorMarkup();
+    cleanMonkBackdrop(mount.querySelector(".monk-reference-fallback"));
     const fallbackCanvas = mount.querySelector("canvas");
     if (!fallbackCanvas || !startNativePixelShaderFallback(fallbackCanvas,mount)) {
       mount.classList.add("webgl-unavailable");
