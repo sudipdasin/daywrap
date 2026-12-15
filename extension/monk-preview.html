@@ -26,7 +26,7 @@ label{display:flex;align-items:center;gap:8px;color:var(--muted)}
 <div class="controls">
 <select id="theme" aria-label="Monk theme"><option value="amber-cream">01 · Amber Cream</option><option value="terracotta">02 · Terracotta</option><option value="cobalt-glass">03 · Cobalt Glass</option><option value="sage-sanctuary">04 · Sage Sanctuary</option></select>
 <button data-emotion="meditating">Meditate</button><button data-emotion="happy">Welcome</button><button data-emotion="curious">Curious</button><button data-emotion="calm">Calm</button><button id="gesture">Gesture</button>
-<label for="speech">Mouth <input id="speech" type="range" min="0" max="1" step=".01" value="0"></label><label for="view">View <input id="view" type="range" min="-1" max="1" step=".01" value="0"></label><label for="gaze">Gaze <input id="gaze" type="range" min="-1" max="1" step=".01" value="0"></label>
+<label for="speech">Open <input id="speech" type="range" min="0" max="1" step=".01" value="0"></label><label for="wide">Wide <input id="wide" type="range" min="0" max="1" step=".01" value="0"></label><label for="round">Round <input id="round" type="range" min="0" max="1" step=".01" value="0"></label><label for="view">View <input id="view" type="range" min="-1" max="1" step=".01" value="0"></label><label for="gaze">Gaze <input id="gaze" type="range" min="-1" max="1" step=".01" value="0"></label>
 </div><div id="status" role="status">Starting WebGL scene…</div>
 </main>
 <script type="module">
@@ -38,7 +38,7 @@ status.textContent="3D scene mounted. Preview is local; no data is sent anywhere
 document.querySelector("#theme").addEventListener("change",e=>api.setTheme(e.target.value));
 document.querySelectorAll("[data-emotion]").forEach(b=>b.addEventListener("click",()=>api.setEmotion(b.dataset.emotion)));
 document.querySelector("#gesture").addEventListener("click",()=>api.gesture());
-document.querySelector("#speech").addEventListener("input",e=>api.setSpeechLevel(Number(e.target.value)));\ndocument.querySelector("#view").addEventListener("input",e=>api.setView(Number(e.target.value)*.9));\ndocument.querySelector("#gaze").addEventListener("input",e=>api.setGaze(Number(e.target.value),0));
+document.querySelectorAll("#speech,#wide,#round").forEach(el=>el.addEventListener("input",()=>api.setMouthShape(Number(document.querySelector("#speech").value),Number(document.querySelector("#wide").value),Number(document.querySelector("#round").value))));\ndocument.querySelector("#view").addEventListener("input",e=>api.setView(Number(e.target.value)*.9));\ndocument.querySelector("#gaze").addEventListener("input",e=>api.setGaze(Number(e.target.value),0));
 window.addEventListener("pagehide",()=>api.dispose(),{once:true});
 </script>
 </body></html>
