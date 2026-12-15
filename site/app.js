@@ -68,6 +68,7 @@ function heroDecorMarkup() {
   // DOM/CSS decorations are deliberately independent of WebGL so they remain visible
   // when a browser blocks external modules or cannot create a graphics context.
   return '<span class="hero-pixel-halo" aria-hidden="true"></span>' +
+    '<span class="hero-halo-sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>' +
     '<img class="hero-floating-leaf leaf-one" src="assets/hero/leaf-gold-left.png" alt="" aria-hidden="true">' +
     '<img class="hero-floating-leaf leaf-two" src="assets/hero/leaf-gold-right.png" alt="" aria-hidden="true">' +
     '<img class="hero-floating-leaf leaf-three" src="assets/hero/leaf-gold-left.png" alt="" aria-hidden="true">' +
@@ -155,17 +156,18 @@ async function mountSittingMonk() {
           vec2 uv=floor(vUv*150.0)/150.0; vec2 p=uv-.5;
           float r=length(p); float a=atan(p.y,p.x);
           float wobble=.008*sin(a*7.0+uTime*.55)+.004*sin(a*13.0-uTime*.31);
-          float ring=exp(-pow((r-(.405+wobble))*38.0,2.0));
-          float cells=step(.82,hash(floor(uv*150.0)))*exp(-pow((r-.405)*13.0,2.0));
-          float pulse=.76+.18*sin(uTime*1.15+a*1.7);
-          float alpha=(ring*.22+cells*.16)*pulse*smoothstep(.28,.37,r)*(1.0-smoothstep(.47,.50,r));
+          float ring=exp(-pow((r-(.425+wobble))*34.0,2.0));
+          float cells=step(.76,hash(floor(uv*150.0)))*exp(-pow((r-.425)*15.0,2.0));
+          float glints=step(.986,hash(floor(uv*92.0)+floor(uTime*1.8)))*exp(-pow((r-.425)*24.0,2.0));
+          float pulse=.82+.18*sin(uTime*1.15+a*1.7);
+          float alpha=(ring*.34+cells*.22+glints*.72)*pulse*smoothstep(.28,.37,r)*(1.0-smoothstep(.47,.50,r));
           gl_FragColor=vec4(uColor,alpha);
         }`
     });
-    const halo = new THREE.Mesh(new THREE.PlaneGeometry(2.72, 2.72), haloMaterial);
-    // The head centre in the source image sits above the image midpoint.
-    halo.position.set(0, .66, .34);
-    halo.renderOrder = 4;
+    const halo = new THREE.Mesh(new THREE.PlaneGeometry(3.02, 3.02), haloMaterial);
+    // Lift the halo behind the monk so it frames the head rather than crossing the face.
+    halo.position.set(0, .84, -.04);
+    halo.renderOrder = 1;
     scene.add(halo);
 
     // The two botanical leaf sprites are cropped from the reference itself and rendered as 3D planes.
@@ -737,6 +739,33 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (error) {
       if (toast) toast.textContent = `Import failed: ${error.message || "Invalid DayWrap demo file."}`;
     }
+  });
+
+  // Private feedback form: send only details explicitly entered by the visitor.
+  const feedbackDialog = document.getElementById("feedback-dialog");
+  document.getElementById("open-feedback")?.addEventListener("click", () => feedbackDialog?.showModal());
+  document.getElementById("close-feedback")?.addEventListener("click", () => feedbackDialog?.close());
+  feedbackDialog?.addEventListener("click", (event) => { if (event.target === feedbackDialog) feedbackDialog.close(); });
+  document.getElementById("feedback-form")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const status = document.getElementById("feedback-status");
+    const submit = document.getElementById("feedback-submit");
+    const data = Object.fromEntries(new FormData(form).entries());
+    data.theme = document.documentElement.getAttribute("data-theme") || "amber-cream";
+    data.page = location.pathname;
+    submit.disabled = true;
+    status.textContent = "Sending your feedback…";
+    try {
+      const response = await fetch("/api/feedback", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(data) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Feedback could not be sent.");
+      status.textContent = "Thank you — your feedback has been sent privately.";
+      form.reset();
+      setTimeout(() => feedbackDialog?.close(), 1800);
+    } catch (error) {
+      status.textContent = error.message || "Something went wrong. Please try again.";
+    } finally { submit.disabled = false; }
   });
 
   // Copy chrome://extensions helper
