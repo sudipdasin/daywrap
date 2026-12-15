@@ -1384,3 +1384,15 @@ kbd, code {
   background:radial-gradient(circle,transparent 46%,color-mix(in srgb,var(--monk-halo,#e6ad48) 88%,transparent) 52%,color-mix(in srgb,var(--monk-halo,#e6ad48) 48%,transparent) 58%,color-mix(in srgb,var(--monk-halo,#e6ad48) 14%,transparent) 65%,transparent 71%);
   box-shadow:0 0 34px color-mix(in srgb,var(--monk-halo,#e6ad48) 70%,transparent),inset 0 0 18px color-mix(in srgb,var(--monk-halo,#e6ad48) 25%,transparent);
 }
+
+
+.public-visitor-count-row {
+  width:min(1180px,92vw);
+  margin:0 auto 12px;
+  display:flex;
+  justify-content:flex-end;
+}
+.public-visitor-count-row .public-visitor-count { margin-left:0; }
+@media(max-width:600px) {
+  .public-visitor-count-row { width:calc(100% - 32px); justify-content:flex-end; }
+}
