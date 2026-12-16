@@ -1162,7 +1162,7 @@ kbd, code {
 }
 
 
-/* The botanical leaf animation is rendered with textured 3D planes in the WebGL scene. */
+/* The botanical accents use layered image assets and lightweight motion effects. */
 .hero-section { position: relative; isolation: isolate; overflow: hidden; }
 .hero-grid { z-index: 2; }
 .hero-leaves { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
@@ -1182,7 +1182,7 @@ kbd, code {
 .monk-webgl-mount.webgl-unavailable::after { content:"Animation unavailable · showing the original reference artwork"; position:absolute; left:8px; right:8px; bottom:2px; text-align:center; color:var(--muted); font-size:10px; }
 .monk-webgl-mount.webgl-ready { filter: drop-shadow(0 14px 22px rgba(93,62,20,.12)); }
 .hero-leaves { z-index:1; }
-/* Leaf motion is rendered as textured 3D planes in the same WebGL scene as the reference artwork. */
+/* Leaf motion uses layered image assets alongside the reference artwork. */
 .hero-leaves .leaf { display:none !important; }
 @media (max-width:700px) { .monk-webgl-mount { height:300px; width:100%; } }
 

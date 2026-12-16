@@ -13,18 +13,19 @@
 The public demo is fully synthetic. It uses reserved `.example` domain names, generated times and a visible sample watermark. It does not read browser history or extension storage.
 
 ## Install the current public preview
-1. Download and extract the repository source ZIP.
+1. Download `daywrap-v11.0-final-zip-v2.zip` from https://daywrap.pages.dev and extract it.
 2. Open `chrome://extensions` (or `edge://extensions`).
-3. Enable Developer mode, choose **Load unpacked**, and select the `extension/` directory.
-4. Pin DayWrap and browse normally.
+3. Enable Developer mode, choose **Load unpacked**, and select the extracted `daywrap_v11_0_complete/` directory containing `manifest.json`.
+4. Review the requested permissions, finish loading the extension, and pin DayWrap.
 
-The extension tracks foreground active-tab time and uses the browser idle API. Activity is stored locally in `chrome.storage.local`.
+The extension tracks foreground active-tab time and uses the browser idle API. Activity is stored locally in `chrome.storage.local`. Monk character motion uses bundled cropped MP4 clips and pose artwork.
 
 ## Current project status
 - Public website: interactive landing page, synthetic demo studio, privacy explanation and live development/release page.
 - Public extension source: Manifest V3 preview in `extension/`.
-- **v10.0:** development candidate only. The maintainer reports local testing, but source-level audit has found version-label inconsistencies and import/export workflow issues that must be resolved before it is promoted as a stable release.
-- No install-ready v10 package is currently published as a GitHub Release. The website's development page distinguishes source snapshots from verified extension packages.
+- **v11.0 — Mindful Flow:** the published 65-file package is available from the website download section as `daywrap-v11.0-final-zip-v2.zip` (~22.78 MB compressed). It includes the Manifest V3 extension, Monk pose artwork and cropped MP4 character clips, Studio Lab, site preview, documentation, tests and audit scripts.
+- The Monk's expressive movement is presented through bundled, pre-rendered cropped video clips and pose artwork. These are media sequences, not a procedurally rigged character. The website showcase separately uses reference artwork with layered halo and ambient visual effects.
+- Package metadata lists required permissions `storage`, `alarms`, `tabs`, `idle`, `notifications`, with `history` as an optional permission. Review the browser permission prompt during installation.
 
 ## Privacy
 Real extension activity is stored in `chrome.storage.local`. The extension does not upload browsing history, URLs, page titles or recap data to a server. The website demo uses synthetic sample data only and never connects to extension storage. The public website records privacy-conscious, first-party counts of unique browsers and successful ZIP downloads; its feedback form sends only details a visitor chooses to submit with consent. These website features do not collect browsing activity.

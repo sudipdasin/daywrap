@@ -4,9 +4,10 @@
 
 - Real extension activity is stored locally in `chrome.storage.local`.
 - The extension does not upload browsing history, URLs, page titles, search queries, recap data, or extension storage to a server.
-- The extension does not request the browser's browsing-history permission.
+- The v11.0 package declares `history` as an optional permission; it is not part of the required permission set. Any optional feature that needs it must follow the browser's explicit permission flow.
 - Time means foreground active-tab time while the browser window is focused and the idle API reports active. It is not inferred video watch time or proof of attention.
 - PNG cards and JSON/XML backups are created locally after an explicit user action.
+- The Monk character media is bundled with the extension as cropped, pre-rendered MP4 clips and pose artwork. Playback uses those local assets; the media files do not require a remote animation service.
 
 ## Public website demo
 
