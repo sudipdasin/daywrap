@@ -37,7 +37,7 @@
 ## v11.0 Monk media representation
 
 - The published v11.0 package includes Monk pose artwork and cropped, pre-rendered MP4 clips. The clips are the character animation source; the extension plays bundled media locally rather than generating motion from a live character rig.
-- Keep descriptions precise: refer to the Monk as an expressive character presented through cropped video clips and pose artwork. Do not describe the package as a 3D character, model, or rig.
+- Keep descriptions precise: refer to the Monk as an expressive character presented through cropped video clips and pose artwork. Do not describe the package as a fully articulated or procedurally generated character model.
 - The public website hero is a separate showcase: it uses reference Monk artwork with layered halo, ambient particles, and decorative accents. Do not imply that the website hero is the extension's MP4 player.
 
 ## Build and test flow
