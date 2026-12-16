@@ -4,7 +4,7 @@
 
 DayWrap v11.0 presents the Monk as an expressive visual companion. The character is represented by a library of **cropped, pre-rendered MP4 clips** and supporting pose artwork bundled inside the extension package.
 
-The extension selects and plays these local clips as appropriate for the current interaction and context. The clips are media assets; the extension is not constructing a live, fully articulated character from a 3D model or procedural body rig.
+The extension selects and plays these local clips as appropriate for the current interaction and context. The clips are pre-rendered media assets; the extension is not constructing a live, fully articulated character from a procedural body rig.
 
 ## Asset and playback model
 
