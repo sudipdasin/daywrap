@@ -1,7 +1,7 @@
-// DayWrap v10.0 Public Website — Interactive Engine
+// DayWrap v11.0 Public Website — Interactive Engine
 // Features:
 //  - 4 Complete Design Themes (cyber-zen, editorial-amber, cobalt-glass, sage-sanctuary)
-//  - Exact reference monk artwork animated as a subtle WebGL 2.5D scene; no character redesign
+//  - Reference Monk artwork with layered halo and ambient botanical effects
 //  - 5-Second Narration Cadence with live progress bar, pause/resume & 5 voices
 //  - Interactive Telemetry Sandbox (Focus/Calm/Strain, Story Arc Chapter, Focus vs. Rabbit-Hole X-Ray, EWMA Time-Capsule)
 //  - Focus Capsule & Tab Sanctuary Rituals + Web Audio gentle singing-bowl bell
@@ -10,25 +10,25 @@
 const THEMES = {
   "editorial-amber": {
     eyebrow: "01 // AMBER CREAM EDITION",
-    headline: "DayWrap v10.0 — The Mindful Browser Companion",
+    headline: "DayWrap v11.0 — Mindful Flow & Expressive Monk",
     quote: "“One clear thought becomes unstoppable when the page is uncluttered.”",
     oneliner: "Amber Cream · Warm Daylight Focus · Story Arc Chapter IV"
   },
   "cyber-zen": {
     eyebrow: "02 // TERRACOTTA EDITION",
-    headline: "DayWrap v10.0 — The Mindful Browser Companion",
+    headline: "DayWrap v11.0 — Mindful Flow & Expressive Monk",
     quote: "“One clear thought becomes unstoppable when the page is uncluttered.”",
     oneliner: "Terracotta · Warm Daylight Focus · Story Arc Chapter IV"
   },
   "cobalt-glass": {
     eyebrow: "03 // COBALT EDITION",
-    headline: "DayWrap v10.0 — The Mindful Browser Companion",
+    headline: "DayWrap v11.0 — Mindful Flow & Expressive Monk",
     quote: "“One clear thought becomes unstoppable when the page is uncluttered.”",
     oneliner: "Cobalt · Warm Daylight Focus · Story Arc Chapter IV"
   },
   "sage-sanctuary": {
     eyebrow: "04 // SAGE EDITION",
-    headline: "DayWrap v10.0 — The Mindful Browser Companion",
+    headline: "DayWrap v11.0 — Mindful Flow & Expressive Monk",
     quote: "“One clear thought becomes unstoppable when the page is uncluttered.”",
     oneliner: "Sage · Warm Daylight Focus · Story Arc Chapter IV"
   }
@@ -62,7 +62,7 @@ function applyTheme(themeKey) {
 }
 
 // --------------------------------------------------------------------------
-// Reference-accurate monk artwork renderer (WebGL 2.5D plane, pixel halo, 3D leaf sprites)
+// Reference Monk artwork renderer with layered WebGL halo and ambient accents
 // --------------------------------------------------------------------------
 function heroDecorMarkup() {
   // Lightweight, texture-backed fallback decorations; WebGL takes over when available.
@@ -335,7 +335,7 @@ const canvas = mount.querySelector("canvas");
     sparkles.renderOrder = 1.5;
     sparkles.visible = false; // Avoid fragmented duplicate shader outlines; CSS sparkles share the head-anchored ring.\n    scene.add(sparkles);
 
-    // The two botanical leaf sprites are cropped from the reference itself and rendered as 3D planes.
+    // The two botanical leaf sprites are cropped from the reference itself and rendered as layered image planes.
     const leafMats = [leafA, leafB].map(map => new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, side: THREE.DoubleSide, color: 0xffffff }));
     const leaves = [];
     const leafSpecs = [
@@ -412,7 +412,7 @@ const fallbackCanvas = mount.querySelector("canvas");
       mount.innerHTML = '<img class="monk-reference-fallback" src="assets/hero/reference-monk.png" alt="Original DayWrap reference monk seated cross-legged in a golden robe on a woven mat" />' +
         heroDecorMarkup();
     }
-    console.warn("DayWrap Three.js renderer used the native GLSL fallback:", err);
+    console.warn("DayWrap layered visual renderer used the native GLSL fallback:", err);
   }
 }
 // --------------------------------------------------------------------------
