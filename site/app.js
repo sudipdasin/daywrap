@@ -715,7 +715,7 @@ function triggerDownloadBlob(filename, content, mime) {
 // Anonymous public counters (first-party browser token; no IP or browsing data)
 // --------------------------------------------------------------------------
 const PUBLIC_METRICS_KEY = "daywrap_public_visitor_id_v1";
-const PUBLIC_DOWNLOAD_ASSET = "daywrap-v10.0-io-fixed.zip";
+const PUBLIC_DOWNLOAD_ASSET = "daywrap-v11.0-final-zip-v2.zip";
 
 function getPublicVisitorId() {
   try {
@@ -769,7 +769,7 @@ async function loadPublicMetrics() {
 }
 
 function wireTrackedDownloads() {
-  document.querySelectorAll('a[download][href*="daywrap-v10.0-io-fixed.zip"]').forEach(link => {
+  document.querySelectorAll('a[download][href*="daywrap-v11.0-final-zip-v2.zip"]').forEach(link => {
     link.addEventListener("click", async event => {
       if (link.dataset.metricsDownloadBusy === "1") { event.preventDefault(); return; }
       event.preventDefault();
