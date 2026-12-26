@@ -11,7 +11,8 @@
 - [x] Split tracked foreground time at local hour and local calendar-day boundaries so hourly and daily totals are assigned to the correct buckets.
 - [x] Apply the configured idle threshold instead of hard-coding 60 seconds, including after settings changes and backup imports.
 - [x] Prevent duplicate theme options when the popup is re-rendered after a backup import; surface runtime messaging failures.
-- [ ] Run syntax checks and deterministic unit tests against the changed extension files.
+- [x] Run JavaScript syntax checks for background.js and popup.js; deterministic helper tests pass for hour rollover, midnight rollover and the 90-second recovery cap.
+- [x] Run deterministic backup-validator tests: valid backup accepted; unsupported schema, impossible date, negative totals, malformed hourly array and unknown theme rejected.
 - [ ] Run Chromium acceptance tests for focus changes, idle transitions, service-worker suspension/restart, tab restore/close, daylight-saving changes, midnight rollover and backup round-trips.
 - [ ] Verify on current Chromium and Edge, including permission prompts and accessibility keyboard/screen-reader paths.
 
