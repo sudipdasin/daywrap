@@ -19,10 +19,11 @@ async function flush(now=Date.now()){
  if(!state.active||!state.focused||state.idle)return;
  return serialized(async()=>{
   if(!state.active||!state.focused||state.idle)return;
-  const started=state.active.at,creditedEnd=Math.min(now,started+MAX_RECOVER_SECONDS*1000);
-  if(creditedEnd>started){const s=await load();addInterval(s.days,state.active.domain,started,creditedEnd);await save(s);}
+  const started=state.active.at,creditedEnd=Math.min(now,started+MAX_RECOVER_SECONDS*1000),s=await load();
+  if(creditedEnd>started)addInterval(s.days,state.active.domain,started,creditedEnd);
+  // Commit aggregates and the advanced checkpoint together to prevent double-counting after a crash.
   state.active.at=now;
-  const s=await load();await save(s);
+  await save(s);
  });
 }
 async function activate(tabId){
