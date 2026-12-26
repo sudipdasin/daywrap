@@ -55,11 +55,11 @@ chrome.runtime.onInstalled.addListener(()=>init().catch(()=>{}));
 chrome.runtime.onStartup.addListener(()=>init().catch(()=>{}));
 chrome.alarms.onAlarm.addListener(a=>{if(a.name==="dw-tick")(async()=>{if(!state.active)await refresh();await flush();})().catch(()=>{});});
 chrome.tabs.onActivated.addListener(i=>activate(i.tabId).catch(()=>{}));
-chrome.tabs.onUpdated.addListener((id,change)=>{if(change.url&&state.active?.id===id)flush().then(()=>{if(state.active){state.active.domain=domain(change.url);state.active.at=Date.now();}}).catch(()=>{});});
+chrome.tabs.onUpdated.addListener((id,change)=>{if(change.url&&state.active?.id===id)flush().then(async()=>{if(state.active){state.active.domain=domain(change.url);state.active.at=Date.now();const s=await load();await save(s);}}).catch(()=>{});});
 chrome.windows.onFocusChanged.addListener(()=>{flush().then(refresh).catch(()=>{});});
 chrome.idle.onStateChanged.addListener(v=>{flush().then(()=>{state.idle=v!=="active";return refresh();}).catch(()=>{});});
 chrome.tabs.onCreated.addListener(t=>serialized(async()=>{const s=await load(),k=key(),d=s.days[k]||blank(k);d.tabsOpened++;s.days[k]=d;s.meta[t.id]={openedAt:Date.now(),lastActiveAt:0};await save(s);}).catch(()=>{}));
-chrome.tabs.onRemoved.addListener(id=>flush().then(()=>serialized(async()=>{const s=await load(),k=key(),d=s.days[k]||blank(k);d.tabsClosed++;s.days[k]=d;delete s.meta[id];await save(s);if(state.active?.id===id)state.active=null;})).then(refresh).catch(()=>{}));
+chrome.tabs.onRemoved.addListener(id=>flush().then(()=>serialized(async()=>{const s=await load(),k=key(),d=s.days[k]||blank(k);d.tabsClosed++;s.days[k]=d;delete s.meta[id];if(state.active?.id===id)state.active=null;await save(s);})).then(refresh).catch(()=>{}));
 function validateBackup(data){
  if(!data||typeof data!=="object"||Array.isArray(data)||!data.days||typeof data.days!=="object"||Array.isArray(data.days))throw Error("Invalid backup: missing daily records.");
  const days={};
@@ -88,7 +88,7 @@ chrome.runtime.onMessage.addListener((m,_sender,reply)=>{
   if(m.type==="DW_ZAP"){await chrome.tabs.remove(m.ids||[]).catch(()=>{});reply({ok:true});}
   if(m.type==="DW_CLEAR"){await chrome.storage.local.clear();state.active=null;reply({ok:true});}
   if(m.type==="DW_BACKUP"){reply({ok:true,data:{schemaVersion:1,exportedAt:new Date().toISOString(),days:s.days,settings:s.settings}});}
-  if(m.type==="DW_IMPORT"){const backup=validateBackup(m.data);await chrome.storage.local.set({days:backup.days,settings:{...s.settings,...backup.settings}});chrome.idle.setDetectionInterval((backup.settings.idleSeconds||s.settings.idleSeconds));reply({ok:true,importedDays:Object.keys(backup.days).length});}
+  if(m.type==="DW_IMPORT"){const backup=validateBackup(m.data);const settings={...s.settings,...backup.settings};await chrome.storage.local.set({days:backup.days,settings,checkpoint:null});chrome.idle.setDetectionInterval(settings.idleSeconds);reply({ok:true,importedDays:Object.keys(backup.days).length});}
  })().catch(e=>reply({ok:false,error:String(e)}));return true;
 });
 init().catch(()=>{});
