@@ -26,7 +26,6 @@
 
 - **Status:** public GitHub source main scanned; Full v11 remains a separate owner-managed candidate requiring source reconciliation and browser acceptance.
 - **Main source commit:** 9776229c170262824297e7663232a4539edbac63.
-- **Main tree:** 9776229c170262824297e7663232a4539edbac63.
 - **Candidate branch:** docs/daywrap-memory-actions-20261228.
 - **Last completed:** inspected full GitHub tree (51 paths), README, active workflows, manifest, validator, backup test, privacy, workflow, roadmap, Monk media and release docs; checked Actions workflow status and exact run 49865986440.
 - **Exact unfinished operation:** read back local memory/workflow update; then continue isolated Full v11 candidate reconciliation and browser acceptance planning. Do not merge or publish until all edition-specific gates pass.
