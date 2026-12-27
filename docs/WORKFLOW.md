@@ -87,6 +87,8 @@ GitHub Actions are owner-authorized as the default CI provider across registered
 
 The existing workflow was updated to pin checkout v4.2.2, setup-node v4.4.0 and upload-artifact v4.6.2 to immutable commit SHAs. Checkout credentials are not persisted. The workflow remains least-privilege (contents: read), bounded by concurrency and timeout, and CI-only.
 
+**PR #47 run:** run 52179606493 completed successfully on merge commit f70bab92f1d604b39d36947c5dcecd7e74689d85 (PR head 15f40a6ff20a1af4f90b0a35e98f87c6cf59de3c merged with base 9776229c170262824297e7663232a4539edbac63). The validator reported 23 passed / 0 failed; backup validation reported 9 passed / 0 failed; extension and site preview ZIP artifacts were uploaded (23,189,151 bytes, 30-day retention). This does not include browser integration tests or Full v11 candidate validation.
+
 Observed exact-main run: run 49865986440, workflow 454189111, commit 9776229c170262824297e7663232a4539edbac63, conclusion success (2026-12-16). This is evidence for that exact older commit only, not the current branch candidate or Box Full v11 source.
 
 Legacy publish workflow .github/workflows/publish-daywrap-v10.yml remains active. It has contents:write and pull-requests:write permissions and can publish a legacy v10 package when manually dispatched or when its own workflow file changes on main. Do not invoke or modify it as part of routine CI; it is not the default CI workflow and any release/deployment use requires separate explicit approval.
