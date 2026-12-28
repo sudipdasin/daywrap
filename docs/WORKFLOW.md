@@ -79,3 +79,18 @@
 ## Shared cross-project workspace standard
 
 DayWrap follows the reusable owner-level [Shared External Project Workspace Standard](SHARED_EXTERNAL_PROJECT_WORKSPACE_STANDARD.md). Box is intended for approved project documentation and QA references after connection and file-integrity acceptance; Notion is intended for project decisions, roadmap and structured knowledge. GitHub remains canonical for public source and verified releases. Preserve Dropbox `Projects/DayWrap` originals unchanged during evaluation. Real browsing history, URLs, page titles, recap exports, user-specific activity and private screenshots must never enter public GitHub or shared workspace content. ChatGPT Library remains excluded because its capacity is full.
+
+
+## Owner-authorized GitHub Actions policy — 2026-12-28
+
+GitHub Actions are owner-authorized as the default CI provider across registered projects. DayWrap already has an active validation workflow: .github/workflows/daywrap-build.yml. It performs manifest/local-asset/HTML-reference/JavaScript validation, backup import validation, and packages extension/site preview ZIP artifacts. It does not deploy or publish a release.
+
+The existing workflow was updated to pin checkout v4.2.2, setup-node v4.4.0 and upload-artifact v4.6.2 to immutable commit SHAs. Checkout credentials are not persisted. The workflow remains least-privilege (contents: read), bounded by concurrency and timeout, and CI-only.
+
+**PR #47 run:** run 52179606493 completed successfully on merge commit f70bab92f1d604b39d36947c5dcecd7e74689d85 (PR head 15f40a6ff20a1af4f90b0a35e98f87c6cf59de3c merged with base 9776229c170262824297e7663232a4539edbac63). The validator reported 23 passed / 0 failed; backup validation reported 9 passed / 0 failed; extension and site preview ZIP artifacts were uploaded (23,189,151 bytes, 30-day retention). This does not include browser integration tests or Full v11 candidate validation.
+
+Observed exact-main run: run 49865986440, workflow 454189111, commit 9776229c170262824297e7663232a4539edbac63, conclusion success (2026-12-16). This is evidence for that exact older commit only, not the current branch candidate or Box Full v11 source.
+
+Legacy publish workflow .github/workflows/publish-daywrap-v10.yml remains active. It has contents:write and pull-requests:write permissions and can publish a legacy v10 package when manually dispatched or when its own workflow file changes on main. Do not invoke or modify it as part of routine CI; it is not the default CI workflow and any release/deployment use requires separate explicit approval.
+
+GitHub Actions repository setting and workflow activation are separate. The validation workflow is observed as active; the repository setting itself was not independently read. Do not infer Full v11 acceptance from this public-source workflow.
